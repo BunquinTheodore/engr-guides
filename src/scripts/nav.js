@@ -1,0 +1,48 @@
+import { activeIndex } from "./lib.js";
+
+export function initNav() {
+  const links = [...document.querySelectorAll("[data-nav]")];
+  // Every section counts, so the marker clears on those without a link.
+  const sections = [...document.querySelectorAll("section[id], footer[id]")];
+  const ids = sections.map((s) => s.id);
+  const bar = document.querySelector(".nav nav");
+  const line = document.querySelector(".nav-line");
+  let current = "";
+  let queued = false;
+
+  const moveLine = () => {
+    const link = bar.querySelector(`[data-nav="${current}"]`);
+    line.hidden = !link;
+    if (!link || !link.offsetWidth) return;
+    const x = link.getBoundingClientRect().left - bar.getBoundingClientRect().left - bar.clientLeft;
+    line.style.transform = `translateX(${x}px) scaleX(${link.offsetWidth / line.offsetWidth})`;
+  };
+
+  const update = () => {
+    queued = false;
+    const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
+    const tops = sections.map((s) => s.getBoundingClientRect().top);
+    const id = ids[activeIndex(tops, innerHeight, atBottom)];
+    if (id === current) return;
+    current = id;
+    for (const link of links) {
+      if (link.dataset.nav === id) link.setAttribute("aria-current", "location");
+      else link.removeAttribute("aria-current");
+    }
+    moveLine();
+  };
+
+  const queue = () => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(update);
+  };
+
+  addEventListener("scroll", queue, { passive: true });
+  addEventListener("resize", () => {
+    queue();
+    moveLine();
+  });
+  document.fonts.ready.then(moveLine);
+  queue();
+}

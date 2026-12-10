@@ -1,0 +1,28 @@
+---
+import Shot from "./Shot.astro";
+import { calculators } from "../data/site.js";
+---
+
+<section id="calculators" class="dark">
+  <div class="wrap">
+    <header class="head" data-reveal>
+      <h2>Original calculators</h2>
+      <p>The brands you trust, with a warranty. Casio and Canon models come with a free Gdrive of engineering resources. Ask us about CR2032 batteries for the <span class="model">F-789SGA</span> and <span class="model">KC-S991</span>.</p>
+    </header>
+    <ul class="shelf" aria-label="Calculators we carry">
+      {calculators.map((c) => (
+        <li data-reveal>
+          <div class="shelf-photo">
+            <Shot name={c.image} alt={`${c.name} scientific calculator`} widths={[160, 240, 320]} sizes="(max-width: 767px) 40vw, 160px" />
+          </div>
+          <h3>
+            {c.name.split(" ").map((word) => (<><span class="model">{word}</span>{" "}</>))}
+          </h3>
+          <ul class="rows">
+            {c.facts.map((fact) => <li>{fact}</li>)}
+          </ul>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>

@@ -1,0 +1,23 @@
+---
+import Lockup from "./Lockup.astro";
+import Shot from "./Shot.astro";
+---
+
+<section id="home" class="hero light">
+  <div class="wrap">
+    <Lockup />
+    <div class="hero-stage">
+      <div class="hero-products" data-tilt>
+        <Shot name="calq-pink-angle" alt="CALQ EG-991EX scientific calculator in pink" widths={[320, 480, 700]} sizes="(max-width: 767px) 52vw, 360px" eager class="hero-calc back" />
+        <Shot name="calq-black-angle" alt="CALQ EG-991EX scientific calculator in black" widths={[320, 480, 700]} sizes="(max-width: 767px) 52vw, 360px" eager class="hero-calc front" />
+      </div>
+      <div class="hero-copy">
+        <p>Calculators, formula sheets, prints and 3D printing for engineering students in Alangilan.</p>
+        <div class="actions">
+          <a class="btn solid" href="#calq">See CALQ</a>
+          <a class="btn" href="#contact">Get in touch</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

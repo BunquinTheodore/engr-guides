@@ -1,0 +1,32 @@
+---
+import { nightBefore } from "../data/site.js";
+---
+
+<section id="story" class="dark">
+  <div class="wrap">
+    <div class="split">
+      <div>
+        <p class="clock" data-reveal>5:47</p>
+        <p class="clock-note" data-reveal>Statics prelim at 7:00. Prelims in 73 minutes.</p>
+      </div>
+      <div class="prose" data-reveal>
+        <h2>We lived it</h2>
+        <p>Engr. Guides is built around one person, <strong>the engineering student</strong>. From the night before your prelim to the day you graduate, and every exam in between.</p>
+        <p>It is <strong>open to every student</strong>: free resources, tips, tutorial videos, and yes, memes.</p>
+      </div>
+    </div>
+    <table class="night" data-reveal>
+      <caption class="sr-only">The night before an exam, and what we do about it</caption>
+      <thead class="sr-only"><tr><th>Need</th><th>The problem</th><th>The fix</th></tr></thead>
+      <tbody>
+        {nightBefore.map((row, i) => (
+          <tr style={`--i:${i}`}>
+            <th scope="row">{row.item}</th>
+            <td><s>{row.problem}</s></td>
+            <td>{row.fix}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+</section>

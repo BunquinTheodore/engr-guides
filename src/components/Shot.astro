@@ -1,0 +1,25 @@
+---
+// Responsive AVIF and WebP image looked up by asset name.
+import { Picture } from "astro:assets";
+
+const files = import.meta.glob("../assets/*.png", { eager: true });
+const { name, alt, widths, sizes, eager = false, class: className } = Astro.props;
+const file = files[`../assets/${name}.png`];
+if (!file) throw new Error(`Unknown image: ${name}`);
+const source = file.default;
+const usable = [...new Set(widths.map((w) => Math.min(w, source.width)))];
+---
+
+<Picture
+  src={source}
+  alt={alt}
+  widths={usable}
+  sizes={sizes}
+  formats={["avif"]}
+  fallbackFormat="webp"
+  quality={50}
+  loading={eager ? "eager" : "lazy"}
+  fetchpriority={eager ? "high" : "auto"}
+  decoding="async"
+  class={className}
+/>

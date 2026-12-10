@@ -1,0 +1,47 @@
+---
+import Logo from "./Logo.astro";
+import { pages, mapUrl } from "../data/site.js";
+
+const brands = [
+  { logo: "calq", label: "CALQ", width: 130, does: "Calculators" },
+  { logo: "vertex", label: "Vertex Prints", width: 120, does: "Print, copy, supplies" },
+  { logo: "labs", label: "Engineer Labs", width: 60, does: "3D prints" },
+];
+---
+
+<footer id="contact" class="light">
+  <div class="wrap">
+    <div class="family" data-reveal>
+      <Logo name="engr" label="Engineer Guides" width={110} />
+      <span class="tree" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <ul>
+        {brands.map((b) => (
+          <li>
+            <Logo name={b.logo} label={b.label} width={b.width} />
+            <p>{b.does}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+
+    <div class="split contact">
+      <div data-reveal>
+        <h2>Get in touch</h2>
+        <p>One family, built for future engineers and professionals. Search any of these names to message us.</p>
+        <a class="btn" href={mapUrl} target="_blank" rel="noopener noreferrer">Map to the campus</a>
+      </div>
+      <dl class="specs" data-reveal>
+        {pages.map((p) => (
+          <div>
+            <dt>{p.label}</dt>
+            <dd>
+              {p.url ? <a href={p.url} rel="noopener noreferrer" target="_blank">{p.name}</a> : <span>{p.name}</span>}
+              <button type="button" class="copy" data-copy={p.name}>Copy name</button>
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </div>
+    <p class="sr-only" role="status" data-status></p>
+  </div>
+</footer>

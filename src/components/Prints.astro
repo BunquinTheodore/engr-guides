@@ -1,0 +1,38 @@
+---
+import Logo from "./Logo.astro";
+import Shot from "./Shot.astro";
+import { mapUrl } from "../data/site.js";
+---
+
+<section id="prints" class="dark">
+  <div class="wrap">
+    <header class="head" data-reveal>
+      <h2 class="sr-only">Vertex Prints</h2>
+      <Logo name="vertex" label="Vertex Prints" width={240} />
+      <p>Right in front of the BatStateU Alangilan gate.</p>
+    </header>
+
+    <div class="split">
+      <div data-reveal>
+        <p class="peso"><span>₱1</span> piso print</p>
+        <ul class="rows">
+          <li>No minimum, plus 10% discounts</li>
+          <li>Lower than market price, guaranteed</li>
+          <li>Print, photocopy and scan</li>
+          <li>School supplies</li>
+        </ul>
+      </div>
+      <div data-reveal>
+        <div class="job" data-job>
+          <p><span data-job-state>Ready for pickup</span><span>12 pages</span></p>
+          <span class="job-line" aria-hidden="true"></span>
+        </div>
+        <p>Printed and ready before your next class.</p>
+        <div class="shop">
+          <figure class="frame"><Shot name="vertex-shop" alt="The Vertex Prints shop front" widths={[102]} sizes="140px" /></figure>
+          <a class="btn" href={mapUrl} target="_blank" rel="noopener noreferrer">Map to the campus</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,86 @@
+---
+import Shot from "./Shot.astro";
+import { caseColours } from "../data/site.js";
+---
+
+<section id="tools" class="light">
+  <div class="wrap">
+    <header class="head" data-reveal>
+      <h2>We do not just sell, we build</h2>
+      <p>It started with a light pad in 2021, made for those late night plates.</p>
+    </header>
+
+    <article class="feature" data-reveal>
+      <figure class="frame narrow">
+        <Shot name="light-pad" alt="Engr. Guides light pad with its USB cable" widths={[178]} sizes="178px" />
+      </figure>
+      <div>
+        <h3>Light pad</h3>
+        <p class="lead">Since 2021.</p>
+        <p>Designed by Engr. Guides for tracing and finishing plates at night.</p>
+      </div>
+    </article>
+
+    <article class="feature wide-media" data-reveal>
+      <div class="stack">
+        <figure class="frame"><Shot name="formula-booklet" alt="General Engineering Formula Sheet booklet with an orange cover" widths={[360, 584]} sizes="(max-width: 767px) 90vw, 440px" /></figure>
+        <figure class="frame"><Shot name="formula-open" alt="The booklet open on colour coded solid mensuration pages" widths={[480, 725]} sizes="(max-width: 767px) 90vw, 440px" /></figure>
+      </div>
+      <div>
+        <h3>Formula sheet booklet</h3>
+        <p class="lead">Second edition, A6, 105 pages.</p>
+        <ul class="rows">
+          <li>All major engineering subjects, colour coded</li>
+          <li>Grew from 65 pages, with more complete topics</li>
+          <li>Coated glossy pages and upgraded binding</li>
+        </ul>
+        <figure class="frame"><Shot name="formula-page" alt="Sample page about mechanics of rigid bodies" widths={[480, 788]} sizes="(max-width: 767px) 90vw, 420px" /></figure>
+      </div>
+    </article>
+
+    <article class="feature" data-reveal>
+      <figure class="frame"><Shot name="guidelines" alt="Laminated guidelines showing 1-3-3 and 2-4-4 millimetre spacing" widths={[480, 800, 980]} sizes="(max-width: 767px) 90vw, 520px" /></figure>
+      <div>
+        <h3>Laminated guidelines</h3>
+        <ul class="rows">
+          <li>Margins of 1/2, 1 and 1.5 inches</li>
+          <li>Spacing of 1-3-3 mm and 2-4-4 mm</li>
+          <li>Long bond size, laminated</li>
+        </ul>
+      </div>
+    </article>
+
+    <article class="feature" data-swap data-reveal>
+      <figure class="frame narrow">
+        {caseColours.map((c, i) => (
+          <div class="swap-item" data-key={c.image} hidden={i !== 0}>
+            <Shot name={c.image} alt={`Leather calculator case in ${c.name.toLowerCase()}`} widths={[180]} sizes="220px" />
+          </div>
+        ))}
+      </figure>
+      <div>
+        <h3>Leather calculator case</h3>
+        <p>Fits any scientific calculator. Magnetic closure, embossed logo, and protection from scratches and liquids.</p>
+        <div class="choices" role="group" aria-label="Case colour">
+          {caseColours.map((c, i) => <button type="button" data-pick={c.image} aria-pressed={i === 0 ? "true" : "false"}>{c.name}</button>)}
+        </div>
+      </div>
+    </article>
+
+    <h3 class="sub" data-reveal>Keychains</h3>
+    <ul class="trio" data-reveal>
+      <li>
+        <figure class="frame"><Shot name="keychain-engr" alt="Black and pink ENGR. keychains held with a set of keys" widths={[220]} sizes="220px" /></figure>
+        <p>ENGR. keychain, lightweight and durable</p>
+      </li>
+      <li>
+        <figure class="frame"><Shot name="keychain-hardhat" alt="Peach and white hard hat keychains" widths={[220]} sizes="220px" /></figure>
+        <p>Hard hat keychain in glossy silk</p>
+      </li>
+      <li>
+        <figure class="frame"><Shot name="kc30" alt="" widths={[220, 440]} sizes="220px" /></figure>
+        <p>Canon KC-30 calculator keychain</p>
+      </li>
+    </ul>
+  </div>
+</section>

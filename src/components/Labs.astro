@@ -1,0 +1,34 @@
+---
+import Logo from "./Logo.astro";
+import Shot from "./Shot.astro";
+---
+
+<section id="labs" class="light">
+  <div class="wrap">
+    <header class="head" data-reveal>
+      <h2 class="sr-only">Engr. Labs</h2>
+      <Logo name="labs" label="Engineer Labs" width={140} />
+      <p>When an idea needs to exist. From a sketch on paper to something you can hold.</p>
+    </header>
+
+    <div class="split">
+      <div data-reveal>
+        <h3>Vision into reality</h3>
+        <ul class="rows">
+          <li>Custom 3D prints</li>
+          <li>Collectibles and toys</li>
+          <li>Prototyping</li>
+        </ul>
+        <p>Send us the design and we will 3D print it. Reasonable and student friendly, always.</p>
+      </div>
+      <figure class="frame printing" data-print data-reveal>
+        <Shot name="labs-chess" alt="3D printed foldable chess set made for a client" widths={[200]} sizes="(max-width: 767px) 70vw, 320px" />
+        <figcaption>Foldable chess set, layer <span data-layer>380</span> of 380</figcaption>
+      </figure>
+    </div>
+
+    <figure class="frame strip" data-reveal>
+      <Shot name="labs-prints" alt="Photos of past 3D prints: lettering, models, a gear and more" widths={[360, 606]} sizes="(max-width: 767px) 92vw, 720px" />
+    </figure>
+  </div>
+</section>

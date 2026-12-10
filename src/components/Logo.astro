@@ -1,0 +1,15 @@
+---
+// A brand logo drawn as a mask, so it takes the surrounding text colour.
+import engr from "../assets/logo-engr.png";
+import calq from "../assets/logo-calq.png";
+import vertex from "../assets/logo-vertex.png";
+import labs from "../assets/logo-labs.png";
+import { getImage } from "astro:assets";
+
+const { name, label, width = 160 } = Astro.props;
+const source = { engr, calq, vertex, labs }[name];
+const image = await getImage({ src: source, width: Math.min(source.width, width * 2), format: "webp" });
+const ratio = `${source.width} / ${source.height}`;
+---
+
+<span class="logo" role="img" aria-label={label} style={`--mask:url(${image.src});width:${width}px;aspect-ratio:${ratio}`}></span>

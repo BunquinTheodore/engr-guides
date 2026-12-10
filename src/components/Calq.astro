@@ -1,0 +1,49 @@
+---
+import Logo from "./Logo.astro";
+import Shot from "./Shot.astro";
+import { calqSpecs } from "../data/site.js";
+
+const colours = [
+  { id: "black", label: "Black" },
+  { id: "pink", label: "Pink" },
+];
+---
+
+<section id="calq" class="light">
+  <div class="wrap">
+    <header class="head" data-reveal>
+      <h2 class="sr-only">CALQ by Engr. Guides</h2>
+      <Logo name="calq" label="CALQ by Engr. Guides" width={280} />
+      <p>One of our own. Every function you need, at the speed exams demand.</p>
+    </header>
+
+    <div class="split calq">
+      <div class="viewer" data-swap data-reveal>
+        <div class="viewer-stage">
+          {colours.map((c, i) => (
+            <div class="swap-item" data-key={c.id} hidden={i !== 0}>
+              <Shot name={`calq-${c.id}`} alt={`CALQ EG-991EX in ${c.label.toLowerCase()}, front view`} widths={[240, 360, 445]} sizes="(max-width: 767px) 55vw, 300px" />
+            </div>
+          ))}
+        </div>
+        <div class="choices" role="group" aria-label="Calculator colour">
+          {colours.map((c, i) => <button type="button" data-pick={c.id} aria-pressed={i === 0 ? "true" : "false"}>{c.label}</button>)}
+        </div>
+      </div>
+      <div data-reveal>
+        <dl class="specs">
+          {calqSpecs.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}
+        </dl>
+        <figure class="frame">
+          <Shot name="calq-closeup" alt="Close view of the black and pink CALQ keypads" widths={[480, 800, 1200]} sizes="(max-width: 767px) 90vw, 560px" />
+        </figure>
+      </div>
+    </div>
+
+    <div class="sold" data-count="10000" data-reveal>
+      <p class="sold-label" id="sold-label">Calculators sold</p>
+      <p class="sold-value" aria-labelledby="sold-label"><span data-count-out>10,000+</span></p>
+      <button type="button" class="key" data-count-again aria-label="Count again" data-sfx="key">=</button>
+    </div>
+  </div>
+</section>

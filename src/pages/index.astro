@@ -1,0 +1,74 @@
+---
+import "../styles/global.css";
+import { getImage } from "astro:assets";
+import brand from "../assets/brand-engr.png";
+import Nav from "../components/Nav.astro";
+import Hero from "../components/Hero.astro";
+import Story from "../components/Story.astro";
+import Calq from "../components/Calq.astro";
+import Calculators from "../components/Calculators.astro";
+import Tools from "../components/Tools.astro";
+import Prints from "../components/Prints.astro";
+import Labs from "../components/Labs.astro";
+import Free from "../components/Free.astro";
+import Contact from "../components/Contact.astro";
+import { description } from "../data/site.js";
+
+const title = "Engr. Guides | Built for future engineers and professionals";
+const url = new URL("/", Astro.site).href;
+const og = new URL("/og.jpg", Astro.site).href;
+const icon = await getImage({ src: brand, width: 64, format: "png" });
+const touch = await getImage({ src: brand, width: 180, format: "png" });
+const jsonLd = JSON.stringify({
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  name: "Engr. Guides",
+  url,
+  description,
+  logo: og,
+});
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#ffffff" />
+    <link rel="canonical" href={url} />
+    <link rel="icon" type="image/png" href={icon.src} />
+    <link rel="apple-touch-icon" href={touch.src} />
+    <link rel="preload" href="/fonts/josefin-sans-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:image" content={og} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script type="application/ld+json" set:html={jsonLd} />
+  </head>
+  <body>
+    <a class="skip sr-only" href="#main">Skip to content</a>
+    <Nav />
+    <main id="main">
+      <Hero />
+      <Story />
+      <Calq />
+      <Calculators />
+      <Tools />
+      <Prints />
+      <Labs />
+      <Free />
+    </main>
+    <Contact />
+    <span class="ring" aria-hidden="true"></span>
+    <script>
+      import "../scripts/main.js";
+    </script>
+  </body>
+</html>

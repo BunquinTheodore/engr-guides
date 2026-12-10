@@ -1,0 +1,14 @@
+---
+import { buildLockup } from "../data/lockup.js";
+
+const { name, tagline, taglinePhone } = buildLockup();
+---
+
+<h1 class="lockup">
+  <span class="sr-only">Engr. Guides. Built for future engineers and professionals</span>
+  <svg viewBox={name.viewBox} aria-hidden="true" focusable="false"><path d={name.d}></path></svg>
+  <svg class="tag wide-only" viewBox={tagline.viewBox} aria-hidden="true" focusable="false"><path d={tagline.d}></path></svg>
+  {taglinePhone.map((line) => (
+    <svg class="tag phone-only" viewBox={line.viewBox} aria-hidden="true" focusable="false"><path d={line.d}></path></svg>
+  ))}
+</h1>
