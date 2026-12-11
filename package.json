@@ -20,7 +20,6 @@
     "sharp": "^0.35.6"
   },
   "devDependencies": {
-    "@fontsource/gilda-display": "^5.3.1",
     "@fontsource/poppins": "^5.3.1",
     "playwright-core": "^1.65.2"
   }

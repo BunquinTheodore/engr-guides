@@ -286,11 +286,11 @@ html:not(.js) .night s {
   gap: 8px 20px;
   max-width: none;
 }
-/* The display face has no peso sign, so it is drawn: its own P with the two bars across the bowl. */
+/* The latin font file has no peso sign, so it is drawn: its own P with the two bars across the bowl. */
 .peso-sign {
   margin-inline: 0.045em 0;
   padding-inline: 0 0.04em;
-  background: linear-gradient(to bottom, transparent 33%, currentColor 33% 35.5%, transparent 35.5% 40%, currentColor 40% 42.5%, transparent 42.5%);
+  background: linear-gradient(to bottom, transparent 29%, currentColor 29% 34%, transparent 34% 40%, currentColor 40% 45%, transparent 45%);
 }
 .panel {
   display: grid;

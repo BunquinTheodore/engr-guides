@@ -16,12 +16,12 @@ const logo = `data:image/png;base64,${base64("src/assets/logo-engr.png")}`;
 const foot = 560;
 
 const html = `<style>
-@font-face{font-family:Gilda;src:url(data:font/woff2;base64,${base64("public/fonts/gilda-display-latin-400-normal.woff2")})}
+@font-face{font-family:Poppins;font-weight:700;src:url(data:font/woff2;base64,${base64("public/fonts/poppins-latin-700-normal.woff2")})}
 @font-face{font-family:Poppins;src:url(data:font/woff2;base64,${base64("public/fonts/poppins-latin-400-normal.woff2")})}
 body{margin:0;width:${WIDTH}px;height:${HEIGHT}px;background:#fff;position:relative;overflow:hidden;color:#000}
 .sun{position:absolute;inset:0;background:#FFBC54;clip-path:polygon(${foot}px 100%,${foot + HEIGHT * SLOPE}px 0,100% 0,100% 100%)}
 .copy{position:absolute;left:72px;top:0;bottom:0;width:470px;display:flex;flex-direction:column;justify-content:center;gap:28px}
-h1{margin:0;font:400 62px/1.06 Gilda;letter-spacing:-.01em}
+h1{margin:0;font:700 50px/1.12 Poppins;letter-spacing:-.01em}
 p{margin:0;font:400 22px/1.5 Poppins}
 .logo{position:absolute;right:72px;top:48px;width:84px}
 .stage{position:absolute;left:686px;width:427px;bottom:64px;display:grid;justify-items:center}

@@ -1,12 +1,6 @@
 /* Tokens, type, the grid and the shared pieces. Section layouts live in sections.css. */
 
 @font-face {
-  font-family: "Gilda Display";
-  src: url("/fonts/gilda-display-latin-400-normal.woff2") format("woff2");
-  font-weight: 400;
-  font-display: swap;
-}
-@font-face {
   font-family: Poppins;
   src: url("/fonts/poppins-latin-400-normal.woff2") format("woff2");
   font-weight: 400;
@@ -18,15 +12,13 @@
   font-weight: 600;
   font-display: swap;
 }
-/* Stand ins with the same measurements as the web fonts, so the swap does not move the page. */
 @font-face {
-  font-family: "Gilda fallback";
-  src: local("Georgia");
-  size-adjust: 102.35%;
-  ascent-override: 87.15%;
-  descent-override: 27.85%;
-  line-gap-override: 0%;
+  font-family: Poppins;
+  src: url("/fonts/poppins-latin-700-normal.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
 }
+/* Stand ins with the same measurements as the web fonts, so the swap does not move the page. */
 @font-face {
   font-family: "Poppins fallback";
   src: local("Arial");
@@ -39,7 +31,7 @@
 @font-face {
   font-family: "Poppins fallback";
   src: local("Arial Bold"), local("Arial-BoldMT");
-  font-weight: 600;
+  font-weight: 600 700;
   size-adjust: 105.64%;
   ascent-override: 99.39%;
   descent-override: 33.13%;
@@ -55,7 +47,7 @@
   --wood-edge: #b07a45;
   --rule: 1.5px solid var(--ink);
   --row: 1px solid rgb(0 0 0 / 0.2);
-  --display: "Gilda Display", "Gilda fallback", Georgia, serif;
+  --display: Poppins, "Poppins fallback", Arial, sans-serif;
   --text: Poppins, "Poppins fallback", Arial, sans-serif;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
   --edge: clamp(20px, 5vw, 64px);
@@ -189,19 +181,19 @@ h2,
 .display,
 .figure {
   font-family: var(--display);
-  font-weight: 400;
+  font-weight: 700;
   letter-spacing: -0.01em;
   text-wrap: balance;
   text-box: trim-both cap alphabetic;
 }
 h1 {
-  font-size: clamp(2.1rem, 6.4vw, 5.25rem);
+  font-size: clamp(1.9rem, 5vw, 4.1rem);
   line-height: 1.04;
 }
 /* Phones: small enough to break into two even lines. */
 @media (max-width: 599px) {
   h1 {
-    font-size: clamp(1.55rem, 6.9vw, 2.4rem);
+    font-size: clamp(1.4rem, 6vw, 2.1rem);
   }
 }
 h2,

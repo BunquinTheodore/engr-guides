@@ -25,7 +25,7 @@ npm run e2e      # browser checks on dist/ (needs Google Chrome)
 
 - Two surfaces, yellow `#FFBC54` and white, with black text everywhere.
   Yellow is never used for text.
-- Type: Gilda Display for headings and figures, Poppins for everything else.
+- Type: Poppins throughout, bold for headings and figures.
   Both are served from `public/fonts/`, nothing loads from another site.
 - One 12 column grid (`.wrap` and `.row` with `.c5`, `.c6`, `.c7`). Headings,
   tables, frames and buttons start and end on its lines. The browser checks
