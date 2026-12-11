@@ -569,6 +569,9 @@ main {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  [data-count-again] {
+    display: none;
+  }
   html {
     scroll-behavior: auto;
   }

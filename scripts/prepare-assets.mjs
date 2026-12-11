@@ -136,8 +136,6 @@ async function still(seconds, name, region) {
   await save(region ? sharp(file).extract(region) : sharp(file), name);
 }
 await still(38, "light-pad", box(345, 28, 580, 330));
-// The shop front frame is only 103 pixels wide, too small to show sharp, so the page does not use it.
-await still(74.5, "vertex-shop", box(321, 65, 424, 195));
 await still(97, "labs-chess", box(362, 6, 548, 184));
 await still(101, "labs-prints", box(0, 76, 640, 244));
 await still(59, "video-poster");

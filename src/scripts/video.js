@@ -19,7 +19,10 @@ export function initVideo() {
   const play = () => {
     if (stoppedByVisitor || video.ended || !video.paused) return;
     // Refused autoplay (data saver, low power) leaves the poster and controls.
-    video.play().catch((error) => console.info("Autoplay not allowed:", error.name));
+    // AbortError only means we paused it again before it started.
+    video.play().catch((error) => {
+      if (error.name !== "AbortError") console.info("Autoplay not allowed:", error.name);
+    });
   };
 
   video.muted = true;

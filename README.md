@@ -47,7 +47,7 @@ npm run e2e      # browser checks on dist/ (needs Google Chrome)
 
 - No photo is ever cropped, stretched or enlarged on the page. Each one is
   shown whole at its own shape, and never wider than its master file.
-- Masters in `src/assets/` are kept at the full size of the source files.
+- Masters in `src/assets/` keep their source resolution, capped at 2400px on the long edge.
   `src/components/Shot.astro` turns each into AVIF and WebP at 1x, 1.5x, 2x
   and 3x of its displayed size. Only the first screen loads eagerly.
 - Rebuild the masters from the brand's original folder and the video:
