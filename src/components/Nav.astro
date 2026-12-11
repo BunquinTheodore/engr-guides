@@ -1,18 +1,18 @@
 ---
 import { sections } from "../data/site.js";
 
-// Desktop has a Home link and a contact button; the phone dock swaps Home for Contact.
+// Desktop has the brand as the Home link and a contact button; the phone dock swaps Home for Contact.
 const [home, ...others] = sections;
 const rest = others.filter((s) => s.id !== "contact");
 ---
 
 <header class="nav wide-only">
-  <nav aria-label="Sections">
-    <a href={`#${home.id}`} data-nav={home.id}>{home.label}</a>
+  <nav class="wrap" aria-label="Sections">
+    <a class="brand" href={`#${home.id}`} data-nav={home.id}>ENGR. GUIDES</a>
     <div class="nav-links">
       {rest.map((s) => <a href={`#${s.id}`} data-nav={s.id}>{s.label}</a>)}
     </div>
-    <a class="btn solid" href="#contact">Get in touch</a>
+    <a class="mbtn" href="#contact"><span class="mlabel">Get in touch</span></a>
     <span class="nav-line" aria-hidden="true"></span>
   </nav>
 </header>
@@ -21,5 +21,3 @@ const rest = others.filter((s) => s.id !== "contact");
   <canvas class="metal" aria-hidden="true"></canvas>
   {others.map((s) => <a href={`#${s.id}`} data-nav={s.id}>{s.short}</a>)}
 </nav>
-
-<button class="sound" type="button" data-sound>Sound on</button>

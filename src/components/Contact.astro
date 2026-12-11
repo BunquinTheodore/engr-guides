@@ -1,47 +1,40 @@
 ---
 import Logo from "./Logo.astro";
-import { pages, mapUrl } from "../data/site.js";
-
-const brands = [
-  { logo: "calq", label: "CALQ", width: 130, does: "Calculators" },
-  { logo: "vertex", label: "Vertex Prints", width: 120, does: "Print, copy, supplies" },
-  { logo: "labs", label: "Engineer Labs", width: 60, does: "3D prints" },
-];
+import { family, pages, mapUrl } from "../data/site.js";
 ---
 
-<footer id="contact" class="light">
+<footer id="contact" class="paper">
   <div class="wrap">
-    <div class="family" data-reveal>
-      <Logo name="engr" label="Engineer Guides" width={110} />
-      <span class="tree" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
-      <ul>
-        {brands.map((b) => (
-          <li>
-            <Logo name={b.logo} label={b.label} width={b.width} />
-            <p>{b.does}</p>
-          </li>
-        ))}
-      </ul>
-    </div>
+    <ul class="family" aria-label="The Engr. Guides family" data-reveal>
+      {family.map((b) => (
+        <li>
+          <Logo name={b.logo} label={b.label} height={b.height} />
+          {b.does && <p>{b.does}</p>}
+        </li>
+      ))}
+    </ul>
 
-    <div class="split contact">
-      <div data-reveal>
+    <div class="row contact">
+      <div class="c5 stack loose" data-reveal>
         <h2>Get in touch</h2>
         <p>One family, built for future engineers and professionals. Search any of these names to message us.</p>
-        <a class="btn" href={mapUrl} target="_blank" rel="noopener noreferrer">Map to the campus</a>
+        <div class="actions">
+          <a class="mbtn" href={mapUrl} target="_blank" rel="noopener noreferrer"><span class="mlabel">Map to the campus</span></a>
+        </div>
       </div>
-      <dl class="specs" data-reveal>
+      <dl class="c7 pages" data-reveal>
         {pages.map((p) => (
           <div>
             <dt>{p.label}</dt>
-            <dd>
-              {p.url ? <a href={p.url} rel="noopener noreferrer" target="_blank">{p.name}</a> : <span>{p.name}</span>}
-              <button type="button" class="copy" data-copy={p.name}>Copy name</button>
-            </dd>
+            <dd class="page-name">{p.url ? <a href={p.url} rel="noopener noreferrer" target="_blank">{p.name}</a> : <span>{p.name}</span>}</dd>
+            <dd><button type="button" class="mbtn small copy" data-copy={p.name}><span class="mlabel">Copy name</span></button></dd>
           </div>
         ))}
       </dl>
     </div>
     <p class="sr-only" role="status" data-status></p>
+  </div>
+  <div class="band sun">
+    <div class="wrap"><Logo name="engr" label="Engineer Guides" height={96} /></div>
   </div>
 </footer>

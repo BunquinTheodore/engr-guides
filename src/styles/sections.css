@@ -1,0 +1,694 @@
+/* Section layouts. Phone first, then the 900px split. */
+
+/* ---------- Home ---------- */
+/* The cut is a seam between two colour fields. Nothing is clipped by it and
+   every product, logo and line of text keeps at least 24px from it. */
+.hero {
+  --rise: min(24.9vw, 9svh);
+  padding-block: 0;
+}
+.hero-sun {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 16px 0 calc(var(--rise) + 28px);
+}
+.hero-sun::before {
+  content: "";
+  position: absolute;
+  inset: 0 calc(-1 * var(--edge));
+  background: var(--sun);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--rise)), 0 100%);
+}
+.hero-sun > * {
+  position: relative;
+}
+.hero-sun {
+  --stand-shadow: var(--sun-deep);
+}
+.hero-logo {
+  justify-self: start;
+  width: 48px !important;
+}
+.hero .stage {
+  --h: clamp(104px, 28svh, 300px);
+  --gap: 12px;
+}
+.hero-copy {
+  display: grid;
+  gap: 20px;
+  padding: 26px 0 40px;
+}
+.hero-copy p {
+  max-width: 34ch;
+}
+.hero .actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-top: 4px;
+}
+/* The calculators come to rest on the stand. Transform only, so the first photo paints at once. */
+@media (prefers-reduced-motion: no-preference) {
+  .hero .stage-items img {
+    animation: settle 0.7s var(--ease) both;
+  }
+  .hero .stage-items picture + picture img {
+    animation-delay: 0.09s;
+  }
+  .hero .stand .shadow {
+    animation: widen 0.7s var(--ease) both;
+  }
+  .hero .stage-items {
+    translate: var(--mx, 0) 0;
+  }
+}
+@keyframes settle {
+  from {
+    transform: translateY(-24px);
+  }
+}
+@keyframes widen {
+  from {
+    transform: scaleX(0.8);
+  }
+}
+
+/* ---------- Story ---------- */
+/* Three equal columns on desktop, the same three the table below uses. */
+.opening {
+  display: grid;
+  gap: 16px;
+}
+.opening h2 {
+  margin-top: 24px;
+}
+/* Lets the table measure its columns from the wrap, since tables ignore calc() with percentages. */
+#story .wrap {
+  container-type: inline-size;
+}
+.night {
+  width: 100%;
+  table-layout: fixed;
+  margin-top: clamp(40px, 6vw, 72px);
+  border-collapse: collapse;
+  text-align: left;
+}
+.night th,
+.night td {
+  padding: 14px 16px 14px 0;
+  vertical-align: baseline;
+}
+.night :is(th, td):last-child {
+  padding-right: 0;
+}
+.night thead th {
+  border-bottom: var(--rule);
+}
+.night thead th:first-child {
+  width: var(--label);
+}
+.night thead th:nth-child(2) {
+  width: 36%;
+}
+.night tbody tr + tr {
+  border-top: var(--row);
+}
+.night tbody tr:last-child {
+  border-bottom: var(--row);
+}
+.night tbody th,
+.night td:last-child {
+  font-weight: 600;
+}
+.night s {
+  text-decoration-color: transparent;
+  transition: text-decoration-color 0.4s calc(0.5s + var(--i) * 0.25s);
+}
+.night.in s,
+html:not(.js) .night s {
+  text-decoration-color: currentColor;
+}
+
+/* ---------- CALQ ---------- */
+.viewer {
+  display: grid;
+  gap: 24px;
+  align-content: start;
+}
+.viewer-stage {
+  --rise: min(24.9cqw, 9svh);
+  container-type: inline-size;
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 32px 0 calc(min(24.9vw, 9svh) + 28px);
+}
+.viewer-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sun);
+  clip-path: polygon(0 0, 100% 0, 100% calc(100% - var(--rise)), 0 100%);
+}
+.viewer-stage img {
+  position: relative;
+  width: min(300px, 70cqw);
+}
+.swap-item {
+  position: relative;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .swap-item:not([hidden]) {
+    animation: swap-in 0.32s var(--ease);
+  }
+}
+@keyframes swap-in {
+  from {
+    transform: translateY(-12px);
+  }
+}
+.closeup {
+  width: 100%;
+}
+.specs.across {
+  margin-top: clamp(40px, 6vw, 72px);
+}
+/* The figure, its label and the key that counts it again stand on one baseline. */
+.sold {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: baseline;
+  gap: 16px var(--gutter);
+  margin-top: clamp(40px, 6vw, 72px);
+  padding: 28px 0;
+  border-block: var(--rule);
+}
+.sold .mbtn {
+  justify-self: start;
+}
+
+/* ---------- Calculators ---------- */
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: clamp(40px, 6vw, 72px);
+}
+.card {
+  display: grid;
+  grid-template-rows: subgrid;
+  grid-row: span 3;
+  row-gap: 12px;
+  padding: 12px;
+  border: var(--rule);
+  background: var(--paper);
+  --stand-shadow: #ece7dd;
+}
+.card-stage {
+  container-type: inline-size;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  min-height: 200px;
+}
+.card .stage {
+  --h: min(150px, calc(100cqw / (1.35 * var(--ratios))));
+}
+.card h3 {
+  font-size: 1rem;
+}
+.card .rows {
+  font-size: 0.875rem;
+}
+.card .stage-items img,
+.card .stand .shadow {
+  transition: transform 0.45s var(--ease);
+}
+@media (hover: hover) and (pointer: fine) {
+  .card:hover .stage-items img {
+    transform: translateY(-6px);
+  }
+  .card:hover .stand .shadow {
+    transform: scaleX(0.86);
+  }
+}
+
+/* ---------- Study tools ---------- */
+.tool {
+  padding-top: clamp(32px, 5vw, 56px);
+  border-top: var(--rule);
+}
+.tool + .tool {
+  margin-top: clamp(32px, 5vw, 56px);
+}
+.frame.booklet {
+  container-type: inline-size;
+  --stand-shadow: #ece7dd;
+}
+.booklet .stage {
+  --h: min(280px, calc(100cqw / (1.35 * var(--ratios))));
+}
+/* The sample page gets the same line as the frame beside it. */
+.page {
+  width: 100%;
+  border: var(--rule);
+}
+/* Small goods: the photo at its own size on the left, never enlarged, and the words beside it. */
+.item {
+  align-items: start;
+}
+.item .shot {
+  grid-column: span 5;
+}
+.item .about {
+  grid-column: span 7;
+}
+.choices.cases {
+  grid-auto-flow: row;
+}
+.tool .keychains {
+  margin-top: 24px;
+}
+.keychains li {
+  grid-column: span 6;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+/* ---------- Vertex Prints ---------- */
+.peso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 20px;
+  max-width: none;
+}
+/* The display face has no peso sign, so it is drawn: its own P with the two bars across the bowl. */
+.peso-sign {
+  margin-inline: 0.045em 0;
+  padding-inline: 0 0.04em;
+  background: linear-gradient(to bottom, transparent 33%, currentColor 33% 35.5%, transparent 35.5% 40%, currentColor 40% 42.5%, transparent 42.5%);
+}
+.panel {
+  display: grid;
+  align-content: space-between;
+  gap: 24px;
+  padding: clamp(20px, 4vw, 32px);
+  border: var(--rule);
+  background: var(--paper);
+}
+
+/* ---------- Engr. Labs ---------- */
+/* Phone: the wide photo on top, then the chess set beside the list. */
+.works {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px 12px;
+  max-width: var(--widest);
+}
+.works .past {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+.works .chess {
+  grid-column: 1;
+  grid-row: 2;
+}
+.works .rows {
+  grid-column: 2;
+  grid-row: 2;
+}
+.chess.running img {
+  animation: print 3.2s steps(38) both;
+}
+@keyframes print {
+  from {
+    clip-path: inset(100% 0 0 0);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+
+/* ---------- Free ---------- */
+.watch {
+  display: grid;
+  gap: 32px;
+}
+.watch video {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: var(--rule);
+  background: var(--ink);
+}
+.watch figcaption {
+  padding-top: 10px;
+}
+
+/* ---------- Family and contact ---------- */
+.family {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  border-top: var(--rule);
+}
+.family li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 88px auto;
+  gap: 14px;
+  align-items: end;
+  padding: 24px 0;
+  border-bottom: var(--row);
+  font-size: 0.875rem;
+}
+.contact {
+  margin-top: clamp(40px, 6vw, 72px);
+}
+.pages > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  min-height: 56px;
+  padding: 8px 0;
+  border-top: var(--row);
+}
+.pages > div:last-child {
+  border-bottom: var(--row);
+}
+.pages dt {
+  grid-column: 1;
+}
+.page-name {
+  grid-column: 1;
+  font-weight: 600;
+}
+.pages dd:last-child {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+}
+/* A set width, so the button does not jump when its label says Copied. */
+.copy {
+  width: 8.75rem;
+}
+footer {
+  padding-bottom: 0;
+}
+.band {
+  --band: 160px;
+  --stand-shadow: var(--sun-deep);
+  position: relative;
+  height: var(--band);
+  margin-top: var(--pad);
+  /* Only the area right of the cut is yellow; the band's own box stays white. */
+  background: none;
+}
+.band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--sun);
+  --b: calc((100% - var(--wrap)) / 2 + (var(--wrap) + var(--gutter)) * 5 / 12);
+  clip-path: polygon(var(--b) 100%, calc(var(--b) + var(--band) * var(--slope)) 0, 100% 0, 100% 100%);
+}
+.band .wrap {
+  position: relative;
+  display: grid;
+  justify-items: end;
+  align-content: center;
+  height: 100%;
+}
+
+@media (max-width: 767px) {
+  footer {
+    /* Room for the dock under the last thing on the page. */
+    padding-bottom: calc(62px + 10px + 32px + env(safe-area-inset-bottom));
+  }
+  .band {
+    --band: 120px;
+  }
+  .band .logo {
+    height: 72px !important;
+  }
+  .night th,
+  .night td {
+    font-size: 0.875rem;
+    padding-right: 10px;
+  }
+}
+
+/* Short phones: keep the whole first screen above the dock. */
+@media (max-width: 767px) and (max-height: 700px) {
+  .hero-sun {
+    padding-top: 12px;
+    gap: 8px;
+  }
+  .hero-logo {
+    width: 40px !important;
+  }
+  .hero .stage {
+    --h: 17svh;
+  }
+  .hero-copy {
+    gap: 14px;
+    padding-top: 25px;
+    font-size: 0.875rem;
+  }
+}
+
+@media (min-width: 600px) {
+  .shelf {
+    gap: var(--gutter);
+  }
+  .card {
+    padding: 20px;
+  }
+  .card .stage {
+    --h: min(200px, calc(100cqw / (1.35 * var(--ratios))));
+  }
+  .card-stage {
+    min-height: 240px;
+  }
+  .choices.cases {
+    grid-auto-flow: column;
+  }
+  .family {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .pages > div {
+    grid-template-columns: var(--label) minmax(0, 1fr) auto;
+  }
+  .page-name {
+    grid-column: 2;
+  }
+  .pages dd:last-child {
+    grid-column: 3;
+    grid-row: 1;
+  }
+  /* The two photos side by side at one height, the list under them. */
+  .works {
+    grid-template-columns: var(--columns);
+    column-gap: var(--gutter);
+  }
+  .works .chess {
+    grid-row: 1;
+  }
+  .works .past {
+    grid-column: 2;
+  }
+  .works .rows {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (min-width: 768px) {
+  .hero-logo {
+    width: 72px !important;
+  }
+  .hero .stage {
+    --gap: 16px;
+  }
+  .hero-copy {
+    gap: 26px;
+    padding-bottom: 64px;
+  }
+  .hero .actions {
+    display: flex;
+    gap: 16px;
+  }
+}
+
+@media (min-width: 900px) {
+  .hero {
+    --hero-h: clamp(620px, 100svh - var(--nav), 800px);
+    --wrap-px: min(1200px, 100vw - 2 * var(--edge));
+  }
+  /* White on the left, yellow on the right, one 14 degree cut between them.
+     Its foot stands on the left edge of column 6. */
+  .hero::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--sun);
+    --b: calc((100% - var(--wrap)) / 2 + (var(--wrap) + var(--gutter)) * 5 / 12);
+    clip-path: polygon(var(--b) 100%, calc(var(--b) + var(--hero-h) * var(--slope)) 0, 100% 0, 100% 100%);
+  }
+  .hero-grid {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+    align-items: center;
+    height: var(--hero-h);
+  }
+  .hero-copy {
+    grid-column: 1 / span 5;
+    grid-row: 1;
+    gap: 36px;
+    padding: 0;
+  }
+  /* Sized so the headline sets in three lines inside its five columns. */
+  .hero h1 {
+    font-size: clamp(2.5rem, 4.45vw, 4rem);
+  }
+  .opening {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px var(--gutter);
+    align-items: start;
+  }
+  .opening .figure,
+  .opening h2 {
+    grid-row: 1;
+    align-self: end;
+    margin-top: 0;
+  }
+  .opening h2 {
+    grid-column: 2 / -1;
+  }
+  .opening .lead,
+  .opening .first,
+  .opening .then {
+    grid-row: 2;
+  }
+  .night thead th:first-child,
+  .night thead th:nth-child(2) {
+    width: calc((100cqw + var(--gutter)) / 3);
+  }
+  .sold {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .sold .figure {
+    grid-column: 1 / span 6;
+    grid-row: 1;
+  }
+  .sold .term {
+    grid-column: 7 / span 3;
+    grid-row: 1;
+  }
+  .sold .mbtn {
+    grid-column: 10 / -1;
+    grid-row: 1;
+    justify-self: end;
+  }
+  .item .shot {
+    grid-column: span 2;
+  }
+  .item .about {
+    grid-column: span 4;
+  }
+  .item .more {
+    grid-column: span 6;
+  }
+  .keychains li {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--gutter);
+  }
+  /* The stage takes what the close up photo beside it leaves above the two keys. */
+  .viewer {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .specs.across {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: var(--gutter);
+  }
+  .specs.across > div {
+    display: block;
+    border-bottom: var(--row);
+  }
+  .specs.across dt {
+    margin-bottom: 6px;
+  }
+  .hero-sun {
+    grid-column: 7 / -1;
+    grid-row: 1;
+    gap: 24px;
+    padding: 0;
+  }
+  .hero-sun::before {
+    content: none;
+  }
+  .hero-logo {
+    justify-self: end;
+    width: 96px !important;
+  }
+  .hero .stage {
+    /* Sized so the group clears the cut by 24px and the stand stays inside its columns. */
+    --h: min(50svh, 410px, calc((var(--wrap-px) / 3 - 132px) * 1.55));
+    --gap: 24px;
+  }
+
+  /* CALQ stage: yellow with the mirrored cut on its right. The calculator stands in the
+     left five sixths, so the cut passes well clear of it. */
+  .viewer-stage {
+    container-type: size;
+    padding: 0 calc((100% + var(--gutter)) / 6) 0 0;
+  }
+  .viewer-stage::before {
+    clip-path: polygon(0 0, calc(100% - 24.9cqh) 0, 100% 100%, 0 100%);
+  }
+  .viewer-stage img {
+    width: min(360px, 74cqw, (100cqh - 48px) * 0.85);
+  }
+
+  .shelf {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .card .stage {
+    --h: min(240px, calc(100cqw / (1.35 * var(--ratios))));
+  }
+  .card-stage {
+    min-height: 280px;
+  }
+  .card h3 {
+    font-size: 1.125rem;
+  }
+
+  .watch {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-rows: auto 1fr;
+    column-gap: var(--gutter);
+  }
+  .watch h2,
+  .watch dl {
+    grid-column: 1 / span 5;
+  }
+  .watch figure {
+    grid-column: 6 / -1;
+    grid-row: 1 / span 2;
+  }
+  .watch dl {
+    align-self: end;
+  }
+}
+
+.family .logo {
+  -webkit-mask-position: left bottom;
+  mask-position: left bottom;
+}

@@ -1,14 +1,19 @@
 // One time step: turns the raw brand files (kept outside the repo) into the
-// masters in src/assets. Usage: node scripts/prepare-assets.mjs <rawDir> <video>
+// masters in src/assets. Usage: node scripts/prepare-assets.mjs <rawDir> <video> [name...]
+//
+// Rules for every master: full resolution of its source, never upscaled, and
+// the whole subject inside the picture. A crop that cannot be made without
+// cutting the product or keeping poster text is left out of the site.
 import { execFileSync } from "node:child_process";
 import { mkdirSync, rmSync } from "node:fs";
 import { join } from "node:path";
 import sharp from "sharp";
-import { cutout, inkMask } from "./pixels.mjs";
+import { cutout, inkMask, largestBlob, shaveFringe } from "./pixels.mjs";
 
-const [raw, video] = process.argv.slice(2);
-if (!raw || !video) throw new Error("usage: prepare-assets.mjs <rawDir> <video>");
+const [raw, video, ...only] = process.argv.slice(2);
+if (!raw || !video) throw new Error("usage: prepare-assets.mjs <rawDir> <video> [name...]");
 
+// One image at a time keeps memory low on small machines.
 sharp.cache(false);
 sharp.concurrency(1);
 
@@ -20,6 +25,7 @@ mkdirSync(TMP, { recursive: true });
 const drive = (name) => join(raw, "Drive Download", name);
 const post = (n) => join(raw, "Skincare Post", `${n}.png`);
 const engr = (n) => join(raw, "Engr", `${n}.png`);
+const wanted = (name) => !only.length || only.includes(name);
 
 async function rgba(image) {
   const { data, info } = await image.ensureAlpha().raw().toBuffer({ resolveWithObject: true });
@@ -28,20 +34,38 @@ async function rgba(image) {
 
 const fromRaw = ({ data, width, height }) => sharp(data, { raw: { width, height, channels: 4 } });
 
+// Three times the largest size any photo is shown at, so masters stay sharp without bloating the repo.
+const MAX_EDGE = 2400;
+
 async function save(image, name) {
-  await image.png({ compressionLevel: 9 }).toFile(join(OUT, `${name}.png`));
+  await image
+    .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: "inside", withoutEnlargement: true })
+    .png({ compressionLevel: 9 }).toFile(join(OUT, `${name}.png`));
   console.log("asset", name);
 }
 
-/** Cut the product off its flat background, trim, and cap the height. */
-async function product(source, name, isBackground, { region, height = 900 } = {}) {
+/** Cut the product off its flat background at full size, then trim to its edges. */
+async function product(source, name, isBackground, { region, poster = false } = {}) {
+  if (!wanted(name)) return;
   const base = sharp(source).toColourspace("srgb");
-  const cropped = region ? base.extract(region) : base;
-  // Resize first so the flood fill works on a small buffer.
-  const small = await cropped.resize({ height: 1400, withoutEnlargement: true }).png().toBuffer();
-  const cut = cutout(await rgba(sharp(small)), isBackground);
-  const trimmed = await fromRaw(cut).trim().png().toBuffer();
-  await save(sharp(trimmed).resize({ height, withoutEnlargement: true }), name);
+  let cut = cutout(await rgba(region ? base.extract(region) : base), isBackground);
+  // Poster cutouts keep a rim of poster colour and loose specks of text; studio shots do not.
+  if (poster) cut = largestBlob(shaveFringe(cut));
+  await save(sharp(await fromRaw(cut).trim().png().toBuffer()), name);
+}
+
+/** A straight crop. Every box was checked against its source so nothing of the subject is cut. */
+async function crop(source, name, region) {
+  if (wanted(name)) await save(sharp(source).extract(region), name);
+}
+
+/** Keep only what lies inside a polygon, given in source pixels. */
+async function polygon(source, name, points) {
+  if (!wanted(name)) return;
+  const { width, height } = await sharp(source).metadata();
+  const shape = `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}"><polygon points="${points.map((p) => p.join(",")).join(" ")}"/></svg>`;
+  const masked = await sharp(source).ensureAlpha().composite([{ input: Buffer.from(shape), blend: "dest-in" }]).png().toBuffer();
+  await save(sharp(await sharp(masked).trim().png().toBuffer()), name);
 }
 
 const near = (value) => (r, g, b) => r > value && g > value && b > value;
@@ -50,64 +74,72 @@ const promo = (r, g, b) =>
   studio(r, g, b) ||
   // orange and peach poster background
   (r > 232 && g > 150 && b < 225 && r - b > 40 && g - b > 12) ||
-  // wooden podium
-  (r > 150 && r < 245 && g > 100 && g < 200 && b > 60 && b < 160 && r - g > 30 && g - b > 20);
+  // wooden podium and the soft shadow on the orange
+  (r > 150 && r < 245 && g > 100 && g < 200 && b > 40 && b < 160 && r - g > 30 && g - b > 20);
+
+// The Karce poster casts a deep brown shadow; the calculator itself has no warm colour on its rim.
+const warm = (r, g, b) => promo(r, g, b) || (r > 90 && r > g + 12 && g > b + 8 && r - b > 45);
 
 const box = (left, top, right, bottom) => ({ left, top, width: right - left, height: bottom - top });
 
-// CALQ and Canon product cutouts
+// CALQ and Canon studio photos, cut out at their full 3833 and 4160 pixel size
 await product(drive("Black 0.png"), "calq-black", studio);
 await product(drive("Pink 0.png"), "calq-pink", studio);
 await product(drive("Black 4.png"), "calq-black-angle", studio);
 await product(drive("Pink 4.png"), "calq-pink-angle", studio);
-await save(sharp(drive("01.png")).resize({ width: 1800 }), "calq-closeup");
-await product(drive("F-789SGA-TBK front_no case.jpeg"), "canon-789", near(240), { height: 640 });
+if (wanted("calq-closeup")) await save(sharp(drive("01.png")), "calq-closeup");
+await product(drive("F-789SGA-TBK front_no case.jpeg"), "canon-789", near(240));
 
-const calc = (n, name, region) => product(post(n), name, promo, { region, height: 640 });
-await calc(1, "casio-570es", box(643, 257, 896, 905));
-await calc(12, "casio-991cw", box(760, 330, 1030, 890));
-await calc(5, "canon-789-ii", box(582, 125, 935, 905));
-await calc(7, "canon-989x", box(537, 138, 903, 888));
-await calc(2, "karce-s991", box(722, 410, 1016, 975));
+// These models only exist inside 1080 pixel posters, so they stay at poster size.
+const calc = (n, name, region, isBackground = promo) => product(post(n), name, isBackground, { region, poster: true });
+await calc(1, "casio-570es", box(630, 240, 910, 925));
+await calc(12, "casio-991cw", box(750, 310, 1040, 905));
+await calc(5, "canon-789-ii", box(575, 110, 945, 925));
+await calc(7, "canon-989x", box(530, 120, 915, 905));
+await calc(2, "karce-s991", box(716, 400, 1030, 1030), warm);
 
-// Study tools
-await save(sharp(post(14)).extract(box(410, 566, 994, 892)), "formula-booklet");
-await save(sharp(post(15)).extract(box(20, 360, 745, 1050)), "formula-open");
-await save(sharp(post(18)).extract(box(146, 468, 934, 1030)), "formula-page");
-await save(sharp(post(20)).extract(box(100, 462, 1080, 1080)), "guidelines");
-await save(sharp(post(23)).extract(box(250, 270, 860, 1080)), "kc30");
-for (const [n, name] of [[7, "case-black"], [8, "case-pink"], [9, "case-yellow"], [10, "case-beige"]]) {
-  await save(sharp(engr(n)).extract(box(60, 62, 240, 250)), name);
-}
-await save(sharp(engr(4)).extract(box(40, 90, 260, 300)), "keychain-engr");
-await save(sharp(engr(11)).extract(box(30, 80, 250, 300)), "keychain-hardhat");
+// Study tools. The booklet leans, so it is cut along its own four corners.
+await polygon(post(14), "formula-booklet", [[408, 586], [989, 568], [989, 957], [414, 977]]);
+// Cut just inside the poster's black outline; the site draws its own frame line.
+await crop(post(18), "formula-page", box(154, 476, 926, 1022));
+// Leather cases. The pink poster's heading overlaps the case, so there is no clean pink photo.
+await crop(engr(7), "case-black", box(70, 61, 222, 260));
+await crop(engr(9), "case-yellow", box(74, 60, 226, 259));
+await crop(engr(10), "case-beige", box(74, 62, 226, 261));
+// Keychains: each photo from under the poster's title haze down to above the corner badge,
+// both 273 by 162 so they sit as a pair. The whole hand, both tags and both hats are inside.
+await crop(engr(4), "keychain-engr", box(0, 96, 273, 258));
+await crop(engr(11), "keychain-hardhat", box(0, 78, 273, 240));
 
 // Logos become single colour masks so they follow the text colour.
 async function logo(file, name, isInk) {
+  if (!wanted(name)) return;
   // The JPEG exports carry a faint border, so drop the outer pixels.
-  const inner = await sharp(drive(file)).resize({ width: 736 }).png().toBuffer();
-  const small = await sharp(inner).extract(box(8, 8, 728, 726)).png().toBuffer();
-  const mask = inkMask(await rgba(sharp(small)), isInk);
-  const trimmed = await fromRaw(mask).trim().png().toBuffer();
-  await save(sharp(trimmed), name);
+  const { width, height } = await sharp(drive(file)).metadata();
+  const edge = Math.ceil(width * 0.012);
+  const inner = await sharp(drive(file)).extract(box(edge, edge, width - edge, height - edge)).png().toBuffer();
+  const mask = inkMask(await rgba(sharp(inner)), isInk);
+  await save(sharp(await fromRaw(mask).trim().png().toBuffer()), name);
 }
 const dark = (r, g, b) => 255 - (r + g + b) / 3;
 await logo("IMG_5399.JPG", "logo-engr", (r, g, b) => (dark(r, g, b) - 130) * 3);
 await logo("IMG_5400.JPG", "logo-labs", (r) => (r - 60) * 1.6);
 await logo("IMG_5401.JPG", "logo-vertex", (r, g, b) => (dark(r, g, b) - 40) * 2);
 await logo("IMG_5402.JPG", "logo-calq", (r, g, b) => (255 - b - 20) * 1.6);
-await save(sharp(drive("IMG_5399.JPG")).resize(512), "brand-engr");
+if (wanted("brand-engr")) await save(sharp(drive("IMG_5399.JPG")).resize(512), "brand-engr");
 
-// Frames that only exist inside the promo video
-function frame(seconds, name) {
+// Frames that only exist inside the 640 by 360 promo video
+async function still(seconds, name, region) {
+  if (!wanted(name)) return;
   const file = join(TMP, `${name}.png`);
   execFileSync("ffmpeg", ["-v", "error", "-y", "-ss", String(seconds), "-i", video, "-frames:v", "1", file]);
-  return file;
+  await save(region ? sharp(file).extract(region) : sharp(file), name);
 }
-await save(sharp(frame(38, "pad")).extract(box(392, 30, 570, 346)), "light-pad");
-await save(sharp(frame(74.5, "shop")).extract(box(320, 64, 422, 194)), "vertex-shop");
-await save(sharp(frame(97, "chess")).extract(box(340, 0, 540, 184)), "labs-chess");
-await save(sharp(frame(101, "polaroids")).extract(box(22, 86, 628, 228)), "labs-prints");
-await save(sharp(frame(59, "poster")), "video-poster");
+await still(38, "light-pad", box(345, 28, 580, 330));
+// The shop front frame is only 103 pixels wide, too small to show sharp, so the page does not use it.
+await still(74.5, "vertex-shop", box(321, 65, 424, 195));
+await still(97, "labs-chess", box(362, 6, 548, 184));
+await still(101, "labs-prints", box(0, 76, 640, 244));
+await still(59, "video-poster");
 
 rmSync(TMP, { recursive: true, force: true });

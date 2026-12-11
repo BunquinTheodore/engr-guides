@@ -1,103 +1,186 @@
-// A small WebGL shader that paints flowing chrome around the rim of the phone
-// dock. The middle stays clear so the glass behind it shows through.
+// Liquid metal for every button and for the rim of the phone dock.
+// A worker owns the single WebGL context and paints each button in turn; this
+// file only decides what to paint and puts the finished bitmaps on screen, so
+// the page stays responsive. Only what is on screen animates, and nothing runs
+// in a hidden tab or under reduced motion. Without a worker, WebGL or a
+// graphics chip the buttons keep their still CSS chrome.
+//
+// For checking by hand: ?metal=off keeps the CSS chrome, ?metal=force animates
+// even on a software renderer.
 
-const RIM_CSS_PX = 3.5;
 const FRAME_MS = 1000 / 30;
-// All wave speeds are tenths, so the pattern repeats exactly after 20 pi seconds.
-// Wrapping keeps the value precise on phones with 16 bit shader floats.
+const MAX_ANIMATED = 8;
+const MAX_RATIO = 2;
+const HOVER_SPEED = 2.2;
 const LOOP_SECONDS = 20 * Math.PI;
 
-const VERTEX = "attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}";
-const FRAGMENT = `
-precision mediump float;
-uniform vec2 size;
-uniform float time;
-uniform float rim;
-
-void main() {
-  vec2 half_size = size * .5;
-  vec2 p = gl_FragCoord.xy - half_size;
-  float radius = half_size.y;
-  // Signed distance to the pill outline, negative inside.
-  vec2 q = abs(p) - half_size + radius;
-  float d = length(max(q, 0.)) + min(max(q.x, q.y), 0.) - radius;
-  float alpha = smoothstep(0., 1.2, -d) * (1. - smoothstep(rim, rim + 1.2, -d));
-  if (alpha <= 0.) discard;
-
-  vec2 uv = p / size.y;
-  float warp = sin(uv.x * 1.7 + time * .9) + sin(uv.y * 4.1 - time * 1.3) * .6;
-  float flow = sin(uv.x * 3.2 + warp * 2.2 - time * 1.6) * .5 + .5;
-  float tone = mix(.14, .9, smoothstep(.18, .82, flow));
-  tone += pow(max(0., sin(uv.x * 7. - warp * 3. + time * 2.1)), 12.) * .5;
-  // Darker lip on the inner edge gives the metal some depth.
-  tone *= mix(1., .55, smoothstep(rim * .45, rim, -d));
-  // A dark hairline keeps the bright parts visible on white pages.
-  tone = mix(tone, .1, 1. - smoothstep(rim * .18, rim * .34, -d));
-  gl_FragColor = vec4(vec3(clamp(tone, 0., 1.)) * alpha, alpha);
-}`;
-
-function compile(gl, type, source) {
-  const shader = gl.createShader(type);
-  gl.shaderSource(shader, source);
-  gl.compileShader(shader);
-  return gl.getShaderParameter(shader, gl.COMPILE_STATUS) ? shader : null;
+function createSurface(host, id) {
+  const dock = host.classList.contains("dock");
+  let canvas = host.querySelector(":scope > canvas.metal");
+  if (!canvas) {
+    canvas = document.createElement("canvas");
+    canvas.className = "metal";
+    canvas.setAttribute("aria-hidden", "true");
+    host.prepend(canvas);
+  }
+  return {
+    id,
+    host,
+    canvas,
+    context: canvas.getContext("bitmaprenderer"),
+    face: dock ? 0 : 1,
+    rim: dock ? 3.5 : 2.5,
+    // A huge radius is clamped to half the height in the shader, which makes a pill.
+    radius: dock ? 999 : 12,
+    // Each button starts at a different point of the loop so the rims do not pulse together.
+    time: (host.getBoundingClientRect().left * 0.013 + host.offsetTop * 0.007) % LOOP_SECONDS,
+    visible: false,
+    painted: false,
+  };
 }
 
-function createProgram(gl) {
-  const vertex = compile(gl, gl.VERTEX_SHADER, VERTEX);
-  const fragment = compile(gl, gl.FRAGMENT_SHADER, FRAGMENT);
-  if (!vertex || !fragment) return null;
-  const program = gl.createProgram();
-  gl.attachShader(program, vertex);
-  gl.attachShader(program, fragment);
-  gl.linkProgram(program);
-  return gl.getProgramParameter(program, gl.LINK_STATUS) ? program : null;
-}
-
-export function initMetal(canvas) {
-  const gl = canvas?.getContext("webgl", { premultipliedAlpha: true, antialias: false, powerPreference: "low-power" });
-  const program = gl && createProgram(gl);
-  if (!program) return; // the CSS chrome rim stays in place
-
-  gl.useProgram(program);
-  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
-  const attribute = gl.getAttribLocation(program, "p");
-  gl.enableVertexAttribArray(attribute);
-  gl.vertexAttribPointer(attribute, 2, gl.FLOAT, false, 0, 0);
-  const uniform = (name) => gl.getUniformLocation(program, name);
-  const uniforms = { size: uniform("size"), time: uniform("time"), rim: uniform("rim") };
-  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let last = 0;
+function start(worker) {
+  const surfaces = [...document.querySelectorAll(".mbtn, .dock")].map(createSurface);
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const waiting = new Set(); // surfaces that need one frame, moving or not
   let handle = 0;
+  let last = 0;
+  let busy = false;
 
-  const draw = (now) => {
-    gl.uniform1f(uniforms.time, (now / 1000) % LOOP_SECONDS);
-    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  const ratio = () => Math.min(devicePixelRatio || 1, MAX_RATIO);
+
+  /** Ask the worker for one frame of each given surface. One request at a time. */
+  const request = (list) => {
+    const scale = ratio();
+    const jobs = list
+      .map((surface) => ({
+        id: surface.id,
+        width: Math.round(surface.host.offsetWidth * scale),
+        height: Math.round(surface.host.offsetHeight * scale),
+        time: surface.time,
+        rim: surface.rim * scale,
+        radius: surface.radius * scale,
+        face: surface.face,
+      }))
+      .filter((job) => job.width > 0 && job.height > 0);
+    if (!jobs.length) return;
+    busy = true;
+    worker.postMessage({ jobs });
   };
-  const resize = () => {
-    const ratio = Math.min(devicePixelRatio || 1, 2);
-    canvas.width = Math.round(canvas.clientWidth * ratio);
-    canvas.height = Math.round(canvas.clientHeight * ratio);
-    gl.viewport(0, 0, canvas.width, canvas.height);
-    gl.uniform2f(uniforms.size, canvas.width, canvas.height);
-    gl.uniform1f(uniforms.rim, RIM_CSS_PX * ratio);
-    draw(last);
+  const flushWaiting = () => {
+    if (busy || !waiting.size) return;
+    const list = [...waiting];
+    waiting.clear();
+    request(list);
   };
-  const loop = (now) => {
-    handle = requestAnimationFrame(loop);
-    if (now - last < FRAME_MS) return;
+
+  /** The few visible surfaces closest to the middle of the screen. */
+  const nearest = () => {
+    const middle = innerHeight / 2;
+    return surfaces
+      .filter((surface) => surface.visible)
+      .map((surface) => {
+        const box = surface.host.getBoundingClientRect();
+        return { surface, distance: Math.abs(box.top + box.height / 2 - middle) };
+      })
+      .sort((a, b) => a.distance - b.distance)
+      .slice(0, MAX_ANIMATED)
+      .map((entry) => entry.surface);
+  };
+
+  const frame = (now) => {
+    handle = requestAnimationFrame(frame);
+    if (busy || now - last < FRAME_MS) return;
+    const step = Math.min(0.1, (now - last) / 1000);
     last = now;
-    draw(now);
+    const moving = nearest();
+    for (const surface of moving) surface.time = (surface.time + step * (surface.host.matches(":hover") ? HOVER_SPEED : 1)) % LOOP_SECONDS;
+    const list = [...new Set([...moving, ...waiting])];
+    waiting.clear();
+    request(list);
+  };
+  const stop = () => {
+    cancelAnimationFrame(handle);
+    handle = 0;
+  };
+  const update = () => {
+    const idle = document.hidden || still.matches || !surfaces.some((surface) => surface.visible);
+    if (idle) {
+      stop();
+      // Under reduced motion each button still gets one frame, just no loop.
+      return flushWaiting();
+    }
+    if (!handle) handle = requestAnimationFrame(frame);
   };
 
-  new ResizeObserver(resize).observe(canvas);
-  resize();
-  canvas.parentElement.classList.add("has-metal");
-  canvas.addEventListener("webglcontextlost", () => {
-    cancelAnimationFrame(handle);
-    canvas.parentElement.classList.remove("has-metal");
-    canvas.hidden = true;
+  /** Context lost or the worker failed: take the canvases away and the CSS chrome shows again. */
+  const giveUp = () => {
+    busy = false;
+    stop();
+    seen.disconnect();
+    sized.disconnect();
+    document.removeEventListener("visibilitychange", update);
+    still.removeEventListener("change", update);
+    waiting.clear();
+    for (const surface of surfaces) {
+      surface.canvas.remove();
+      surface.host.classList.remove("has-metal");
+    }
+    surfaces.length = 0;
+    worker.terminate();
+  };
+  worker.onerror = giveUp;
+  worker.onmessageerror = giveUp;
+  worker.onmessage = ({ data }) => {
+    busy = false;
+    if (data.lost) return giveUp();
+    for (const { id, bitmap } of data.frames) {
+      const surface = surfaces[id];
+      if (!surface) continue;
+      surface.context.transferFromImageBitmap(bitmap);
+      surface.painted = true;
+      surface.host.classList.add("has-metal");
+    }
+    if (!handle) flushWaiting();
+  };
+
+  const byHost = new Map(surfaces.map((surface) => [surface.host, surface]));
+  const seen = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      const surface = byHost.get(entry.target);
+      if (!surface) continue;
+      surface.visible = entry.isIntersecting;
+      if (surface.visible && !surface.painted) waiting.add(surface);
+    }
+    update();
   });
-  if (!still) handle = requestAnimationFrame(loop);
+  const sized = new ResizeObserver((entries) => {
+    for (const entry of entries) {
+      const surface = byHost.get(entry.target);
+      if (!surface) continue;
+      surface.painted = false;
+      if (surface.visible) waiting.add(surface);
+    }
+    update();
+  });
+  for (const surface of surfaces) {
+    sized.observe(surface.host);
+    seen.observe(surface.host);
+  }
+  document.addEventListener("visibilitychange", update);
+  still.addEventListener("change", update);
+}
+
+export function initMetal() {
+  const wish = new URLSearchParams(location.search).get("metal");
+  const able = window.Worker && window.OffscreenCanvas && window.ImageBitmapRenderingContext;
+  if (!able || wish === "off") return; // the CSS chrome stays
+
+  const worker = new Worker(new URL("./metal-worker.js", import.meta.url), { type: "module" });
+  worker.onerror = () => worker.terminate();
+  worker.onmessage = ({ data }) => {
+    if (data.ready) start(worker);
+    else worker.terminate(); // no usable WebGL, the CSS chrome stays
+  };
+  worker.postMessage({ setup: true, force: wish === "force" });
 }

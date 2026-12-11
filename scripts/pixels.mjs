@@ -1,4 +1,6 @@
-// Pure pixel helpers for the asset step. Both return a new RGBA image.
+// Pure pixel helpers for the asset step. Each returns a new RGBA image.
+
+const NEIGHBOURS = [[1, 0], [-1, 0], [0, 1], [0, -1]];
 
 /**
  * Make the background transparent by flood filling inward from the edges.
@@ -31,10 +33,62 @@ export function cutout({ data, width, height }, isBackground) {
     const p = stack.pop();
     const x = p % width;
     const y = (p - x) / width;
-    visit(x + 1, y);
-    visit(x - 1, y);
-    visit(x, y + 1);
-    visit(x, y - 1);
+    for (const [dx, dy] of NEIGHBOURS) visit(x + dx, y + dy);
+  }
+  return { data: out, width, height };
+}
+
+/** Keep only the largest connected group of visible pixels, so stray specks of a poster go. */
+export function largestBlob({ data, width, height }) {
+  const label = new Int32Array(width * height);
+  let best = 0;
+  let bestSize = 0;
+  let next = 0;
+  for (let start = 0; start < label.length; start += 1) {
+    if (label[start] || data[start * 4 + 3] === 0) continue;
+    next += 1;
+    label[start] = next;
+    const stack = [start];
+    let size = 0;
+    while (stack.length) {
+      const p = stack.pop();
+      size += 1;
+      const x = p % width;
+      const y = (p - x) / width;
+      for (const [dx, dy] of NEIGHBOURS) {
+        const nx = x + dx;
+        const ny = y + dy;
+        if (nx < 0 || ny < 0 || nx >= width || ny >= height) continue;
+        const q = ny * width + nx;
+        if (label[q] || data[q * 4 + 3] === 0) continue;
+        label[q] = next;
+        stack.push(q);
+      }
+    }
+    if (size > bestSize) {
+      bestSize = size;
+      best = next;
+    }
+  }
+  const out = Buffer.from(data);
+  for (let p = 0; p < label.length; p += 1) if (label[p] !== best) out[p * 4 + 3] = 0;
+  return { data: out, width, height };
+}
+
+/** Clear visible pixels that touch a transparent one. Removes a one pixel fringe of background colour. */
+export function shaveFringe({ data, width, height }) {
+  const out = Buffer.from(data);
+  for (let y = 0; y < height; y += 1) {
+    for (let x = 0; x < width; x += 1) {
+      const p = y * width + x;
+      if (data[p * 4 + 3] === 0) continue;
+      const touches = NEIGHBOURS.some(([dx, dy]) => {
+        const nx = x + dx;
+        const ny = y + dy;
+        return nx >= 0 && ny >= 0 && nx < width && ny < height && data[(ny * width + nx) * 4 + 3] === 0;
+      });
+      if (touches) out[p * 4 + 3] = 0;
+    }
   }
   return { data: out, width, height };
 }

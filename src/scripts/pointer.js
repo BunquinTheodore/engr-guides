@@ -1,4 +1,4 @@
-// Mouse only: a ring that trails the cursor and a slight lean on the hero products.
+// Mouse only: a ring that trails the cursor and a slight sideways lean of the hero products.
 
 export function initPointer() {
   if (!matchMedia("(hover: hover) and (pointer: fine)").matches) return;
@@ -24,9 +24,8 @@ export function initPointer() {
       target.y = event.clientY;
       position ??= { ...target };
       ring.classList.add("on");
-      ring.classList.toggle("over", Boolean(event.target.closest("a, button, .shelf > li")));
-      products.style.setProperty("--mx", `${(event.clientX / innerWidth - 0.5) * 14}px`);
-      products.style.setProperty("--my", `${(event.clientY / innerHeight - 0.5) * 10}px`);
+      ring.classList.toggle("over", Boolean(event.target.closest("a, button")));
+      products.style.setProperty("--mx", `${(event.clientX / innerWidth - 0.5) * 12}px`);
       if (running) return;
       running = true;
       requestAnimationFrame(frame);

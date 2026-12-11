@@ -1,46 +1,51 @@
 ---
 import Shot from "./Shot.astro";
-import { caseColours } from "../data/site.js";
+import Stage from "./Stage.astro";
+import { ratio } from "./assets.js";
+import { alsoKeychain, caseColours, keychains } from "../data/site.js";
+
+// Only colours with a clean, whole photo get a key. The rest are named in a sentence.
+const shown = caseColours.filter((c) => c.image);
+const named = caseColours.filter((c) => !c.image).map((c) => c.name.toLowerCase());
+
+// The booklet stands 280px tall on desktop and narrows with its frame below that.
+const BOOKLET = 280;
+const bookletWidth = Math.round(BOOKLET * ratio("formula-booklet"));
 ---
 
-<section id="tools" class="light">
+<section id="tools" class="paper">
   <div class="wrap">
-    <header class="head" data-reveal>
-      <h2>We do not just sell, we build</h2>
-      <p>It started with a light pad in 2021, made for those late night plates.</p>
+    <header class="row head" data-reveal>
+      <h2 class="c6">We do not just sell, we build</h2>
+      <p class="c6">It started with a light pad in 2021, made for those late night plates.</p>
     </header>
 
-    <article class="feature" data-reveal>
-      <figure class="frame narrow">
-        <Shot name="light-pad" alt="Engr. Guides light pad with its USB cable" widths={[178]} sizes="178px" />
+    <article class="row tool" data-reveal>
+      <figure class="c6 frame booklet">
+        <Stage items={[{ name: "formula-booklet", alt: "General Engineering Formula Sheet booklet with an orange cover" }]} height={BOOKLET} sizes={`(min-width: 900px) ${bookletWidth}px, 60vw`} />
       </figure>
-      <div>
+      <figure class="c6 sample">
+        <Shot name="formula-page" alt="Sample page about mechanics of rigid bodies" width={588} sizes="(min-width: 900px) 588px, 90vw" class="page" />
+      </figure>
+      <div class="c6 stack">
+        <h3>Formula sheet booklet</h3>
+        <p class="lead">Second edition, A6, 105 pages.</p>
+      </div>
+      <ul class="c6 rows">
+        <li>All major engineering subjects, colour coded</li>
+        <li>Grew from 65 pages, with more complete topics</li>
+        <li>Coated glossy pages and upgraded binding</li>
+      </ul>
+    </article>
+
+    <article class="row tool item" data-reveal>
+      <figure class="shot"><Shot name="light-pad" alt="Engr. Guides light pad with its USB cable" /></figure>
+      <div class="about stack">
         <h3>Light pad</h3>
         <p class="lead">Since 2021.</p>
         <p>Designed by Engr. Guides for tracing and finishing plates at night.</p>
       </div>
-    </article>
-
-    <article class="feature wide-media" data-reveal>
-      <div class="stack">
-        <figure class="frame"><Shot name="formula-booklet" alt="General Engineering Formula Sheet booklet with an orange cover" widths={[360, 584]} sizes="(max-width: 767px) 90vw, 440px" /></figure>
-        <figure class="frame"><Shot name="formula-open" alt="The booklet open on colour coded solid mensuration pages" widths={[480, 725]} sizes="(max-width: 767px) 90vw, 440px" /></figure>
-      </div>
-      <div>
-        <h3>Formula sheet booklet</h3>
-        <p class="lead">Second edition, A6, 105 pages.</p>
-        <ul class="rows">
-          <li>All major engineering subjects, colour coded</li>
-          <li>Grew from 65 pages, with more complete topics</li>
-          <li>Coated glossy pages and upgraded binding</li>
-        </ul>
-        <figure class="frame"><Shot name="formula-page" alt="Sample page about mechanics of rigid bodies" widths={[480, 788]} sizes="(max-width: 767px) 90vw, 420px" /></figure>
-      </div>
-    </article>
-
-    <article class="feature" data-reveal>
-      <figure class="frame"><Shot name="guidelines" alt="Laminated guidelines showing 1-3-3 and 2-4-4 millimetre spacing" widths={[480, 800, 980]} sizes="(max-width: 767px) 90vw, 520px" /></figure>
-      <div>
+      <div class="more stack">
         <h3>Laminated guidelines</h3>
         <ul class="rows">
           <li>Margins of 1/2, 1 and 1.5 inches</li>
@@ -50,37 +55,42 @@ import { caseColours } from "../data/site.js";
       </div>
     </article>
 
-    <article class="feature" data-swap data-reveal>
-      <figure class="frame narrow">
-        {caseColours.map((c, i) => (
+    <article class="row tool item" data-swap data-reveal>
+      <figure class="shot">
+        {shown.map((c, i) => (
           <div class="swap-item" data-key={c.image} hidden={i !== 0}>
-            <Shot name={c.image} alt={`Leather calculator case in ${c.name.toLowerCase()}`} widths={[180]} sizes="220px" />
+            <Shot name={c.image} alt={`Leather calculator case in ${c.name.toLowerCase()}`} />
           </div>
         ))}
       </figure>
-      <div>
+      <div class="about stack">
         <h3>Leather calculator case</h3>
         <p>Fits any scientific calculator. Magnetic closure, embossed logo, and protection from scratches and liquids.</p>
-        <div class="choices" role="group" aria-label="Case colour">
-          {caseColours.map((c, i) => <button type="button" data-pick={c.image} aria-pressed={i === 0 ? "true" : "false"}>{c.name}</button>)}
+      </div>
+      <div class="more stack">
+        <h3>Colour</h3>
+        <div class="choices cases" role="group" aria-label="Case colour">
+          {shown.map((c, i) => (
+            <button type="button" class="mbtn small" data-pick={c.image} aria-pressed={i === 0 ? "true" : "false"}><span class="mlabel">{c.name}</span></button>
+          ))}
         </div>
+        {named.length > 0 && <p class="caption">Also made in {named.join(" and ")}.</p>}
       </div>
     </article>
 
-    <h3 class="sub" data-reveal>Keychains</h3>
-    <ul class="trio" data-reveal>
-      <li>
-        <figure class="frame"><Shot name="keychain-engr" alt="Black and pink ENGR. keychains held with a set of keys" widths={[220]} sizes="220px" /></figure>
-        <p>ENGR. keychain, lightweight and durable</p>
-      </li>
-      <li>
-        <figure class="frame"><Shot name="keychain-hardhat" alt="Peach and white hard hat keychains" widths={[220]} sizes="220px" /></figure>
-        <p>Hard hat keychain in glossy silk</p>
-      </li>
-      <li>
-        <figure class="frame"><Shot name="kc30" alt="" widths={[220, 440]} sizes="220px" /></figure>
-        <p>Canon KC-30 calculator keychain</p>
-      </li>
-    </ul>
+    <article class="tool" data-reveal>
+      <div class="row">
+        <h3 class="c6">Keychains</h3>
+        <p class="c6">Also in the shop: {alsoKeychain}.</p>
+      </div>
+      <ul class="row keychains">
+        {keychains.map((k) => (
+          <li>
+            <Shot name={k.image} alt={k.alt} />
+            <p>{k.text}</p>
+          </li>
+        ))}
+      </ul>
+    </article>
   </div>
 </section>

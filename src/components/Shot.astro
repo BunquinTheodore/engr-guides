@@ -1,25 +1,38 @@
 ---
-// Responsive AVIF and WebP image looked up by asset name.
-import { Picture } from "astro:assets";
+// A whole photo, never cropped: the box always has the picture's own shape.
+// AVIF with a WebP fallback, in steps up to 3x of the size it is shown at,
+// and never larger than the master so nothing is upscaled.
+import { getImage } from "astro:assets";
+import { asset } from "./assets.js";
 
-const files = import.meta.glob("../assets/*.png", { eager: true });
-const { name, alt, widths, sizes, eager = false, class: className } = Astro.props;
-const file = files[`../assets/${name}.png`];
-if (!file) throw new Error(`Unknown image: ${name}`);
-const source = file.default;
-const usable = [...new Set(widths.map((w) => Math.min(w, source.width)))];
+const DENSITIES = [1, 1.5, 2, 3];
+const { name, alt, width, height, sizes, cutout = false, eager = false, priority = false, class: className } = Astro.props;
+const source = asset(name);
+const shape = source.width / source.height;
+// Shown width in CSS pixels. With neither width nor height the photo shows at its native size.
+const shown = Math.min(source.width, Math.round(width ?? (height ? height * shape : source.width)));
+const widths = [...new Set(DENSITIES.map((d) => Math.min(source.width, Math.round(shown * d))))];
+
+const render = (format, quality) =>
+  Promise.all(widths.map(async (w) => `${(await getImage({ src: source, width: w, format, quality })).src} ${w}w`));
+const avif = await render("avif", cutout ? 75 : 72);
+const webp = await render("webp", 90);
+const fallback = webp[Math.min(1, webp.length - 1)].split(" ")[0];
+const slot = sizes ?? `${shown}px`;
 ---
 
-<Picture
-  src={source}
-  alt={alt}
-  widths={usable}
-  sizes={sizes}
-  formats={["avif"]}
-  fallbackFormat="webp"
-  quality={50}
-  loading={eager ? "eager" : "lazy"}
-  fetchpriority={eager ? "high" : "auto"}
-  decoding="async"
-  class={className}
-/>
+<picture>
+  <source type="image/avif" srcset={avif.join(", ")} sizes={slot} />
+  <img
+    src={fallback}
+    srcset={webp.join(", ")}
+    sizes={slot}
+    alt={alt}
+    width={shown}
+    height={Math.round(shown / shape)}
+    loading={eager ? "eager" : "lazy"}
+    fetchpriority={priority ? "high" : undefined}
+    decoding="async"
+    class={className}
+  />
+</picture>

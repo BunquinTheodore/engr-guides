@@ -1,20 +1,19 @@
 ---
 import Logo from "./Logo.astro";
-import Shot from "./Shot.astro";
 import { mapUrl } from "../data/site.js";
 ---
 
-<section id="prints" class="dark">
+<section id="prints" class="sun">
   <div class="wrap">
-    <header class="head" data-reveal>
+    <header class="row head" data-reveal>
       <h2 class="sr-only">Vertex Prints</h2>
-      <Logo name="vertex" label="Vertex Prints" width={240} />
-      <p>Right in front of the BatStateU Alangilan gate.</p>
+      <div class="c6"><Logo name="vertex" label="Vertex Prints" width={240} /></div>
+      <p class="c6">Right in front of the BatStateU Alangilan gate.</p>
     </header>
 
-    <div class="split">
-      <div data-reveal>
-        <p class="peso"><span>₱1</span> piso print</p>
+    <div class="row">
+      <div class="c6 stack loose" data-reveal>
+        <p class="peso"><span class="figure"><span class="sr-only">1 peso, </span><span aria-hidden="true"><span class="peso-sign">P</span>1</span></span> <span class="display">piso print</span></p>
         <ul class="rows">
           <li>No minimum, plus 10% discounts</li>
           <li>Lower than market price, guaranteed</li>
@@ -22,15 +21,10 @@ import { mapUrl } from "../data/site.js";
           <li>School supplies</li>
         </ul>
       </div>
-      <div data-reveal>
-        <div class="job" data-job>
-          <p><span data-job-state>Ready for pickup</span><span>12 pages</span></p>
-          <span class="job-line" aria-hidden="true"></span>
-        </div>
-        <p>Printed and ready before your next class.</p>
-        <div class="shop">
-          <figure class="frame"><Shot name="vertex-shop" alt="The Vertex Prints shop front" widths={[102]} sizes="140px" /></figure>
-          <a class="btn" href={mapUrl} target="_blank" rel="noopener noreferrer">Map to the campus</a>
+      <div class="c6 panel" data-reveal>
+        <h3 class="display">Printed and ready before your next class</h3>
+        <div class="actions">
+          <a class="mbtn" href={mapUrl} target="_blank" rel="noopener noreferrer"><span class="mlabel">Map to the campus</span></a>
         </div>
       </div>
     </div>

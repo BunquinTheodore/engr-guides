@@ -1,7 +1,9 @@
 ---
 import "../styles/global.css";
+import "../styles/metal.css";
+import "../styles/sections.css";
 import { getImage } from "astro:assets";
-import brand from "../assets/brand-engr.png";
+import { asset } from "../components/assets.js";
 import Nav from "../components/Nav.astro";
 import Hero from "../components/Hero.astro";
 import Story from "../components/Story.astro";
@@ -17,6 +19,7 @@ import { description } from "../data/site.js";
 const title = "Engr. Guides | Built for future engineers and professionals";
 const url = new URL("/", Astro.site).href;
 const og = new URL("/og.jpg", Astro.site).href;
+const brand = asset("brand-engr");
 const icon = await getImage({ src: brand, width: 64, format: "png" });
 const touch = await getImage({ src: brand, width: 180, format: "png" });
 const jsonLd = JSON.stringify({
@@ -36,12 +39,12 @@ const jsonLd = JSON.stringify({
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta name="theme-color" content="#ffffff" />
+    <meta name="theme-color" content="#FFBC54" />
     <link rel="canonical" href={url} />
     <link rel="icon" type="image/png" href={icon.src} />
     <link rel="apple-touch-icon" href={touch.src} />
-    <link rel="preload" href="/fonts/josefin-sans-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/manrope-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/gilda-display-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/poppins-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />

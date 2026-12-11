@@ -1,15 +1,15 @@
 ---
-// A brand logo drawn as a mask, so it takes the surrounding text colour.
-import engr from "../assets/logo-engr.png";
-import calq from "../assets/logo-calq.png";
-import vertex from "../assets/logo-vertex.png";
-import labs from "../assets/logo-labs.png";
+// A brand logo drawn as a mask, so it is always the ink colour.
+// Give a width, or a height to line several logos up at one visual height.
 import { getImage } from "astro:assets";
+import { asset } from "./assets.js";
 
-const { name, label, width = 160 } = Astro.props;
-const source = { engr, calq, vertex, labs }[name];
-const image = await getImage({ src: source, width: Math.min(source.width, width * 2), format: "webp" });
-const ratio = `${source.width} / ${source.height}`;
+const { name, label, width, height, class: className } = Astro.props;
+const source = asset(`logo-${name}`);
+const shape = source.width / source.height;
+const shownWidth = width ?? height * shape;
+const image = await getImage({ src: source, width: Math.min(source.width, Math.round(shownWidth * 3)), format: "webp", quality: 90 });
+const size = width ? `width:${width}px` : `height:${height}px`;
 ---
 
-<span class="logo" role="img" aria-label={label} style={`--mask:url(${image.src});width:${width}px;aspect-ratio:${ratio}`}></span>
+<span class:list={["logo", className]} role="img" aria-label={label} style={`--mask:url(${image.src});${size};aspect-ratio:${source.width} / ${source.height}`}></span>

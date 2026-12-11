@@ -1,0 +1,17 @@
+---
+// Products standing side by side on one stand, never overlapping.
+// The stand is 1.35 times as wide as the group and the bases meet the middle of its top.
+import Shot from "./Shot.astro";
+import Stand from "./Stand.astro";
+import { ratio } from "./assets.js";
+
+const { items, height, sizes, class: className, ...rest } = Astro.props;
+const ratios = items.reduce((sum, item) => sum + ratio(item.name), 0);
+---
+
+<div class:list={["stage", className]} style={`--ratios:${ratios.toFixed(4)}`} {...rest}>
+  <div class="stage-items">
+    {items.map((item) => <Shot name={item.name} alt={item.alt} height={height} sizes={sizes} cutout eager={item.eager} priority={item.priority} />)}
+  </div>
+  <Stand />
+</div>

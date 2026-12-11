@@ -1,34 +1,40 @@
 ---
 import Logo from "./Logo.astro";
 import Shot from "./Shot.astro";
+import { asset, ratio } from "./assets.js";
+
+// The two photos share one row at one height: each column is as wide as its picture's shape.
+// The row never grows past the point where the shorter master would be shown above its own pixels.
+const GAP = 24;
+const chess = "labs-chess";
+const prints = "labs-prints";
+const columns = [chess, prints].map((name) => `minmax(0, ${ratio(name).toFixed(4)}fr)`).join(" ");
+const tallest = Math.min(asset(chess).height, asset(prints).height);
+const widest = Math.floor(tallest * (ratio(chess) + ratio(prints)) + GAP);
 ---
 
-<section id="labs" class="light">
+<section id="labs" class="paper">
   <div class="wrap">
-    <header class="head" data-reveal>
+    <header class="row head" data-reveal>
       <h2 class="sr-only">Engr. Labs</h2>
-      <Logo name="labs" label="Engineer Labs" width={140} />
-      <p>When an idea needs to exist. From a sketch on paper to something you can hold.</p>
+      <div class="c6"><Logo name="labs" label="Engineer Labs" width={120} /></div>
+      <p class="c6">When an idea needs to exist. From a sketch on paper to something you can hold.</p>
     </header>
 
-    <div class="split">
-      <div data-reveal>
-        <h3>Vision into reality</h3>
+    <div class="row">
+      <div class="c4 stack loose spread" data-reveal>
+        <h3 class="display">Vision into reality</h3>
+        <p>Send us the design and we will 3D print it. Reasonable and student friendly, always.</p>
+      </div>
+      <div class="c8 works" style={`--columns:${columns};--widest:${widest}px`} data-reveal>
+        <div class="chess" data-print><Shot name={chess} alt="3D printed foldable chess set made for a client" /></div>
+        <div class="past"><Shot name={prints} alt="Photos of past 3D prints: lettering, models, a gear and more" sizes="(min-width: 900px) 620px, (min-width: 600px) 70vw, 90vw" /></div>
         <ul class="rows">
           <li>Custom 3D prints</li>
           <li>Collectibles and toys</li>
           <li>Prototyping</li>
         </ul>
-        <p>Send us the design and we will 3D print it. Reasonable and student friendly, always.</p>
       </div>
-      <figure class="frame printing" data-print data-reveal>
-        <Shot name="labs-chess" alt="3D printed foldable chess set made for a client" widths={[200]} sizes="(max-width: 767px) 70vw, 320px" />
-        <figcaption>Foldable chess set, layer <span data-layer>380</span> of 380</figcaption>
-      </figure>
     </div>
-
-    <figure class="frame strip" data-reveal>
-      <Shot name="labs-prints" alt="Photos of past 3D prints: lettering, models, a gear and more" widths={[360, 606]} sizes="(max-width: 767px) 92vw, 720px" />
-    </figure>
   </div>
 </section>

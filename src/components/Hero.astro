@@ -1,22 +1,26 @@
 ---
-import Lockup from "./Lockup.astro";
-import Shot from "./Shot.astro";
+import Logo from "./Logo.astro";
+import Stage from "./Stage.astro";
+
+// The two upright front views, side by side, as the posters stage two units.
+const calculators = [
+  { name: "calq-pink", alt: "CALQ EG-991EX scientific calculator in pink", eager: true, priority: true },
+  { name: "calq-black", alt: "CALQ EG-991EX scientific calculator in black", eager: true },
+];
 ---
 
-<section id="home" class="hero light">
-  <div class="wrap">
-    <Lockup />
-    <div class="hero-stage">
-      <div class="hero-products" data-tilt>
-        <Shot name="calq-pink-angle" alt="CALQ EG-991EX scientific calculator in pink" widths={[320, 480, 700]} sizes="(max-width: 767px) 52vw, 360px" eager class="hero-calc back" />
-        <Shot name="calq-black-angle" alt="CALQ EG-991EX scientific calculator in black" widths={[320, 480, 700]} sizes="(max-width: 767px) 52vw, 360px" eager class="hero-calc front" />
-      </div>
-      <div class="hero-copy">
-        <p>Calculators, formula sheets, prints and 3D printing for engineering students in Alangilan.</p>
-        <div class="actions">
-          <a class="btn solid" href="#calq">See CALQ</a>
-          <a class="btn" href="#contact">Get in touch</a>
-        </div>
+<section id="home" class="hero paper">
+  <div class="wrap hero-grid">
+    <div class="hero-sun">
+      <Logo name="engr" label="Engineer Guides" width={96} class="hero-logo" />
+      <Stage items={calculators} height={410} sizes="(min-width: 900px) 205px, 150px" data-tilt />
+    </div>
+    <div class="hero-copy">
+      <h1><span class="sr-only">Engr. Guides. </span>Built for future engineers and professionals</h1>
+      <p>Calculators, formula sheets, prints and 3D printing for engineering students in Alangilan.</p>
+      <div class="actions">
+        <a class="mbtn btn solid" href="#calq"><span class="mlabel">See CALQ</span></a>
+        <a class="mbtn btn" href="#contact"><span class="mlabel">Get in touch</span></a>
       </div>
     </div>
   </div>

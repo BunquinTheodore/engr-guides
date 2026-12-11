@@ -45,37 +45,14 @@ function initCounter(box) {
   box.querySelector("[data-count-again]").addEventListener("click", run);
 }
 
-function initPrintJob(job) {
-  const state = job.querySelector("[data-job-state]");
-  whenSeen(
-    [job],
-    () => {
-      if (still.matches) return;
-      state.textContent = "Printing";
-      job.classList.add("running");
-      job.querySelector(".job-line").addEventListener("animationend", () => (state.textContent = "Ready for pickup"), { once: true });
-    },
-    0.8,
-  );
-}
-
-function initLayers(figure) {
-  const out = figure.querySelector("[data-layer]");
-  whenSeen(
-    [figure],
-    () => {
-      if (still.matches) return;
-      figure.classList.add("running");
-      tween(3200, (p) => (out.textContent = String(Math.round(p * 380))));
-    },
-    0.5,
-  );
+/** The chess set photo builds up from the bottom, layer by layer, the first time it is seen. */
+function initPrint(photo) {
+  whenSeen([photo], () => !still.matches && photo.classList.add("running"), 0.5);
 }
 
 export function initMotion() {
   document.documentElement.classList.add("js");
   whenSeen(document.querySelectorAll("[data-reveal]"), (el) => el.classList.add("in"), 0.12);
   document.querySelectorAll("[data-count]").forEach(initCounter);
-  document.querySelectorAll("[data-job]").forEach(initPrintJob);
-  document.querySelectorAll("[data-print]").forEach(initLayers);
+  document.querySelectorAll("[data-print]").forEach(initPrint);
 }

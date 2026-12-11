@@ -1,19 +1,23 @@
 ---
-import Shot from "./Shot.astro";
+import Stage from "./Stage.astro";
+import { ratio } from "./assets.js";
 import { calculators } from "../data/site.js";
+
+// The stage is 240, 200 or 150 pixels tall by screen width (see sections.css), so each photo's width follows.
+const sizes = (name) => [[900, 240], [600, 200]].map(([min, h]) => `(min-width: ${min}px) ${Math.round(h * ratio(name))}px`).concat(`${Math.round(150 * ratio(name))}px`).join(", ");
 ---
 
-<section id="calculators" class="dark">
+<section id="calculators" class="sun">
   <div class="wrap">
-    <header class="head" data-reveal>
-      <h2>Original calculators</h2>
-      <p>The brands you trust, with a warranty. Casio and Canon models come with a free Gdrive of engineering resources. Ask us about CR2032 batteries for the <span class="model">F-789SGA</span> and <span class="model">KC-S991</span>.</p>
+    <header class="row head" data-reveal>
+      <h2 class="c6">Original calculators</h2>
+      <p class="c6">The brands you trust, with a warranty. Casio and Canon models come with a free Gdrive of engineering resources. Ask us about CR2032 batteries for the <span class="model">F-789SGA</span> and <span class="model">KC-S991</span>.</p>
     </header>
     <ul class="shelf" aria-label="Calculators we carry">
       {calculators.map((c) => (
-        <li data-reveal>
-          <div class="shelf-photo">
-            <Shot name={c.image} alt={`${c.name} scientific calculator`} widths={[160, 240, 320]} sizes="(max-width: 767px) 40vw, 160px" />
+        <li class="card" data-reveal>
+          <div class="card-stage">
+            <Stage items={[{ name: c.image, alt: `${c.name} scientific calculator` }]} height={240} sizes={sizes(c.image)} />
           </div>
           <h3>
             {c.name.split(" ").map((word) => (<><span class="model">{word}</span>{" "}</>))}

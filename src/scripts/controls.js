@@ -12,20 +12,22 @@ function initSwap(root) {
 }
 
 function initCopy(button, status) {
-  const label = button.textContent;
+  // Only the label changes, so the button keeps its metal canvas.
+  const label = button.querySelector(".mlabel");
+  const text = label.textContent;
   let timer;
   button.addEventListener("click", async () => {
     const name = button.dataset.copy;
     try {
       await navigator.clipboard.writeText(name);
-      button.textContent = "Copied";
+      label.textContent = "Copied";
       status.textContent = `${name} copied`;
     } catch {
-      button.textContent = "Copy failed";
+      label.textContent = "Copy failed";
       status.textContent = `Could not copy. The name is ${name}.`;
     }
     clearTimeout(timer);
-    timer = setTimeout(() => (button.textContent = label), 1800);
+    timer = setTimeout(() => (label.textContent = text), 1800);
   });
 }
 

@@ -1,37 +1,22 @@
 // Interface sounds synthesised on the spot, so there is nothing to download.
-// Browsers only allow audio after the first tap or key press.
+// They are short and quiet, start only after the first tap or key press,
+// and stay silent while the video is playing.
 
-const STORE = "engr-sound";
 const TONES = {
-  key: [{ at: 0, freq: 1900, to: 700, length: 0.035, gain: 0.07, type: "square" }],
-  tap: [{ at: 0, freq: 520, to: 260, length: 0.07, gain: 0.09, type: "sine" }],
+  key: [{ at: 0, freq: 1900, to: 700, length: 0.035, gain: 0.05, type: "square" }],
+  tap: [{ at: 0, freq: 520, to: 260, length: 0.07, gain: 0.06, type: "sine" }],
   done: [
-    { at: 0, freq: 880, to: 880, length: 0.09, gain: 0.06, type: "sine" },
-    { at: 0.09, freq: 1320, to: 1320, length: 0.16, gain: 0.06, type: "sine" },
+    { at: 0, freq: 880, to: 880, length: 0.09, gain: 0.04, type: "sine" },
+    { at: 0.09, freq: 1320, to: 1320, length: 0.16, gain: 0.04, type: "sine" },
   ],
 };
 
 let context;
-let enabled = read() !== "off";
 
-function read() {
-  try {
-    return localStorage.getItem(STORE);
-  } catch {
-    return null; // storage is blocked, keep the default
-  }
-}
-
-function remember(value) {
-  try {
-    localStorage.setItem(STORE, value);
-  } catch {
-    // storage is blocked, the choice lasts for this visit only
-  }
-}
+const videoPlaying = () => [...document.querySelectorAll("video")].some((video) => !video.paused && !video.ended);
 
 export function play(name) {
-  if (!enabled || !context || context.state !== "running") return;
+  if (!context || context.state !== "running" || videoPlaying()) return;
   for (const tone of TONES[name] ?? TONES.tap) {
     const start = context.currentTime + tone.at;
     const osc = context.createOscillator();
@@ -47,26 +32,19 @@ export function play(name) {
   }
 }
 
+/** Browsers only allow audio after a gesture, so the context is made inside the first one. */
 async function unlock() {
   if (!window.AudioContext) return;
   context ??= new AudioContext();
+  // Safari also uses "interrupted" after a call or Siri.
   if (context.state !== "running" && context.state !== "closed") await context.resume();
 }
 
 export function initSound() {
-  const toggle = document.querySelector("[data-sound]");
-  const paint = () => (toggle.textContent = enabled ? "Sound on" : "Sound off");
-  paint();
-
   document.addEventListener("click", async (event) => {
     const target = event.target.closest("a, button");
-    if (!target) return;
-    if (target === toggle) {
-      enabled = !enabled;
-      remember(enabled ? "on" : "off");
-      paint();
-    }
     await unlock();
-    play(target.dataset.sfx ?? (target.matches("button") ? "key" : "tap"));
+    if (target) play(target.dataset.sfx ?? (target.matches("button") ? "key" : "tap"));
   });
+  document.addEventListener("keydown", unlock, { once: true });
 }

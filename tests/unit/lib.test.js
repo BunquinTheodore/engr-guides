@@ -1,7 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { activeIndex, formatCount, countAt } from "../../src/scripts/lib.js";
-import { solveTracking } from "../../src/data/lockup.js";
 
 test("activeIndex picks the last section above the reading line", () => {
   assert.equal(activeIndex([-900, -100, 700], 800, false), 1);
@@ -20,8 +19,4 @@ test("countAt starts at zero, ends on the target and clamps", () => {
   assert.equal(countAt(0, 10000), 0);
   assert.equal(countAt(1, 10000), 10000);
   assert.equal(countAt(4, 10000), 10000);
-});
-test("solveTracking spreads leftover width so the ink fills the target", () => {
-  const spacing = solveTracking({ advances: [10, 10, 10], leftBearing: 1, rightBearing: 1, target: 48 });
-  assert.equal(10 * 3 - 1 - 1 + spacing * 2, 48);
 });

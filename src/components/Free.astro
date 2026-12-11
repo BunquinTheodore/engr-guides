@@ -1,27 +1,23 @@
 ---
 import { getImage } from "astro:assets";
-import poster from "../assets/video-poster.png";
+import { asset } from "./assets.js";
 import { freeStuff } from "../data/site.js";
 
-const still = await getImage({ src: poster, width: 640, format: "webp", quality: 70 });
+const still = await getImage({ src: asset("video-poster"), width: 640, format: "webp", quality: 90 });
 ---
 
-<section id="free" class="dark">
-  <div class="wrap">
-    <div class="split watch">
-      <div data-reveal>
-        <h2>Free for every student</h2>
-        <dl class="specs">
-          {freeStuff.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}
-        </dl>
-      </div>
-      <figure class="frame" data-reveal>
-        <video controls playsinline preload="none" poster={still.src} width="640" height="360">
-          <source src="/media/engr-guides.mp4" type="video/mp4" />
-          <track kind="captions" src="/media/captions.vtt" srclang="en" label="English" default />
-        </video>
-        <figcaption>Our story in two minutes.</figcaption>
-      </figure>
-    </div>
+<section id="free" class="sun">
+  <div class="wrap watch">
+    <h2 data-reveal>Free for every student</h2>
+    <figure data-reveal>
+      <video controls playsinline data-autoplay preload="none" poster={still.src} width="640" height="360">
+        <source src="/media/engr-guides.mp4" type="video/mp4" />
+        <track kind="captions" src="/media/captions.vtt" srclang="en" label="English" default />
+      </video>
+      <figcaption>Our story in two minutes.</figcaption>
+    </figure>
+    <dl class="specs" data-reveal>
+      {freeStuff.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}
+    </dl>
   </div>
 </section>
