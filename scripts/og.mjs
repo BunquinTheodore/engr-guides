@@ -1,5 +1,5 @@
 // Renders the 1200x630 link preview in the page's own language: one yellow field,
-// ENGR. and GUIDES on one line from edge to edge, the two CALQ units standing between them.
+// ENGR. and GUIDES on one line from edge to edge, the one black CALQ standing between them.
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 import sharp from "sharp";
@@ -20,7 +20,7 @@ const photo = async (name) => {
   const { width, height } = await sharp(buffer).metadata();
   return { src: `data:image/png;base64,${buffer.toString("base64")}`, ratio: width / height };
 };
-const units = [await photo("calq-pink"), await photo("calq-black")];
+const units = [await photo("calq-black")];
 const pair = CALC_HEIGHT * units.reduce((sum, u) => sum + u.ratio, 0) + UNIT_GAP;
 const fontSize = (WIDTH - 2 * MARGIN - pair - 2 * WORD_GAP) / WORDS_EM;
 
@@ -40,7 +40,7 @@ body{margin:0;width:${WIDTH}px;height:${HEIGHT}px;background:#FFBC54;color:#000;
 .place{position:absolute;right:${MARGIN}px;bottom:52px;margin:0;font:400 20px/1.2 Poppins}
 </style>
 <div class="line"><p class="word engr">ENGR.</p><div class="units">${units.map((u) => `<div class="unit"><img src="${u.src}"></div>`).join("")}</div><p class="word guides">GUIDES</p></div>
-<p class="copy">Built for future engineers and professionals</p>
+<p class="copy">Built for Future Engineers and Professionals</p>
 <p class="place">Alangilan</p>`;
 
 const browser = await chromium.launch({ channel: "chrome" });
