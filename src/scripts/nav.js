@@ -11,17 +11,23 @@ export function initNav() {
   let queued = false;
 
   const moveLine = () => {
-    const link = bar.querySelector(`[data-nav="${current}"]`);
+    // Menu links only: at the top the brand is current, and a line under the logo looks stray.
+    const link = bar.querySelector(`.nav-links [data-nav="${current}"]`);
     line.hidden = !link;
     if (!link || !link.offsetWidth) return;
     const x = link.getBoundingClientRect().left - bar.getBoundingClientRect().left - bar.clientLeft;
     line.style.transform = `translateX(${x}px) scaleX(${link.offsetWidth / line.offsetWidth})`;
   };
 
+  const header = document.querySelector(".nav");
+  const hero = sections[0];
+
   const update = () => {
     queued = false;
     const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
     const tops = sections.map((s) => s.getBoundingClientRect().top);
+    // The bar takes the yellow of the opening screen while it sits over it.
+    header.classList.toggle("on-sun", hero.getBoundingClientRect().bottom > header.offsetHeight);
     const id = ids[activeIndex(tops, innerHeight, atBottom)];
     if (id === current) return;
     current = id;

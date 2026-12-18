@@ -1,40 +1,57 @@
 ---
-import Logo from "./Logo.astro";
-import { family, pages, mapUrl } from "../data/site.js";
+// Get in touch as a folded booklet: a cover, then one panel per account with a preview of it.
+// Without scripts, on small screens or with reduced motion the panels are a plain grid;
+// otherwise fold.js pins them and unfolds them sideways as the page scrolls.
+import Foot from "./Foot.astro";
+import Shot from "./Shot.astro";
+import { pages, mapUrl } from "../data/site.js";
+import { brands } from "../data/brands.js";
 ---
 
-<footer id="contact" class="paper">
-  <div class="wrap">
-    <ul class="family" aria-label="The Engr. Guides family" data-reveal>
-      {family.map((b) => (
-        <li>
-          <Logo name={b.logo} label={b.label} height={b.height} />
-          {b.does && <p>{b.does}</p>}
-        </li>
-      ))}
-    </ul>
-
-    <div class="row contact">
-      <div class="c5 stack loose" data-reveal>
-        <h2>Get in touch</h2>
-        <p>One family, built for future engineers and professionals. Search any of these names to message us.</p>
-        <div class="actions">
-          <a class="mbtn" href={mapUrl} target="_blank" rel="noopener noreferrer"><span class="mlabel">Map to the campus</span></a>
+<footer id="contact">
+  <svg class="brand-defs" aria-hidden="true" focusable="false">
+    <linearGradient id="instagram-fill" x1="0" y1="1" x2="1" y2="0">
+      <stop offset="0" stop-color="#FEDA75" />
+      <stop offset="0.25" stop-color="#FA7E1E" />
+      <stop offset="0.5" stop-color="#D62976" />
+      <stop offset="0.75" stop-color="#962FBF" />
+      <stop offset="1" stop-color="#4F5BD5" />
+    </linearGradient>
+  </svg>
+  <div class="fold" data-fold>
+    <div class="fold-pin">
+      <div class="fold-stage">
+        <div class="leaf cover" data-leaf>
+          <h2>Get in Touch</h2>
+          <p>One family, built for future engineers and professionals. Message us on Facebook or Instagram, or order on Shopee and TikTok Shop.</p>
+          <div class="actions">
+            <a class="mbtn" href={mapUrl} target="_blank" rel="noopener noreferrer"><span class="mlabel">Map to the campus</span></a>
+          </div>
         </div>
-      </div>
-      <dl class="c7 pages" data-reveal>
         {pages.map((p) => (
-          <div>
-            <dt>{p.label}</dt>
-            <dd class="page-name">{p.url ? <a href={p.url} rel="noopener noreferrer" target="_blank">{p.name}</a> : <span>{p.name}</span>}</dd>
-            <dd><button type="button" class="mbtn small copy" data-copy={p.name}><span class="mlabel">Copy name</span></button></dd>
+          <div class="leaf" data-leaf>
+            <div class="leaf-cover" style={`--stage:${p.stage}`}>
+              <Shot name={p.cover} alt="" width={300} sizes="300px" cutout={p.cutout} />
+            </div>
+            <div class="leaf-avatar"><Shot name={p.avatar} alt="" width={72} sizes="72px" /></div>
+            <div class="leaf-body">
+              <p class="leaf-label">{p.label}</p>
+              <h3>{p.name}</h3>
+              <p class="leaf-handle">{p.handle}</p>
+              {p.followers && <p class="leaf-followers">{p.followers}</p>}
+              <p class="leaf-bio">{p.bio}</p>
+              <div class="page-links">
+                {p.links.map((l) => (
+                  <a class="social" href={l.url} target="_blank" rel="noopener noreferrer" title={l.label} style={`--brand:${brands[l.label].colour}`} aria-label={`${l.label}, ${p.name} (opens in a new tab)`}>
+                    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={brands[l.label].path} /></svg>
+                  </a>
+                ))}
+              </div>
+            </div>
           </div>
         ))}
-      </dl>
+      </div>
     </div>
-    <p class="sr-only" role="status" data-status></p>
   </div>
-  <div class="band sun">
-    <div class="wrap"><Logo name="engr" label="Engineer Guides" height={96} /></div>
-  </div>
+  <Foot />
 </footer>

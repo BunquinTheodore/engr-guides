@@ -1,0 +1,28 @@
+---
+// The end of the page: logo and tagline, and the name
+// in outline letters that fill with yellow around the pointer (see scripts/foot.js).
+import Logo from "./Logo.astro";
+const words = ["ENGR.", "GUIDES"];
+---
+
+<div class="foot" data-foot>
+  <div class="wrap foot-wrap">
+    <div class="foot-top">
+      <div class="foot-presenter">
+        <p class="foot-label">One family</p>
+        <div class="foot-logo"><Logo name="engr" label="Engineer Guides" height={112} /></div>
+      </div>
+      <p class="foot-tag"><span>Built for Future</span> <span>Engineers and <em>Professionals.</em></span></p>
+    </div>
+  </div>
+  <div class="foot-mark" data-foot-mark>
+    <p class="foot-word" aria-hidden="true">
+      {words.map((word) => (
+        <span class="foot-part">{[...word].map((letter) => <span class="foot-l" data-l={letter}>{letter}</span>)}</span>
+      ))}
+    </p>
+  </div>
+  <div class="wrap foot-base">
+    <p>Engr. Guides, CALQ, Vertex Prints and ENGR. Labs.</p>
+  </div>
+</div>

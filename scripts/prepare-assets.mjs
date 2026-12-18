@@ -138,6 +138,5 @@ async function still(seconds, name, region) {
 await still(38, "light-pad", box(345, 28, 580, 330));
 await still(97, "labs-chess", box(362, 6, 548, 184));
 await still(101, "labs-prints", box(0, 76, 640, 244));
-await still(59, "video-poster");
 
 rmSync(TMP, { recursive: true, force: true });

@@ -28,7 +28,8 @@ function createSurface(host, id) {
     host,
     canvas,
     context: canvas.getContext("bitmaprenderer"),
-    face: dock ? 0 : 1,
+    // Rim only: the middle of a button stays white and the middle of the dock keeps its own fill.
+    face: 0,
     rim: dock ? 3.5 : 2.5,
     // A huge radius is clamped to half the height in the shader, which makes a pill.
     radius: dock ? 999 : 12,

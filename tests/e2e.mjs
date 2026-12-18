@@ -19,8 +19,6 @@ const TYPES = {
   ".webp": "image/webp",
   ".avif": "image/avif",
   ".woff2": "font/woff2",
-  ".mp4": "video/mp4",
-  ".vtt": "text/vtt",
   ".txt": "text/plain",
 };
 const headers = JSON.parse(readFileSync("vercel.json", "utf8")).headers[0].headers;
@@ -84,9 +82,6 @@ function countContexts() {
 }
 
 const SUN = [255, 188, 84];
-const WHITE = [255, 255, 255];
-const SLOPE = 0.249;
-const CLEAR = 24;
 
 /** Colour of one CSS pixel of the viewport. */
 async function pixelReader(page, scale) {
@@ -120,7 +115,7 @@ for (const size of SIZES) {
   const errors = [];
   page.on("console", (m) => ["error", "warning"].includes(m.type()) && errors.push(m.text()));
   page.on("pageerror", (e) => errors.push(e.message));
-  page.on("requestfailed", (r) => !r.url().endsWith(".mp4") && errors.push(`failed ${r.url()}`));
+  page.on("requestfailed", (r) => errors.push(`failed ${r.url()}`));
   page.on("response", (r) => r.status() >= 400 && errors.push(`${r.status()} ${r.url()}`));
   // Machines that run tests often have no graphics chip, so the animated metal is forced on,
   // except at the one size that checks the plain CSS chrome.
@@ -142,92 +137,86 @@ for (const size of SIZES) {
   await check(`${size.name}: the whole first screen shows, nothing under the bar or the dock`, async () => {
     const boxes = await page.evaluate(() => {
       const box = (e) => e && e.offsetParent !== null && e.getBoundingClientRect().toJSON();
-      const names = [".hero .hero-logo", ".hero h1", ".hero .hero-copy p", ".hero .stand", ...[...document.querySelectorAll(".hero img, .hero .btn")].map((_, i) => `#${i}`)];
-      const nodes = [...document.querySelectorAll(".hero .hero-logo, .hero h1, .hero .hero-copy p, .hero .stand"), ...document.querySelectorAll(".hero img, .hero .btn")];
+      const nodes = [...document.querySelectorAll(".hero .word, .hero h1, .hero .hero-copy p, .hero img, .hero .btn")];
       return {
-        items: nodes.map((n, i) => ({ name: names[i] ?? n.className, ...box(n) })),
+        items: nodes.map((n) => ({ name: n.alt || n.textContent.trim().slice(0, 24), ...box(n) })),
         nav: box(document.querySelector(".nav")),
         dock: box(document.querySelector(".dock")),
       };
     });
     const top = boxes.nav ? boxes.nav.bottom : 0;
     const bottom = boxes.dock ? boxes.dock.top : size.height;
-    assert.ok(boxes.items.length >= 8, "hero items found");
+    assert.ok(boxes.items.length >= 7, "hero items found");
     for (const item of boxes.items) {
       assert.ok(item.top >= top - 0.5, `${item.name} starts at ${Math.round(item.top)}, above ${Math.round(top)}`);
       assert.ok(item.bottom <= bottom + 0.5, `${item.name} ends at ${Math.round(item.bottom)}, below ${Math.round(bottom)}`);
       assert.ok(item.left >= 0 && item.right <= size.width, `${item.name} leaves the screen sideways`);
     }
   });
-  await check(`${size.name}: hero products do not overlap and stand on the stand`, async () => {
-    const [a, b, stand] = await page.evaluate(() =>
-      [...document.querySelectorAll(".hero .stage-items img"), document.querySelector(".hero .stand")].map((e) => e.getBoundingClientRect().toJSON()),
-    );
-    assert.ok(a.right <= b.left, "the two calculators overlap");
-    assert.ok(Math.abs(a.bottom - b.bottom) <= 1, "the two calculators stand on different lines");
-    assert.ok(a.bottom > stand.top && a.bottom < stand.bottom, "the calculators do not rest on the stand");
-    const off = (a.left + b.right) / 2 - (stand.left + stand.right) / 2;
-    assert.ok(Math.abs(off) <= 1, `the pair is ${off.toFixed(1)}px off the middle of the stand`);
-  });
-  await check(`${size.name}: the hero cut keeps ${CLEAR}px from every product, logo and line of text`, async () => {
-    const geometry = await page.evaluate(() => {
-      const rect = (s) => [...document.querySelectorAll(s)].map((e) => e.getBoundingClientRect().toJSON());
-      return {
-        hero: rect(".hero")[0],
-        wrap: rect(".hero .wrap")[0],
-        sun: rect(".hero-sun")[0],
-        things: rect(".hero img, .hero .hero-logo, .hero .stand, .hero h1, .hero .hero-copy p, .hero .btn"),
-      };
+  await check(`${size.name}: the calculator stands in front of the name, on a yellow field`, async () => {
+    const g = await page.evaluate(() => {
+      const rect = (s) => document.querySelector(s).getBoundingClientRect().toJSON();
+      return { img: rect(".hero .calc img"), hero: rect(".hero"), wrap: rect(".hero .wrap"), engr: rect(".hero .engr"), guides: rect(".hero .guides"), across: getComputedStyle(document.querySelector(".hero-mark")).display === "flex", z: getComputedStyle(document.querySelector(".hero .calc")).zIndex };
     });
-    const pixel = await pixelReader(page, size.touch ? 2 : 1);
-    const { hero, wrap, sun, things } = geometry;
-    // The line of the cut, as x for a given y (desktop) or y for a given x (stacked).
-    let distance;
-    if (wide) {
-      const foot = wrap.left + ((wrap.width + 24) * 5) / 12;
-      const lineX = (y) => foot + (hero.bottom - y) * SLOPE;
-      for (const y of [hero.top + 20, (hero.top + hero.bottom) / 2, hero.bottom - 20]) {
-        assert.ok(isColour(pixel(lineX(y) - 4, y), WHITE), `left of the cut is not white at y ${Math.round(y)}`);
-        assert.ok(isColour(pixel(lineX(y) + 4, y), SUN), `right of the cut is not yellow at y ${Math.round(y)}`);
-      }
-      const norm = Math.hypot(1, SLOPE);
-      // Signed distance, positive on the yellow side.
-      distance = (x, y) => (x - lineX(y)) / norm;
+    assert.equal(g.across, size.width >= 600 && size.width / size.height >= 1.25, "one line on wide screens, stacked on tall ones");
+    assert.equal(g.z, "1", "the calculator is not above the words");
+    const middle = (g.img.left + g.img.right) / 2;
+    if (g.across) {
+      assert.ok(g.img.left < g.engr.right && g.img.right > g.guides.left, "the calculator does not overlap both words");
+      assert.ok(Math.abs(middle - (g.engr.right + g.guides.left) / 2) <= g.img.width * 0.08, "the calculator is not over the space between the words");
+      assert.ok(Math.abs(g.engr.top - g.guides.top) <= 2, "the two words do not stand on one line");
     } else {
-      const rise = Math.min(size.width * SLOPE, size.height * 0.09);
-      const lineY = (x) => sun.bottom - (x / size.width) * rise;
-      for (const x of [10, size.width / 2, size.width - 10]) {
-        assert.ok(isColour(pixel(x, lineY(x) - 4), SUN), `above the seam is not yellow at x ${Math.round(x)}`);
-        assert.ok(isColour(pixel(x, lineY(x) + 4), WHITE), `below the seam is not white at x ${Math.round(x)}`);
-      }
-      const norm = Math.hypot(1, rise / size.width);
-      distance = (x, y) => (lineY(x) - y) / norm;
+      assert.ok(g.img.top < g.engr.bottom && g.img.bottom > g.guides.top, "the calculator does not overlap both words");
+      assert.ok(Math.abs(middle - (g.wrap.left + g.wrap.right) / 2) <= 2, "the calculator is not centred");
     }
-    for (const box of things) {
-      const corners = [[box.left, box.top], [box.right, box.top], [box.left, box.bottom], [box.right, box.bottom]].map(([x, y]) => distance(x, y));
-      const sameSide = corners.every((d) => d > 0) || corners.every((d) => d < 0);
-      const nearest = Math.min(...corners.map(Math.abs));
-      assert.ok(sameSide && nearest >= CLEAR, `a hero box at ${Math.round(box.left)},${Math.round(box.top)} is ${Math.round(nearest)}px from the cut`);
-    }
+    const pixel = await pixelReader(page, size.touch ? 2 : 1);
+    for (const [x, y] of [[4, g.hero.top + 8], [size.width - 4, g.hero.top + 8]]) assert.ok(isColour(pixel(x, y), SUN), `the opening screen is not yellow at ${x},${Math.round(y)}`);
   });
   await check(`${size.name}: no sound engine before the first tap`, async () => {
     assert.equal(await page.evaluate(() => window.__audio), 0);
   });
 
-  await check(`${size.name}: video plays when shown and pauses when it leaves`, async () => {
-    const video = page.locator("video");
-    await video.evaluate((v) => v.scrollIntoView({ block: "center", behavior: "instant" }));
-    await page.waitForFunction(() => { const v = document.querySelector("video"); return !v.paused && v.muted && v.currentTime > 0; }, null, { timeout: 8000 });
+  // The opening scene comes apart as it scrolls away: the words move out and the calculator rises.
+  await check(`${size.name}: the opening scene moves on scroll and stays inside the screen`, async () => {
+    const at = async (share) => {
+      await page.evaluate((s) => scrollTo({ top: document.querySelector(".hero").offsetHeight * s, behavior: "instant" }), share);
+      await page.waitForTimeout(150);
+      return page.evaluate(() => {
+        // A word is measured by its text, which can run past its block on the right.
+        const x = (s) => {
+          const e = document.querySelector(s);
+          if (!e.matches(".word")) return e.getBoundingClientRect();
+          const range = document.createRange();
+          range.selectNodeContents(e);
+          return range.getBoundingClientRect();
+        };
+        const pieces = [".hero .engr", ".hero .guides", ".hero .calc img"].map(x);
+        return { pieces: pieces.map((p) => [p.left, p.right]), scroll: document.documentElement.scrollWidth, inner: document.documentElement.clientWidth };
+      });
+    };
+    const rest = await at(0);
+    for (const share of [0.25, 0.5, 0.75]) {
+      const now = await at(share);
+      assert.ok(now.scroll <= now.inner, `the page is ${now.scroll - now.inner}px too wide with the opening ${share * 100}% scrolled away`);
+      for (const [left, right] of now.pieces) assert.ok(left >= 0 && right <= size.width, `a piece of the opening leaves the screen at ${share * 100}%`);
+      if (share === 0.5) {
+        const [engr, guides] = now.pieces.map(([left], i) => left - rest.pieces[i][0]);
+        assert.ok(engr < -2 && guides > 2, "the two words do not drift apart");
+      }
+    }
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-    await page.waitForFunction(() => document.querySelector("video").paused, null, { timeout: 4000 });
   });
 
-  // Walk down the page so lazy images and reveals run.
+  // Walk down the page so lazy images and reveals run, checking the width at every step.
   const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  const wider = [];
   for (let y = 0; y < height; y += size.height / 2) {
     await page.evaluate((top) => scrollTo({ top, behavior: "instant" }), y);
     await page.waitForTimeout(120);
+    const extra = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    if (extra > 0) wider.push(`${extra}px at ${Math.round(y)}`);
   }
+  await check(`${size.name}: nothing widens the page while it animates`, () => assert.deepEqual(wider, []));
   // A fast walk can pass something before the browser reports it, so visit whatever is still waiting.
   for (let pass = 0; pass < 3; pass += 1) {
     const waiting = await page.evaluate(() => {
@@ -242,7 +231,11 @@ for (const size of SIZES) {
   await page.waitForTimeout(3500);
 
   await check(`${size.name}: every part of the page has come into view`, async () => {
-    const hidden = await page.evaluate(() => [...document.querySelectorAll("[data-reveal]")].filter((e) => getComputedStyle(e).opacity !== "1").map((e) => e.className));
+    const hidden = await page.evaluate(() =>
+      [...document.querySelectorAll("[data-reveal], [data-reveal] :is(.rows > li, .specs > div, .head > *)")]
+        .filter((e) => getComputedStyle(e).opacity !== "1")
+        .map((e) => e.className || e.textContent.trim().slice(0, 24)),
+    );
     assert.deepEqual(hidden, []);
   });
 
@@ -273,7 +266,8 @@ for (const size of SIZES) {
           probe.src = url;
         });
       for (const img of document.images) {
-        if (!img.offsetParent) continue;
+        // The showcase and the line of calculators move their photos through a frame; each has its own check.
+        if (!img.offsetParent || img.closest(".showcase, .shelf, .fold")) continue;
         const name = img.alt || img.currentSrc;
         const style = getComputedStyle(img);
         const box = img.getBoundingClientRect();
@@ -310,60 +304,177 @@ for (const size of SIZES) {
       for (const logo of document.querySelectorAll(".logo")) {
         if (!logo.offsetParent) continue;
         const box = logo.getBoundingClientRect();
-        const home = logo.closest(".band, .hero-sun, section, footer").getBoundingClientRect();
+        const home = logo.closest("section, footer").getBoundingClientRect();
         if (box.top < home.top || box.bottom > home.bottom || box.left < home.left || box.right > home.right) problems.push(`${logo.getAttribute("aria-label")} logo leaves its panel`);
       }
-      const band = document.querySelector(".band").getBoundingClientRect();
-      const mark = document.querySelector(".band .logo").getBoundingClientRect();
-      const off = mark.top - band.top - (band.bottom - mark.bottom);
-      if (Math.abs(off) > 1) problems.push(`footer logo is ${off.toFixed(1)}px off the middle of its band`);
+      const word = document.querySelector(".foot-word").getBoundingClientRect();
+      if (word.left < 0 || word.right > document.documentElement.clientWidth) problems.push("the footer wordmark does not fit the screen");
       if (document.querySelector("[data-job], [data-layer], .job, .layer-line")) problems.push("a mock print job or layer counter is on the page");
       return problems;
     });
     assert.deepEqual(report, []);
   });
-  await check(`${size.name}: the CALQ stage cut keeps ${CLEAR}px from the calculator`, async () => {
-    await page.evaluate(() => document.querySelector(".viewer-stage").scrollIntoView({ block: "center", behavior: "instant" }));
-    await page.waitForTimeout(900);
-    const { stage, shot } = await page.evaluate(() => ({
-      stage: document.querySelector(".viewer-stage").getBoundingClientRect().toJSON(),
-      shot: document.querySelector(".viewer-stage .swap-item:not([hidden]) img").getBoundingClientRect().toJSON(),
-    }));
-    const pixel = await pixelReader(page, size.touch ? 2 : 1);
-    let corners;
-    if (wide) {
-      // The cut runs from the bottom right corner of the stage up and to the left.
-      const lineX = (y) => stage.right - (stage.bottom - y) * SLOPE;
-      const y = (stage.top + stage.bottom) / 2;
-      assert.ok(isColour(pixel(lineX(y) - 4, y), SUN) && isColour(pixel(lineX(y) + 4, y), WHITE), "the cut is not where the layout says");
-      corners = [shot.top, shot.bottom].map((cy) => (lineX(cy) - shot.right) / Math.hypot(1, SLOPE));
-    } else {
-      const rise = Math.min(stage.width * SLOPE, size.height * 0.09);
-      const lineY = (x) => stage.bottom - ((x - stage.left) / stage.width) * rise;
-      const x = (stage.left + stage.right) / 2;
-      assert.ok(isColour(pixel(x, lineY(x) - 4), SUN) && isColour(pixel(x, lineY(x) + 4), WHITE), "the seam is not where the layout says");
-      corners = [shot.left, shot.right].map((cx) => (lineY(cx) - shot.bottom) / Math.hypot(1, rise / stage.width));
+  await check(`${size.name}: the showcase brings in each photo whole, with its own text`, async () => {
+    const pinned = await page.locator(".showcase.pinned").count();
+    assert.equal(pinned, 1, "the showcase is not pinned");
+    const total = await page.evaluate(() => Number(document.querySelector(".showcase").style.getPropertyValue("--units")));
+    const rests = [1.35, 2.8, total];
+    for (const [index, rest] of rests.entries()) {
+      await page.evaluate((share) => {
+        const root = document.querySelector(".showcase");
+        const pin = root.firstElementChild;
+        const travel = root.offsetHeight - pin.offsetHeight;
+        scrollTo({ top: root.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(pin).top) + travel * share, behavior: "instant" });
+      }, rest / total);
+      await page.waitForTimeout(500);
+      const state = await page.evaluate((i) => {
+        const items = [...document.querySelectorAll("[data-sc-item]")];
+        const photo = items[i].querySelector(".sc-photo").getBoundingClientRect();
+        const img = items[i].querySelector("img").getBoundingClientRect();
+        return {
+          shown: items.map((e) => Number(getComputedStyle(e.querySelector(".sc-info")).opacity)),
+          whole: img.left >= photo.left - 1 && img.right <= photo.right + 1 && img.top >= photo.top - 1 && img.bottom <= photo.bottom + 1 && img.width > 60,
+          shape: img.width / img.height / (items[i].querySelector("img").width / items[i].querySelector("img").height),
+        };
+      }, index);
+      assert.deepEqual(state.shown.map((o) => o > 0.95), rests.map((_, i) => i === index), `text at scene ${index + 1}: ${state.shown}`);
+      assert.ok(state.whole, `photo ${index + 1} is not whole inside its frame`);
+      assert.ok(Math.abs(state.shape - 1) < 0.02, `photo ${index + 1} is squeezed`);
     }
-    assert.ok(Math.min(...corners) >= CLEAR, `the calculator is ${Math.round(Math.min(...corners))}px from the cut`);
-    assert.ok(shot.left >= stage.left && shot.top >= stage.top, "the calculator leaves its stage");
   });
+  if (!size.touch) await check(`${size.name}: the line of calculators slides left and stops under the mouse`, async () => {
+    const track = page.locator("#calculators .shelf");
+    await track.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.mouse.move(2, 2);
+    // Distance travelled, allowing for the jump of one set when the loop wraps.
+    const travel = () => track.evaluate(async (e) => {
+      let total = 0, last = e.scrollLeft;
+      for (let i = 0; i < 10; i += 1) {
+        await new Promise((done) => setTimeout(done, 100));
+        if (Math.abs(e.scrollLeft - last) < 300) total += e.scrollLeft - last;
+        last = e.scrollLeft;
+      }
+      return total;
+    });
+    await page.waitForTimeout(400);
+    assert.ok((await travel()) > 10, "it does not slide to the left by itself");
+    await track.hover();
+    await page.waitForTimeout(900);
+    assert.ok(Math.abs(await travel()) < 2, "it keeps sliding under the mouse");
+    await page.mouse.move(2, 2);
+  });
+  if (!size.touch) await check(`${size.name}: the line of calculators runs right to left as the page scrolls down`, async () => {
+    const moved = await page.evaluate(async () => {
+      const track = document.querySelector("#calculators .shelf");
+      const wait = (ms) => new Promise((done) => setTimeout(done, ms));
+      track.scrollIntoView({ block: "center", behavior: "instant" });
+      await wait(700);
+      let total = 0, last = track.scrollLeft;
+      for (let i = 0; i < 6; i += 1) {
+        scrollBy({ top: 40, behavior: "instant" });
+        await wait(100);
+        if (Math.abs(track.scrollLeft - last) < 300) total += track.scrollLeft - last;
+        last = track.scrollLeft;
+      }
+      return total;
+    });
+    assert.ok(moved > 60, `the line moved ${Math.round(moved)}px`);
+  });
+  await check(`${size.name}: every calculator on the line can be brought to the middle`, async () => {
+    await page.evaluate(() => document.querySelector("#calculators .shelf").scrollIntoView({ block: "center", behavior: "instant" }));
+    const bad = await page.evaluate(async () => {
+      const problems = [];
+      const track = document.querySelector("#calculators .shelf");
+      track.closest("section").dataset.plHold = "";
+      const cards = [...track.children].filter((e) => !e.hasAttribute("aria-hidden"));
+      if (cards.length !== 6) problems.push(`${cards.length} cards`);
+      for (const [i, card] of cards.entries()) {
+        track.classList.add("dragging");
+        track.scrollTo({ left: card.offsetLeft + card.offsetWidth / 2 - track.clientWidth / 2, behavior: "instant" });
+        await new Promise((done) => setTimeout(done, 120));
+        const off = card.offsetLeft + card.offsetWidth / 2 - track.scrollLeft - track.clientWidth / 2;
+        if (Math.abs(off) > 2) problems.push(`card ${i + 1} stops ${Math.round(off)}px off the middle`);
+        const img = card.querySelector("img");
+        if (img.scrollWidth > card.clientWidth || img.clientHeight < 60) problems.push(`card ${i + 1}: the photo does not fit`);
+      }
+      track.classList.remove("dragging");
+      delete track.closest("section").dataset.plHold;
+      return problems;
+    });
+    assert.deepEqual(bad, []);
+  });
+  if (size.width >= 900) await check(`${size.name}: the contact booklet lays each account out flat in turn`, async () => {
+    const bad = await page.evaluate(async () => {
+      const problems = [];
+      const root = document.querySelector("[data-fold]");
+      if (!root.classList.contains("folding")) return ["the booklet is not folding"];
+      const pin = root.firstElementChild;
+      const start = root.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(pin).top);
+      const travel = root.offsetHeight - pin.offsetHeight;
+      for (const [share, flat] of [[0, [0, 1, 2]], [0.3, [1, 2, 3]], [0.6, [2, 3, 4]], [0.95, [3, 4, 5]]]) {
+        scrollTo({ top: start + travel * share, behavior: "instant" });
+        await new Promise((done) => setTimeout(done, 350));
+        const leaves = [...root.querySelectorAll("[data-leaf]")];
+        for (const i of flat) {
+          const box = leaves[i].getBoundingClientRect();
+          if (Math.abs(box.width - leaves[i].offsetWidth) > 4) problems.push(`at ${share}, panel ${i} is not flat`);
+          if (box.left < 0 || box.right > innerWidth) problems.push(`at ${share}, panel ${i} is off the screen`);
+          if (leaves[i].scrollHeight > leaves[i].clientHeight + 2) problems.push(`at ${share}, panel ${i} does not fit its contents`);
+        }
+      }
+      return problems;
+    });
+    assert.deepEqual(bad, []);
+  });
+  if (size.width >= 900) await check(`${size.name}: pressing a logo on a booklet panel does not move the page`, async () => {
+    const moved = await page.evaluate(async () => {
+      const root = document.querySelector("[data-fold]");
+      const pin = root.firstElementChild;
+      scrollTo({ top: root.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(pin).top), behavior: "instant" });
+      await new Promise((done) => setTimeout(done, 400));
+      const link = root.querySelectorAll("[data-leaf]")[2].querySelector(".social");
+      const block = (event) => event.preventDefault();
+      link.addEventListener("click", block);
+      window.__probe = { y: scrollY, link, block };
+      const box = link.getBoundingClientRect();
+      return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+    });
+    await page.mouse.move(moved.x, moved.y);
+    await page.mouse.down();
+    await page.waitForTimeout(250);
+    const shift = await page.evaluate(() => Math.abs(scrollY - window.__probe.y));
+    await page.mouse.up();
+    await page.evaluate(() => window.__probe.link.removeEventListener("click", window.__probe.block));
+    assert.ok(shift <= 1, `the page jumped ${Math.round(shift)}px`);
+  });
+  if (!size.touch) await check(`${size.name}: the arrow keys never run out of calculators`, async () => {
+    const track = page.locator("#calculators .shelf");
+    await track.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
+    await track.focus();
+    await page.keyboard.press("Shift");
+    for (let i = 0; i < 16; i += 1) {
+      await page.keyboard.press("ArrowRight");
+      await page.waitForTimeout(800);
+    }
+    const room = await track.evaluate((e) => e.scrollWidth - e.clientWidth - e.scrollLeft);
+    await track.evaluate((e) => e.blur());
+    assert.ok(room > 200, `only ${Math.round(room)}px left before the end of the line`);
+  });
+  // Alignment is measured at rest. The scroll linked motion only scales and moves, so it cannot
+  // change the layout; it is checked on its own above.
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await check(`${size.name}: edges line up with the page grid`, async () => {
     const off = await page.evaluate((desktop) => {
       const problems = [];
       const visible = (e) => e.offsetParent !== null;
       const wrapOf = (e) => e.closest("section, footer, .nav").querySelector(".wrap").getBoundingClientRect();
-      const lefts = [".head h2", "footer h2", ".watch h2", ".head .logo", ".viewer-stage", ".viewer .choices", ".frame.booklet", ".item .shot img", ".keychains", ".shelf", ".night", ".opening .lead", ".family", ".sold", ".nav .brand"];
-      const rights = [".copy", ".nav .mbtn", ".shelf", ".night", ".family", ".sold", ".band .logo", ".closeup", ".works", ".works .past img", ".panel", ".keychains"];
+      const lefts = [".head h2", ".watch h2", ".frame.booklet", ".item .shot img", ".keychains", ".sold", ".nav .brand"];
+      const rights = [".nav .mbtn", ".sold", ".works", ".works .past img", ".panel", ".keychains"];
       if (desktop) {
         rights.push(".page", "[data-count-again]", ".cases");
-        // The two colour keys span the stage above them and end level with the close up photo.
-        const [keys, stage, closeup] = [".viewer .choices", ".viewer-stage", ".closeup"].map((q) => document.querySelector(q).getBoundingClientRect());
-        if (Math.abs(keys.left - stage.left) > 1 || Math.abs(keys.right - stage.right) > 1) problems.push("the CALQ colour keys do not span their stage");
-        if (Math.abs(keys.bottom - closeup.bottom) > 1) problems.push(`the CALQ colour keys end ${(keys.bottom - closeup.bottom).toFixed(1)}px off the close up photo`);
-        if (Math.abs(stage.top - closeup.top) > 1) problems.push("the CALQ stage and the close up photo start at different heights");
-        // The shared column lines: thirds in the story, halves everywhere else.
-        const line = (n) => (wrapOf(document.querySelector("#story .night")).width + 24) * (n / 12);
-        const starts = { ".opening h2": 4, ".opening .first": 4, ".opening .then": 8, ".night thead th:nth-child(2)": 4, ".night thead th:nth-child(3)": 8, ".sold .term": 6, ".item .about": 2, ".item .more": 6, "#labs .works": 4, ".keychains li + li": 6, ".keychains li p": [3, 9] };
+        // The shared column lines: halves and their subdivisions.
+        const line = (n) => (wrapOf(document.querySelector("#calq")).width + 24) * (n / 12);
+        const starts = { ".sold .term": 6, ".item .about": 2, ".item .more": 6, "#labs .works": 4, ".keychains li + li": 6, ".keychains li p": [3, 9] };
         for (const [selector, columns] of Object.entries(starts)) {
           [...document.querySelectorAll(selector)].forEach((e, i) => {
             const want = line([columns].flat()[i % [columns].flat().length]);
@@ -388,7 +499,7 @@ for (const size of SIZES) {
       }
       // Things that sit in one row share their top and height.
       const rows = new Map();
-      const groups = { card: ".card", "card name": ".card h3", "card facts": ".card .rows", "hero button": ".hero .btn", "calculator colour": "#calq .choices .mbtn", "case colour": "#tools .choices .mbtn", "family role": ".family p", "keychain photo": ".keychains img", "keychain caption": ".keychains p", "labs photo": ".works img" };
+      const groups = { card: ".card", "card name": ".card h3", "card facts": ".card .rows", "hero button": ".hero .btn", "case colour": "#tools .choices .mbtn", "keychain photo": ".keychains img", "keychain caption": ".keychains p", "labs photo": ".works img" };
       for (const [name, selector] of Object.entries(groups)) {
         for (const e of document.querySelectorAll(selector)) {
           const box = e.getBoundingClientRect();
@@ -401,22 +512,13 @@ for (const size of SIZES) {
           if (gap > 0.5 && gap < 12) problems.push(`${name}: two items in a row are ${gap.toFixed(1)}px apart in height`);
         }
       }
-      const sameHeight = [".card", ".card .rows", ".hero .btn", "#calq .choices .mbtn", ".keychains img"];
-      // The family logos differ in height on purpose and stand on one line.
-      const bottoms = new Map();
-      for (const e of document.querySelectorAll(".family li")) {
-        const row = Math.round(e.getBoundingClientRect().top + scrollY);
-        bottoms.set(row, [...(bottoms.get(row) ?? []), e.querySelector(".logo").getBoundingClientRect().bottom]);
-      }
-      for (const [row, list] of bottoms) if (Math.max(...list) - Math.min(...list) > 1) problems.push(`family logos in the row at ${row} do not stand on one line`);
+      const sameHeight = [".card", ".card .rows", ".hero .btn", ".keychains img"];
       for (const selector of sameHeight) {
         const heights = [...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect());
         const byRow = new Map();
         for (const box of heights) byRow.set(Math.round(box.top + scrollY), [...(byRow.get(Math.round(box.top + scrollY)) ?? []), box.height]);
         for (const [row, list] of byRow) if (Math.max(...list) - Math.min(...list) > 1) problems.push(`${selector}: heights differ in the row at ${row}`);
       }
-      const widths = [...document.querySelectorAll("#calq .choices .mbtn")].map((e) => e.getBoundingClientRect().width);
-      if (Math.max(...widths) - Math.min(...widths) > 1) problems.push("the two CALQ colour keys differ in width");
       if (desktop) {
         // Split rows: the two columns share their top and, where a frame stretches, their bottom.
         const pair = [...document.querySelectorAll(".works img")].map((e) => e.getBoundingClientRect().height);
@@ -425,7 +527,7 @@ for (const size of SIZES) {
           const tops = [...item.children].map((e) => e.getBoundingClientRect().top);
           if (Math.max(...tops) - Math.min(...tops) > 1) problems.push(`${item.querySelector("h3").textContent}: the photo and its text start at different heights`);
         }
-        for (const row of document.querySelectorAll(".tool:has(.booklet), #calq .row:not(.head), #prints .row:not(.head), #labs .row:not(.head)")) {
+        for (const row of document.querySelectorAll(".tool:has(.booklet), #prints .row:not(.head), #labs .row:not(.head)")) {
           const [a, b] = [...row.children].map((e) => e.getBoundingClientRect());
           if (Math.abs(a.top - b.top) > 1) problems.push(`${row.className} in #${row.closest("section").id}: columns start ${(a.top - b.top).toFixed(1)}px apart`);
           if (Math.abs(a.bottom - b.bottom) > 1) problems.push(`${row.className} in #${row.closest("section").id}: columns end ${(a.bottom - b.bottom).toFixed(1)}px apart`);
@@ -435,6 +537,7 @@ for (const size of SIZES) {
     }, wide);
     assert.deepEqual(off, []);
   });
+  await page.emulateMedia({ reducedMotion: "no-preference" });
   await check(`${size.name}: every button is liquid metal with a black label`, async () => {
     const report = await page.evaluate(() => {
       const problems = [];
@@ -452,7 +555,7 @@ for (const size of SIZES) {
       return { problems, count: buttons.length, animated: document.querySelectorAll(".has-metal > canvas.metal").length, webgl: window.__webgl };
     });
     assert.deepEqual(report.problems, []);
-    assert.ok(report.count >= 10, `only ${report.count} buttons found`);
+    assert.ok(report.count >= 7, `only ${report.count} buttons found`);
     assert.ok(report.webgl <= 1, `${report.webgl} WebGL contexts were made`);
     // The page itself opens no WebGL context: one worker owns the only one and serves every button and the dock.
     assert.equal(report.webgl, 0, "a WebGL context was opened on the page itself");
@@ -462,7 +565,7 @@ for (const size of SIZES) {
   });
   await check(`${size.name}: text on yellow is black`, async () => {
     const light = await page.evaluate(() =>
-      [...document.querySelectorAll(".sun *, .hero-sun *")]
+      [...document.querySelectorAll(".sun *")]
         .filter((e) => e.offsetParent !== null && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()))
         .filter((e) => getComputedStyle(e).color !== "rgb(0, 0, 0)")
         .map((e) => `${e.textContent.trim().slice(0, 30)}: ${getComputedStyle(e).color}`),
@@ -476,15 +579,18 @@ for (const size of SIZES) {
 
   if (shots) {
     // Each section is captured whole from the full page, so nothing is lost at the edge of the window.
+    // Scroll linked motion is held still for these, or photos below the fold would show part way in.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
     await page.waitForTimeout(300);
-    for (const id of ["home", "story", "calq", "calculators", "tools", "prints", "labs", "free", "contact"]) {
+    for (const id of ["home", "calq", "calculators", "tools", "prints", "labs", "free", "contact"]) {
       const box = await page.evaluate((i) => {
         const r = document.getElementById(i).getBoundingClientRect();
         return { x: 0, y: r.top + scrollY, width: r.width, height: r.height };
       }, id);
       await page.screenshot({ path: join(shots, `${size.name}-${id}.png`), fullPage: true, clip: box });
     }
+    await page.emulateMedia({ reducedMotion: "no-preference" });
   }
 
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
@@ -507,25 +613,27 @@ for (const size of SIZES) {
       assert.ok(off < 6, `ring is ${Math.round(off)}px away`);
     });
   }
-  await check(`${size.name}: colour picker swaps the calculator`, async () => {
-    await page.locator('#calq [data-pick="pink"]').click();
-    assert.equal(await page.locator('#calq [data-key="pink"]').isVisible(), true);
-    assert.equal(await page.locator('#calq [data-key="black"]').isVisible(), false);
+  await check(`${size.name}: colour picker swaps the case`, async () => {
+    await page.locator('#tools [data-pick]').nth(1).click();
+    const keys = await page.locator("#tools [data-key]").evaluateAll((all) => all.map((e) => e.hidden));
+    assert.equal(keys.filter((hidden) => !hidden).length, 1);
+    assert.equal(keys[1], false);
   });
   await check(`${size.name}: one sound engine starts with the first tap, and there is no sound switch`, async () => {
     assert.equal(await page.evaluate(() => window.__audio), 1);
     assert.equal(await page.locator("[data-sound], .sound").count(), 0);
     assert.equal(await page.evaluate(() => Object.keys(localStorage).length), 0);
   });
-  await check(`${size.name}: a copy button keeps its size and its metal`, async () => {
-    const button = page.locator(".copy").first();
-    await button.scrollIntoViewIfNeeded();
-    const before = await button.boundingBox();
-    await button.click();
-    await page.waitForFunction(() => document.querySelector(".copy .mlabel").textContent !== "Copy name");
-    const after = await button.boundingBox();
-    assert.ok(Math.abs(before.width - after.width) <= 1, `width went from ${before.width} to ${after.width}`);
-    assert.equal(await page.locator(".copy").first().locator("canvas.metal").count(), size.plain ? 0 : 1);
+  await check(`${size.name}: every contact button opens its page in a new tab`, async () => {
+    const links = await page.locator(".page-links a").evaluateAll((all) => all.map((a) => [a.href, a.target]));
+    assert.deepEqual(links.map(([href]) => href), [
+      "https://www.facebook.com/engr.guides", "https://www.instagram.com/engr.guides/",
+      "https://www.facebook.com/calqph", "https://www.instagram.com/calq.ph/",
+      "https://www.facebook.com/vertex.prints.alangilan", "https://www.instagram.com/vertexprintsalangilan/",
+      "https://www.facebook.com/engr.labs3d", "https://www.instagram.com/engr.labs/",
+      "https://shopee.ph/engr.guides", "https://vt.tiktok.com/ZS95ce7pjkQJ5-B5ajq/",
+    ]);
+    assert.ok(links.every(([, target]) => target === "_blank"));
   });
   await check(`${size.name}: focus is never left under the bar or the dock`, async () => {
     const hidden = await page.evaluate(async () => {
@@ -556,6 +664,29 @@ for (const size of SIZES) {
         .map((e) => `${e.textContent.trim()} ${Math.round(e.getBoundingClientRect().height)}`),
     );
     assert.deepEqual(small, []);
+  });
+  await context.close();
+}
+
+// Without scripts, and for visitors who ask for less motion, everything shows at once and stays still.
+for (const mode of [{ name: "reduced motion", reducedMotion: "reduce" }, { name: "no JavaScript", javaScriptEnabled: false }]) {
+  const { name, ...options } = mode;
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, ...options });
+  const page = await context.newPage();
+  await page.goto(`${base}/`, { waitUntil: "load" });
+  await check(`${name}: every part of the page shows without scrolling to it`, async () => {
+    const hidden = await page.locator("[data-reveal], [data-reveal] li, [data-reveal] dl > div, [data-reveal] tr, .head > *").evaluateAll((all) =>
+      all.filter((e) => getComputedStyle(e).opacity !== "1").map((e) => e.className || e.textContent.trim().slice(0, 24)),
+    );
+    assert.deepEqual(hidden, []);
+  });
+  if (options.reducedMotion) await check(`${name}: the opening scene and the photos stay put on scroll`, async () => {
+    await page.evaluate(() => scrollTo({ top: 400, behavior: "instant" }));
+    await page.waitForTimeout(400);
+    const moved = await page.locator(".hero .word, .hero .calc, .hero .unit, .sc-photo").evaluateAll((all) =>
+      all.filter((e) => getComputedStyle(e).transform !== "none").map((e) => e.className || e.alt),
+    );
+    assert.deepEqual(moved, []);
   });
   await context.close();
 }

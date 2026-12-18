@@ -80,7 +80,6 @@ body {
   overflow-wrap: normal;
 }
 img,
-video,
 svg {
   display: block;
   max-width: 100%;
@@ -328,6 +327,13 @@ figcaption,
   height: var(--nav);
   background: var(--paper);
   border-bottom: var(--rule);
+  transition:
+    background-color 0.35s,
+    border-color 0.35s;
+}
+.js .nav.on-sun {
+  background: var(--sun);
+  border-bottom-color: transparent;
 }
 /* Equal side columns keep the links in the true middle of the bar. */
 .nav nav {
@@ -432,17 +438,105 @@ main {
   box-shadow: inset 0 0 0 1.5px var(--ink);
 }
 
-/* One quiet entrance on scroll */
-.js [data-reveal] {
-  opacity: 0;
-  translate: 0 16px;
-  transition:
-    opacity 0.7s var(--ease),
-    translate 0.7s var(--ease);
+/* Motion on scroll. Transform and opacity only, so nothing on the page moves its neighbours.
+   Content is hidden only while a script is there to show it again, and never under reduced
+   motion. Blocks rise in as they are reached, a batch one after another (--delay, set by
+   motion.js), and the rows inside them follow (--n). */
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-reveal],
+  .js [data-reveal] :is(.rows > li, .specs > div, .head > *) {
+    opacity: 0;
+    translate: 0 36px;
+    transition:
+      opacity 0.7s var(--ease) var(--delay, 0s),
+      translate 0.9s var(--ease) var(--delay, 0s);
+  }
+  .js [data-reveal] :is(.rows > li, .specs > div, .head > *) {
+    translate: 0 18px;
+    transition-delay: calc(var(--delay, 0s) + 0.12s + var(--n, 0) * 70ms);
+  }
+  .js [data-reveal].in,
+  .js [data-reveal].in :is(.rows > li, .specs > div, .head > *) {
+    opacity: 1;
+    translate: none;
+  }
 }
-.js [data-reveal].in {
-  opacity: 1;
-  translate: none;
+
+/* Where the browser can tie motion to the scroll position, photos also settle into size as
+   they come up the screen, and the opening scene comes apart as it leaves: the calculator rises
+   and grows a little, and the two words drift out to the edges. Without that support
+   these simply do not run; the entrances above still do. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    /* Longhands only, with the name in its own rule: the build's minifier would otherwise fold
+       these into the animation shorthand, which does not carry a timeline. */
+    :is(.booklet .stage, .page, .item .shot, .keychains img, .works .chess, .works .past) {
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view();
+      animation-range: entry 0% cover 40%;
+    }
+    :where(.booklet .stage, .page, .item .shot, .keychains img, .works .chess, .works .past) {
+      animation-name: grow-in;
+    }
+    .hero {
+      view-timeline: --hero block;
+    }
+    /* No fill: once the opening has left the screen, it is back at rest for the way up. */
+    .hero :is(.engr, .guides, .calc) {
+      animation-timing-function: linear;
+      animation-timeline: --hero;
+      animation-range: exit 0% exit 100%;
+    }
+    .hero .engr {
+      animation-name: drift-left;
+    }
+    .hero .guides {
+      animation-name: drift-right;
+    }
+    .hero .calc {
+      animation-name: rise;
+    }
+    .hero .unit {
+      animation: bob 6s ease-in-out infinite;
+    }
+  }
+}
+.hero {
+  /* How far each piece travels: words to just inside the screen edge, units apart and up. */
+  --drift: calc(var(--edge) * 0.6);
+  --lift: 0px;
+}
+/* Only where the words stand beside the units is there room above them to rise into. */
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  .hero {
+    --lift: -7svh;
+  }
+}
+@keyframes grow-in {
+  from {
+    transform: scale(0.86);
+  }
+}
+@keyframes drift-left {
+  to {
+    transform: translateX(calc(-1 * var(--drift)));
+  }
+}
+@keyframes drift-right {
+  to {
+    transform: translateX(var(--drift));
+  }
+}
+@keyframes rise {
+  to {
+    transform: translateY(var(--lift)) scale(1.1);
+  }
+}
+@keyframes bob {
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
 /* Custom cursor, mouse users only */
@@ -572,10 +666,6 @@ main {
   *::after {
     animation: none !important;
     transition: none !important;
-  }
-  .js [data-reveal] {
-    opacity: 1;
-    translate: none;
   }
 }
 

@@ -1,6 +1,5 @@
 // Interface sounds synthesised on the spot, so there is nothing to download.
-// They are short and quiet, start only after the first tap or key press,
-// and stay silent while the video is playing.
+// They are short and quiet, start only after the first tap or key press.
 
 const TONES = {
   key: [{ at: 0, freq: 1900, to: 700, length: 0.035, gain: 0.05, type: "square" }],
@@ -13,10 +12,8 @@ const TONES = {
 
 let context;
 
-const videoPlaying = () => [...document.querySelectorAll("video")].some((video) => !video.paused && !video.ended);
-
 export function play(name) {
-  if (!context || context.state !== "running" || videoPlaying()) return;
+  if (!context || context.state !== "running") return;
   for (const tone of TONES[name] ?? TONES.tap) {
     const start = context.currentTime + tone.at;
     const osc = context.createOscillator();

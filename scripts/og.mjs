@@ -1,39 +1,47 @@
-// Renders the 1200x630 link preview in the page's own language: white and
-// yellow fields, one 14 degree cut, the two CALQ units on the wooden stand.
+// Renders the 1200x630 link preview in the page's own language: one yellow field,
+// ENGR. and GUIDES on one line from edge to edge, the two CALQ units standing between them.
 import { readFileSync } from "node:fs";
 import { chromium } from "playwright-core";
 import sharp from "sharp";
 
 const WIDTH = 1200;
 const HEIGHT = 630;
-const SLOPE = 0.249;
-const CALC_HEIGHT = 300;
+const MARGIN = 72;
+const CALC_HEIGHT = 400;
+const UNIT_GAP = 24;
+const WORD_GAP = 28;
+// Poppins Bold at -0.02em, as on the page: the two words' boxes add up to 6.329em.
+const WORDS_EM = 6.329;
 
 const base64 = (file) => readFileSync(file).toString("base64");
 // The masters are far larger than the preview, so they are scaled down first.
-const photo = async (name) => `data:image/png;base64,${(await sharp(`src/assets/${name}.png`).resize({ height: CALC_HEIGHT * 2 }).png().toBuffer()).toString("base64")}`;
-const logo = `data:image/png;base64,${base64("src/assets/logo-engr.png")}`;
-const foot = 560;
+const photo = async (name) => {
+  const buffer = await sharp(`src/assets/${name}.png`).resize({ height: CALC_HEIGHT * 2 }).png().toBuffer();
+  const { width, height } = await sharp(buffer).metadata();
+  return { src: `data:image/png;base64,${buffer.toString("base64")}`, ratio: width / height };
+};
+const units = [await photo("calq-pink"), await photo("calq-black")];
+const pair = CALC_HEIGHT * units.reduce((sum, u) => sum + u.ratio, 0) + UNIT_GAP;
+const fontSize = (WIDTH - 2 * MARGIN - pair - 2 * WORD_GAP) / WORDS_EM;
 
 const html = `<style>
 @font-face{font-family:Poppins;font-weight:700;src:url(data:font/woff2;base64,${base64("public/fonts/poppins-latin-700-normal.woff2")})}
 @font-face{font-family:Poppins;src:url(data:font/woff2;base64,${base64("public/fonts/poppins-latin-400-normal.woff2")})}
-body{margin:0;width:${WIDTH}px;height:${HEIGHT}px;background:#fff;position:relative;overflow:hidden;color:#000}
-.sun{position:absolute;inset:0;background:#FFBC54;clip-path:polygon(${foot}px 100%,${foot + HEIGHT * SLOPE}px 0,100% 0,100% 100%)}
-.copy{position:absolute;left:72px;top:0;bottom:0;width:470px;display:flex;flex-direction:column;justify-content:center;gap:28px}
-h1{margin:0;font:700 50px/1.12 Poppins;letter-spacing:-.01em}
-p{margin:0;font:400 22px/1.5 Poppins}
-.logo{position:absolute;right:72px;top:48px;width:84px}
-.stage{position:absolute;left:686px;width:427px;bottom:64px;display:grid;justify-items:center}
-.items{display:flex;gap:20px;align-items:flex-end;position:relative;z-index:1}
-.items img{height:${CALC_HEIGHT}px}
-svg{width:100%;margin-top:-37px}
+body{margin:0;width:${WIDTH}px;height:${HEIGHT}px;background:#FFBC54;color:#000;overflow:hidden}
+.line{position:absolute;left:${MARGIN}px;right:${MARGIN}px;top:44px;height:${CALC_HEIGHT + 20}px;display:grid;grid-template-columns:auto 1fr auto;column-gap:${WORD_GAP}px;align-items:center}
+.word{margin:0;font:700 ${fontSize.toFixed(2)}px/1 Poppins;letter-spacing:-.02em;white-space:nowrap;text-box:trim-both cap alphabetic}
+.engr{margin-left:-.062em}.guides{margin-right:-.023em}
+.units{display:flex;justify-content:center;align-items:flex-end;gap:${UNIT_GAP}px;align-self:end;padding-bottom:10px}
+.unit{position:relative}
+.unit img{display:block;height:${CALC_HEIGHT}px}
+.unit::after{content:"";position:absolute;z-index:-1;left:-6%;right:-6%;bottom:-10px;height:20px;border-radius:50%;background:#E9A23A}
+.units{isolation:isolate}
+.copy{position:absolute;left:${MARGIN}px;bottom:52px;margin:0;font:700 26px/1.2 Poppins;letter-spacing:-.01em}
+.place{position:absolute;right:${MARGIN}px;bottom:52px;margin:0;font:400 20px/1.2 Poppins}
 </style>
-<div class="sun"></div>
-<div class="copy"><h1>Built for future engineers and professionals</h1><p>Calculators, formula sheets, prints and 3D printing for engineering students in Alangilan.</p></div>
-<img class="logo" src="${logo}">
-<div class="stage"><div class="items"><img src="${await photo("calq-pink")}"><img src="${await photo("calq-black")}"></div>
-<svg viewBox="0 0 200 44"><ellipse cx="100" cy="31" rx="100" ry="12" fill="#E9A23A"/><ellipse cx="100" cy="22" rx="92" ry="14" fill="#B07A45"/><rect x="8" y="17.6" width="184" height="4.4" fill="#B07A45"/><ellipse cx="100" cy="17.6" rx="92" ry="14" fill="#D9A76A"/></svg></div>`;
+<div class="line"><p class="word engr">ENGR.</p><div class="units">${units.map((u) => `<div class="unit"><img src="${u.src}"></div>`).join("")}</div><p class="word guides">GUIDES</p></div>
+<p class="copy">Built for future engineers and professionals</p>
+<p class="place">Alangilan</p>`;
 
 const browser = await chromium.launch({ channel: "chrome" });
 const page = await browser.newPage({ viewport: { width: WIDTH, height: HEIGHT } });

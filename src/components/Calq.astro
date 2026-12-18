@@ -1,42 +1,16 @@
 ---
-import Logo from "./Logo.astro";
-import Shot from "./Shot.astro";
+
+import Showcase from "./Showcase.astro";
 import { calqSold, calqSpecs } from "../data/site.js";
 
-const colours = [
-  { id: "black", label: "Black" },
-  { id: "pink", label: "Pink" },
-];
 ---
 
 <section id="calq" class="paper">
+  <h2 class="sr-only">CALQ by Engr. Guides</h2>
+
+  <Showcase />
+
   <div class="wrap">
-    <header class="row head" data-reveal>
-      <h2 class="sr-only">CALQ by Engr. Guides</h2>
-      <div class="c6"><Logo name="calq" label="CALQ by Engr. Guides" width={240} /></div>
-      <p class="c6">One of our own. Every function you need, at the speed exams demand.</p>
-    </header>
-
-    <div class="row">
-      <div class="c6 viewer" data-swap data-reveal>
-        <div class="viewer-stage">
-          {colours.map((c, i) => (
-            <div class="swap-item" data-key={c.id} hidden={i !== 0}>
-              <Shot name={`calq-${c.id}-angle`} alt={`CALQ EG-991EX in ${c.label.toLowerCase()}, lying at an angle`} width={360} sizes="(min-width: 900px) 360px, 70vw" cutout />
-            </div>
-          ))}
-        </div>
-        <div class="choices" role="group" aria-label="Calculator colour">
-          {colours.map((c, i) => (
-            <button type="button" class="mbtn small" data-pick={c.id} aria-pressed={i === 0 ? "true" : "false"}><span class="mlabel">{c.label}</span></button>
-          ))}
-        </div>
-      </div>
-      <div class="c6" data-reveal>
-        <Shot name="calq-closeup" alt="Close view of the black and pink CALQ keypads" width={588} sizes="(min-width: 900px) 588px, 90vw" class="closeup" />
-      </div>
-    </div>
-
     <dl class="specs across" data-reveal>
       {calqSpecs.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}
     </dl>
