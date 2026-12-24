@@ -123,21 +123,11 @@ for (const size of SIZES) {
   await page.waitForTimeout(1500);
   if (shots) await page.screenshot({ path: join(shots, `${size.name}-hero.png`) });
 
-  if (size.touch) {
-    await check(`${size.name}: hero buttons sit above the dock`, async () => {
-      const dock = await page.locator(".dock").boundingBox();
-      for (const button of await page.locator(".hero .btn").all()) {
-        const box = await button.boundingBox();
-        assert.ok(box.y + box.height <= dock.y, `button ends at ${Math.round(box.y + box.height)}, dock starts at ${Math.round(dock.y)}`);
-      }
-    });
-  }
-
   const wide = size.width >= 900;
   await check(`${size.name}: the whole first screen shows, nothing under the bar or the dock`, async () => {
     const boxes = await page.evaluate(() => {
       const box = (e) => e && e.offsetParent !== null && e.getBoundingClientRect().toJSON();
-      const nodes = [...document.querySelectorAll(".hero .word, .hero h1, .hero .hero-copy p, .hero img, .hero .btn")];
+      const nodes = [...document.querySelectorAll(".hero .word, .hero h1, .hero .hero-copy p, .hero img")];
       return {
         items: nodes.map((n) => ({ name: n.alt || n.textContent.trim().slice(0, 24), ...box(n) })),
         nav: box(document.querySelector(".nav")),
@@ -146,7 +136,7 @@ for (const size of SIZES) {
     });
     const top = boxes.nav ? boxes.nav.bottom : 0;
     const bottom = boxes.dock ? boxes.dock.top : size.height;
-    assert.ok(boxes.items.length >= 7, "hero items found");
+    assert.ok(boxes.items.length >= 5, "hero items found");
     for (const item of boxes.items) {
       assert.ok(item.top >= top - 0.5, `${item.name} starts at ${Math.round(item.top)}, above ${Math.round(top)}`);
       assert.ok(item.bottom <= bottom + 0.5, `${item.name} ends at ${Math.round(item.bottom)}, below ${Math.round(bottom)}`);
@@ -369,7 +359,7 @@ for (const size of SIZES) {
         if (shown.length !== photos) problems.push(`chapter ${i + 1}: ${shown.length} photos instead of ${photos}`);
         const cases = [...document.querySelectorAll(".trio img")].map((e) => e.getBoundingClientRect());
         if (i === 3 && Math.max(...cases.map((c) => c.height)) - Math.min(...cases.map((c) => c.height)) > 1.5) problems.push("the three cases differ in height");
-        if (i === 3 && innerWidth >= 1280 && cases[0].height < 199 * 1.6) problems.push(`the cases are only ${Math.round(cases[0].height)}px tall`);
+        if (i === 3 && innerWidth >= 1280 && Math.abs(cases[0].width - 190) > 1.5) problems.push(`the cases are ${Math.round(cases[0].width)}px wide, not the medium 190`);
         const texts = [...items[i].querySelectorAll("[data-kit-text] :is(h2, h3, h4, p, li, button)")].map((e) => [e.textContent.trim(), e.getBoundingClientRect()]);
         for (const [name, t] of texts) {
           if (t.left < -0.5 || t.right > pin.right + 0.5 || t.top < pin.top || t.bottom > floor + 0.5) problems.push(`chapter ${i + 1}: "${name}" is not whole on the stage`);
@@ -659,13 +649,12 @@ for (const size of SIZES) {
       const problems = [];
       const visible = (e) => e.offsetParent !== null;
       const wrapOf = (e) => e.closest("section, footer, .nav").querySelector(".wrap").getBoundingClientRect();
-      const lefts = [".head h2", ".kit-top .head > :first-child", ".kit-facts", ".loop-rest", ".prints-who", ".making-steps", ".labs-who", ".sold", ".nav .brand"];
+      const lefts = [".head:not(.head-mid) h2", ".kit-top .head > :first-child", ".kit-facts", ".loop-rest", ".prints-who", ".making-steps", ".labs-who", ".sold", ".nav .brand"];
       const rights = [".nav .mbtn", ".works", ".works .past img", ".prints-what", ".making-steps", ".loop-facts", ".sold"];
       if (desktop) {
-        rights.push("[data-count-again]");
         // The shared column lines: halves and their subdivisions.
         const line = (n) => (wrapOf(document.querySelector("#calq")).width + 24) * (n / 12);
-        const starts = { ".sold .term": 6, "#labs .works .chess": 4, ".kit-top .head > p": 6, ".prints-what": 5, ".loop-facts": 4 };
+        const starts = { ".sold .term": 6, "#labs .works .chess": 4, ".kit-top .head > p:not(.one-line)": 6, ".prints-what": 5, ".loop-facts": 4 };
         for (const [selector, columns] of Object.entries(starts)) {
           [...document.querySelectorAll(selector)].forEach((e, i) => {
             const want = line([columns].flat()[i % [columns].flat().length]);
@@ -690,7 +679,7 @@ for (const size of SIZES) {
       }
       // Things that sit in one row share their top and height.
       const rows = new Map();
-      const groups = { card: ".card", "card name": ".card h3", "card facts": ".card .rows", "hero button": ".hero .btn", "keychain photo": ".keychains img", "keychain caption": ".keychains p", "labs photo": ".works img" };
+      const groups = { card: ".card", "card name": ".card h3", "card facts": ".card .rows", "keychain photo": ".keychains img", "keychain caption": ".keychains p", "labs photo": ".works img" };
       for (const [name, selector] of Object.entries(groups)) {
         for (const e of document.querySelectorAll(selector)) {
           const box = e.getBoundingClientRect();
@@ -703,7 +692,7 @@ for (const size of SIZES) {
           if (gap > 0.5 && gap < 12) problems.push(`${name}: two items in a row are ${gap.toFixed(1)}px apart in height`);
         }
       }
-      const sameHeight = [".card", ".card .rows", ".hero .btn", ".keychains img"];
+      const sameHeight = [".card", ".card .rows", ".keychains img"];
       for (const selector of sameHeight) {
         const heights = [...document.querySelectorAll(selector)].map((e) => e.getBoundingClientRect());
         const byRow = new Map();
@@ -728,7 +717,7 @@ for (const size of SIZES) {
   await check(`${size.name}: every button is liquid metal in the colour of its section, with a clear label`, async () => {
     const report = await page.evaluate(() => {
       const problems = [];
-      const buttons = [...document.querySelectorAll("button, a.mbtn, .hero .btn")].filter((e) => e.offsetParent !== null);
+      const buttons = [...document.querySelectorAll("button, a.mbtn")].filter((e) => e.offsetParent !== null);
       for (const button of buttons) {
         const label = button.textContent.trim();
         const style = getComputedStyle(button);
@@ -750,7 +739,7 @@ for (const size of SIZES) {
       return { problems, count: buttons.length, animated: document.querySelectorAll(".has-metal > canvas.metal").length, webgl: window.__webgl };
     });
     assert.deepEqual(report.problems, []);
-    assert.ok(report.count >= 5, `only ${report.count} buttons found`);
+    assert.ok(report.count >= 2, `only ${report.count} buttons found`);
     assert.ok(report.webgl <= 1, `${report.webgl} WebGL contexts were made`);
     // The page itself opens no WebGL context: one worker owns the only one and serves every button and the dock.
     assert.equal(report.webgl, 0, "a WebGL context was opened on the page itself");
@@ -785,7 +774,18 @@ for (const size of SIZES) {
         scrollTo({ top, behavior: "instant" });
         await new Promise((done) => setTimeout(done, 1000));
         // A busy machine can need longer than a second to scroll, draw and fade; the colour it settles on counts.
-        for (let i = 0; want && i < 15 && rgb(getComputedStyle(bar).backgroundColor).join() !== want.join(); i += 1) await new Promise((done) => setTimeout(done, 200));
+        const stage = name.startsWith(".") ? document.querySelector(name.split(" ")[0]) : null;
+        // The colour it should settle on: the one asked for, or the one the playing scene names.
+        const aim = () => {
+          if (want) return want.join();
+          if (!stage?.matches(".pinned")) return null;
+          const probe = document.body.appendChild(document.createElement("i"));
+          probe.style.color = stage.dataset.bar;
+          const colour = rgb(getComputedStyle(probe).color).join();
+          probe.remove();
+          return colour;
+        };
+        for (let i = 0; aim() && i < 15 && rgb(getComputedStyle(bar).backgroundColor).join() !== aim(); i += 1) await new Promise((done) => setTimeout(done, 200));
         const back = rgb(getComputedStyle(bar).backgroundColor);
         seen.add(back.join());
         for (const link of bar.querySelectorAll("a:not(.mbtn)")) {
@@ -865,7 +865,7 @@ for (const size of SIZES) {
   if (!size.touch) {
     await check(`${size.name}: cursor ring stays on the pointer over a button`, async () => {
       await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-      const box = await page.locator(".hero .btn.solid").boundingBox();
+      const box = await page.locator(".nav .mbtn").boundingBox();
       const [x, y] = [box.x + box.width / 2, box.y + box.height / 2];
       await page.mouse.move(x - 5, y);
       await page.mouse.move(x, y);

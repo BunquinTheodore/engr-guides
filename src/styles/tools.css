@@ -33,10 +33,10 @@
 .trio {
   gap: clamp(8px, 2vw, 28px);
 }
-/* The cases only exist as small photos (152 by 199). The owner wants them big, so these three alone
-   are shown larger than their own pixels, all at one size. */
+/* The cases only exist as small photos (152 by 199), so they stay at a medium size, only a little
+   over their own pixels, all three alike. */
 .trio img {
-  width: min(266px, 28vw);
+  width: min(190px, 28vw);
   max-width: none;
   height: auto;
 }
@@ -129,6 +129,18 @@
 .pinned .kit-bottom {
   bottom: calc(var(--dock) + 14px);
 }
+/* One line where eight columns can hold it. Narrower than that it wraps, rather than run off the page. */
+@media (min-width: 1100px) {
+  .kit-top .head > h3:has(+ .one-line) {
+    grid-column: span 4;
+  }
+  .kit-top .head > p.one-line {
+    grid-column: span 8;
+    max-width: none;
+    white-space: nowrap;
+    font-size: 1rem;
+  }
+}
 .pinned .kit-top .head {
   row-gap: 14px;
   align-items: start;
@@ -185,7 +197,7 @@
 }
 .pinned .trio img {
   /* 73cqh wide is 96cqh tall. On a tall phone they stand two and one, which makes each larger. */
-  width: min(266px, max(min(28cqw, 73cqh), min(42cqw, 35cqh)));
+  width: min(190px, max(min(28cqw, 73cqh), min(42cqw, 35cqh)));
   max-width: none;
   max-height: none;
 }

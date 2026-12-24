@@ -5,9 +5,9 @@ export const description =
 
 export const sections = [
   { id: "home", label: "Home", short: "Home" },
-  { id: "calq", label: "CALQ", short: "CALQ" },
-  { id: "calculators", label: "Calculators", short: "Shop" },
   { id: "tools", label: "Study tools", short: "Tools" },
+  { id: "calculators", label: "Calculators", short: "Shop" },
+  { id: "calq", label: "CALQ", short: "CALQ" },
   { id: "prints", label: "Vertex Prints", short: "Print" },
   { id: "labs", label: "Engr. Labs", short: "Labs" },
   { id: "contact", label: "Contact", short: "Contact" },

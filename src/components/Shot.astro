@@ -1,18 +1,19 @@
 ---
 // A whole photo, never cropped: the box always has the picture's own shape.
-// AVIF with a WebP fallback, in steps up to 3x of the size it is shown at,
+// AVIF with a WebP fallback, in steps up to 3x of the size it is shown at (2x for large ones),
 // and never larger than the master so nothing is upscaled.
 import { getImage } from "astro:assets";
 import { asset, largestWidth } from "./assets.js";
 
 const DENSITIES = [1, 1.5, 2, 3];
+const LARGE = 240; // CSS pixels; from here up 2x is as sharp as the eye can tell
 const { name, alt, width, height, sizes, cutout = false, eager = false, priority = false, class: className } = Astro.props;
 const source = asset(name);
 const shape = source.width / source.height;
 // Shown width in CSS pixels. With neither width nor height the photo shows at its largest size.
 const largest = largestWidth(name);
 const shown = Math.min(largest, Math.round(width ?? (height ? height * shape : largest)));
-const widths = [...new Set(DENSITIES.map((d) => Math.min(source.width, Math.round(shown * d))))];
+const widths = [...new Set(DENSITIES.filter((d) => d <= 2 || shown < LARGE).map((d) => Math.min(source.width, Math.round(shown * d))))];
 
 const render = (format, quality) =>
   Promise.all(widths.map(async (w) => `${(await getImage({ src: source, width: w, format, quality })).src} ${w}w`));

@@ -103,8 +103,8 @@ Built this session:
   account, logos in their brand colours as the links (`Contact.astro`,
   `fold.js`, brand marks from Simple Icons in `src/data/brands.js`).
 - Footer copied from the Forge project: logo and tagline, then a giant
-  ENGR. GUIDES that fills with yellow around the pointer (`Foot.astro`,
-  `foot.js`).
+  ENGR. GUIDES in solid yellow, reflected in water (`Foot.astro`, `foot.js`,
+  `water.js`).
 - Removed: the story section, the dark Keep Scrolling screen, the calculator
   counter and Previous and Next buttons, the footer link rows and Back to top.
 

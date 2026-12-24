@@ -10,6 +10,7 @@
 
 const FRAME_MS = 1000 / 30;
 const MAX_ANIMATED = 8;
+const FADE_MS = 450; // a little longer than the --surface transition in the styles
 const MAX_RATIO = 2;
 const HOVER_SPEED = 2.2;
 const LOOP_SECONDS = 20 * Math.PI;
@@ -49,7 +50,8 @@ function createSurface(host, id) {
 
 function start(worker) {
   const surfaces = [...document.querySelectorAll(".mbtn, .dock")].map(createSurface);
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  // Flowing chrome needs a loop that never ends. Phones keep one still frame of it instead, which saves battery and lag.
+  const still = matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)");
   const waiting = new Set(); // surfaces that need one frame, moving or not
   let handle = 0;
   let last = 0;
@@ -123,9 +125,17 @@ function start(worker) {
   };
 
   /** A section named a new colour. The loop picks it up by itself; standing still, each needs a frame. */
-  const recolour = () => {
+  const repaint = () => {
     for (const surface of surfaces) if (surface.visible) waiting.add(surface);
     update();
+  };
+  let settled = 0;
+  const recolour = () => {
+    repaint();
+    // With no loop running, the frame above catches the colour as the fade starts. Paint again when it has ended.
+    if (!still.matches) return;
+    clearTimeout(settled);
+    settled = setTimeout(repaint, FADE_MS);
   };
 
   /** Context lost or the worker failed: take the canvases away and the CSS chrome shows again. */

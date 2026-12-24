@@ -1,6 +1,6 @@
 ---
-// The end of the page: logo and tagline, and the name
-// in outline letters that fill with yellow around the pointer (see scripts/foot.js).
+// The end of the page: logo and tagline, and the name in solid yellow standing in water
+// (scripts/water.js), with a pale light that follows the pointer (scripts/foot.js).
 import Logo from "./Logo.astro";
 const words = ["ENGR.", "GUIDES"];
 ---
@@ -21,8 +21,6 @@ const words = ["ENGR.", "GUIDES"];
         <span class="foot-part">{[...word].map((letter) => <span class="foot-l" data-l={letter}>{letter}</span>)}</span>
       ))}
     </p>
-  </div>
-  <div class="wrap foot-base">
-    <p>Engr. Guides, CALQ, Vertex Prints and ENGR. Labs.</p>
+    <canvas class="foot-water" aria-hidden="true" data-foot-water></canvas>
   </div>
 </div>

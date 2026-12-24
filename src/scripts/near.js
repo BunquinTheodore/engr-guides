@@ -16,9 +16,9 @@ export function initWhenNear(selector, start) {
   near.observe(root);
 }
 
-/** A canvas sized to its box in real pixels, sharp but never more than twice the CSS size. */
-export function fitCanvas(canvas, width, height) {
-  const ratio = Math.min(2, devicePixelRatio || 1);
+/** A canvas sized to its box in real pixels: at most twice the CSS size, and 1.5 times on phones. */
+export function fitCanvas(canvas, width, height, most = matchMedia("(pointer: coarse)").matches ? 1.5 : 2) {
+  const ratio = Math.min(most, devicePixelRatio || 1);
   canvas.width = Math.round(width * ratio);
   canvas.height = Math.round(height * ratio);
   const g = canvas.getContext("2d");
