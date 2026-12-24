@@ -19,9 +19,9 @@ import Free from "../components/Free.astro";
 import Contact from "../components/Contact.astro";
 import { description } from "../data/site.js";
 
-const title = "Engr. Guides | Built for future engineers and professionals";
+const title = "Engr. Guides | Built for Future Engineers and Professionals";
 const url = new URL("/", Astro.site).href;
-const og = new URL("/og.jpg", Astro.site).href;
+const og = new URL("/og.jpg?v=2", Astro.site).href; // raise the number when the picture changes, so chats fetch it again
 const brand = asset("brand-engr");
 const icon = await getImage({ src: brand, width: 64, format: "png" });
 const touch = await getImage({ src: brand, width: 180, format: "png" });
