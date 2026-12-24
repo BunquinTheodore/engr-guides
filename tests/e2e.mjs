@@ -156,6 +156,10 @@ for (const size of SIZES) {
       assert.ok(g.img.left < g.engr.right && g.img.right > g.guides.left, "the calculator does not overlap both words");
       assert.ok(Math.abs(middle - (g.engr.right + g.guides.left) / 2) <= g.img.width * 0.08, "the calculator is not over the space between the words");
       assert.ok(Math.abs(g.engr.top - g.guides.top) <= 2, "the two words do not stand on one line");
+    } else if (size.width < 600) {
+      // The phone design: the name reads whole, with the calculator under it.
+      assert.ok(g.img.top >= g.guides.bottom - 8, "the calculator covers the name");
+      assert.ok(Math.abs(middle - (g.wrap.left + g.wrap.right) / 2) <= 4, "the calculator is not centred");
     } else {
       assert.ok(g.img.top < g.engr.bottom && g.img.bottom > g.guides.top, "the calculator does not overlap both words");
       assert.ok(Math.abs(middle - (g.wrap.left + g.wrap.right) / 2) <= 2, "the calculator is not centred");
@@ -266,7 +270,8 @@ for (const size of SIZES) {
         if (style.objectFit === "cover") problems.push(`${name}: object-fit cover`);
         const file = await pixels(img.currentSrc);
         const real = file.width;
-        const shape = box.width / box.height;
+        // The hero photo is tilted on phones, so its layout size is read, not the outline around the tilt.
+        const shape = img.closest(".hero") ? img.offsetWidth / img.offsetHeight : box.width / box.height;
         const natural = file.width / file.height;
         if (Math.abs(shape / natural - 1) > 0.012) problems.push(`${name}: shown at ${shape.toFixed(3)}, picture is ${natural.toFixed(3)}`);
         // Never drawn wider than its own pixels, and on sharp screens the file is sharp too
@@ -347,7 +352,15 @@ for (const size of SIZES) {
   };
   if (phone) await check(`${size.name}: no scene holds the screen, and every product photo is whole`, async () => {
     assert.equal(await page.locator(".pinned").count(), 0, "a scene is pinned on a phone");
-    const bad = [];
+    // A panel that holds at the top must show all of itself: the next one covers whatever runs past it.
+    const bad = await page.evaluate(() =>
+      [...document.querySelectorAll(".kit-item, .sc-item")]
+        .filter((card) => getComputedStyle(card).position === "sticky")
+        .flatMap((card) => {
+          const floor = card.getBoundingClientRect().bottom + 1;
+          return [...card.querySelectorAll("h2, h3, p, li, dd")].filter((e) => e.getBoundingClientRect().bottom > floor).map((e) => `covered: ${e.textContent.trim().slice(0, 30)}`);
+        }),
+    );
     for (const photo of await page.locator(".kit img, .showcase [data-sc-item] img").all()) {
       await photo.scrollIntoViewIfNeeded();
       await page.waitForTimeout(150);
