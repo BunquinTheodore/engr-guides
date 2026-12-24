@@ -1,0 +1,250 @@
+/* The phone design, for upright phones only. Nothing here reaches a tablet or a laptop.
+   Full screen panels that slide over one another (position: sticky, so the browser does the
+   motion itself), side swipes for the things you compare, and big type. */
+@media (max-width: 599px) {
+  /* ---------- Home: the name as one block, the calculator under it, never over it ---------- */
+  .hero-mark {
+    grid-template-rows: auto auto minmax(0, 1fr);
+    row-gap: 10px;
+  }
+  .hero .engr {
+    grid-row: 1;
+  }
+  .hero .guides {
+    grid-row: 2;
+  }
+  .hero .calc {
+    grid-row: 3;
+  }
+  .hero .unit {
+    --over: 0px;
+    top: 3cqh;
+    height: 94cqh;
+    rotate: -9deg;
+  }
+  .hero h1 {
+    font-size: clamp(1.5rem, 7.4vw, 2rem);
+    line-height: 1.12;
+    text-wrap: balance;
+  }
+  .hero-copy p {
+    font-size: 0.9375rem;
+  }
+
+  /* ---------- Study tools and CALQ: one screen for each thing ---------- */
+  .kit-item {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-height: 100svh;
+    padding-block: 36px 28px;
+  }
+  .kit-item :is(h2, h3.display) {
+    font-size: clamp(2.25rem, 11.5vw, 3rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    text-wrap: balance;
+  }
+  .kit-item .head {
+    row-gap: 10px;
+  }
+  .kit-photo {
+    container-type: size;
+    flex: 1 1 0;
+    display: grid;
+    place-items: center;
+    min-height: 220px;
+  }
+  .kit-shot {
+    width: var(--wrap);
+  }
+  .kit-shot img {
+    width: auto;
+    height: auto;
+    max-width: 100cqw;
+    max-height: 100cqh;
+  }
+  .kit-shot.trio {
+    gap: 3cqw;
+  }
+  .kit-shot.trio img {
+    width: 29cqw;
+    max-width: 29cqw;
+  }
+  .kit-shot.keychains {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 16px;
+  }
+  .keychains li {
+    justify-items: center;
+    width: auto;
+    text-align: center;
+  }
+  .kit-shot.keychains img {
+    max-width: 82cqw;
+    max-height: 36cqh;
+  }
+
+  .sc-pin {
+    display: block;
+  }
+  .sc-item {
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0;
+    min-height: 100svh;
+    background: var(--card-colour, #fff);
+  }
+  .sc-item:nth-of-type(1) {
+    --card-colour: #ffbc54;
+  }
+  .sc-item:nth-of-type(2) {
+    --card-colour: #f2dadd;
+  }
+  .sc-item:nth-of-type(3) {
+    --card-colour: #ececea;
+  }
+  .sc-stage {
+    height: 100%;
+    min-height: 260px;
+    background: none;
+  }
+  .sc-info {
+    gap: 12px;
+    padding-bottom: 32px;
+  }
+  .sc-info .display {
+    font-size: clamp(2.25rem, 11.5vw, 3rem);
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+  }
+
+  /* ---------- Calculators: one large print at a time, the next one peeking ---------- */
+  .printline {
+    --card: 82vw;
+  }
+  .printline h2 {
+    font-size: clamp(2.25rem, 11.5vw, 3rem);
+    line-height: 1.02;
+  }
+  .shelf {
+    gap: 14px;
+  }
+  .card-stage {
+    min-height: 44svh;
+    align-content: center;
+  }
+  .card .stage {
+    --h: min(38svh, calc(100cqw / (1.35 * var(--ratios))));
+  }
+  .card .stage-items img {
+    height: var(--h);
+    width: auto;
+  }
+  .card h3 {
+    font-size: 1.375rem;
+  }
+
+  /* ---------- Vertex Prints: centred, with the price as large as the screen ---------- */
+  .prints-row .c5,
+  .prints-row .c7 {
+    justify-items: center;
+    text-align: center;
+  }
+  .prints-who .actions {
+    justify-content: center;
+  }
+  .prints-what .display {
+    text-wrap: balance;
+  }
+  .peso {
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+  }
+  .peso .figure {
+    font-size: 46vw;
+    line-height: 0.9;
+  }
+
+  /* ---------- Engr. Labs: the scene large, one step's words under it at a time ---------- */
+  .labs-who {
+    justify-items: center;
+    text-align: center;
+  }
+  .making-view {
+    height: 88vw;
+  }
+  .making-steps {
+    margin-top: 4px;
+    text-align: center;
+  }
+  .playing .making-steps {
+    gap: 0;
+  }
+  .playing .making-steps li {
+    grid-area: 1 / 1;
+    opacity: 0;
+  }
+  .playing .making-steps li[aria-current] {
+    opacity: 1;
+  }
+  .playing .making-steps h4 {
+    font-size: 1.5rem;
+  }
+  .works {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .works .chess,
+  .works .past,
+  .works .rows {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .works .chess img {
+    width: 100%;
+    height: auto;
+  }
+
+  /* ---------- Get in Touch: swipe through the accounts ---------- */
+  .fold-stage {
+    display: flex;
+    gap: 12px;
+    padding: 56px 9vw;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .leaf {
+    flex: 0 0 82vw;
+    scroll-snap-align: center;
+  }
+  .leaf-cover {
+    height: 230px;
+  }
+  .leaf.cover h2 {
+    font-size: 2.5rem;
+    line-height: 1.02;
+  }
+}
+
+/* Each panel holds at the top while the next slides over it. Not on very short screens, where a
+   panel could be taller than the window and its end would never be seen. */
+@media (max-width: 599px) and (min-height: 600px) {
+  .kit-item,
+  .sc-item {
+    position: sticky;
+    top: 0;
+    height: 100svh;
+    min-height: 0;
+    box-shadow: 0 -18px 40px rgb(0 0 0 / 0.22);
+  }
+  .kit-photo {
+    min-height: 0;
+  }
+  .sc-stage {
+    min-height: 0;
+  }
+}
