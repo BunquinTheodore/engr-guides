@@ -47,6 +47,7 @@ const SIZES = [
   { name: "phone", width: 390, height: 844, touch: true },
   // This size runs with the animated metal switched off: the buttons must keep their CSS chrome.
   { name: "small", width: 320, height: 640, touch: true, plain: true },
+  { name: "sideways", width: 844, height: 390, touch: true, plain: true },
 ];
 
 const server = process.env.BASE_URL ? null : await serve();
@@ -124,18 +125,18 @@ for (const size of SIZES) {
   if (shots) await page.screenshot({ path: join(shots, `${size.name}-hero.png`) });
 
   const wide = size.width >= 900;
-  await check(`${size.name}: the whole first screen shows, nothing under the bar or the dock`, async () => {
+  const phone = size.width < 768 || size.name === "sideways"; // no bar, nothing pinned
+  await check(`${size.name}: the whole first screen shows, nothing under the bar`, async () => {
     const boxes = await page.evaluate(() => {
       const box = (e) => e && e.offsetParent !== null && e.getBoundingClientRect().toJSON();
       const nodes = [...document.querySelectorAll(".hero .word, .hero h1, .hero .hero-copy p, .hero img")];
       return {
         items: nodes.map((n) => ({ name: n.alt || n.textContent.trim().slice(0, 24), ...box(n) })),
         nav: box(document.querySelector(".nav")),
-        dock: box(document.querySelector(".dock")),
       };
     });
     const top = boxes.nav ? boxes.nav.bottom : 0;
-    const bottom = boxes.dock ? boxes.dock.top : size.height;
+    const bottom = size.height;
     assert.ok(boxes.items.length >= 5, "hero items found");
     for (const item of boxes.items) {
       assert.ok(item.top >= top - 0.5, `${item.name} starts at ${Math.round(item.top)}, above ${Math.round(top)}`);
@@ -305,7 +306,7 @@ for (const size of SIZES) {
     });
     assert.deepEqual(report, []);
   });
-  await check(`${size.name}: the showcase brings in each photo whole, with its own text`, async () => {
+  if (!phone) await check(`${size.name}: the showcase brings in each photo whole, with its own text`, async () => {
     const pinned = await page.locator(".showcase.pinned").count();
     assert.equal(pinned, 1, "the showcase is not pinned");
     const total = await page.evaluate(() => Number(document.querySelector(".showcase").style.getPropertyValue("--units")));
@@ -344,7 +345,18 @@ for (const size of SIZES) {
     }, index);
     await page.waitForTimeout(700);
   };
-  await check(`${size.name}: the study tools show each product whole, clear of its text`, async () => {
+  if (phone) await check(`${size.name}: no scene holds the screen, and every product photo is whole`, async () => {
+    assert.equal(await page.locator(".pinned").count(), 0, "a scene is pinned on a phone");
+    const bad = [];
+    for (const photo of await page.locator(".kit img, .showcase [data-sc-item] img").all()) {
+      await photo.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(150);
+      const box = await photo.boundingBox();
+      if (!box || box.width < 40 || box.x < -1 || box.x + box.width > size.width + 1) bad.push(`${await photo.getAttribute("alt")}: ${JSON.stringify(box)}`);
+    }
+    assert.deepEqual(bad, []);
+  });
+  if (!phone) await check(`${size.name}: the study tools show each product whole, clear of its text`, async () => {
     assert.equal(await page.locator(".kit.pinned").count(), 1, "the stage is not pinned");
     const bad = [];
     for (const [i, photos] of [[0, 1], [1, 2], [2, 1], [3, 3], [4, 2]]) {
@@ -352,8 +364,7 @@ for (const size of SIZES) {
       bad.push(...(await page.evaluate(({ i, photos }) => {
         const problems = [];
         const pin = document.querySelector(".kit-pin").getBoundingClientRect();
-        const dock = document.querySelector(".dock");
-        const floor = dock.offsetParent || dock.offsetWidth ? dock.getBoundingClientRect().top : pin.bottom;
+        const floor = pin.bottom;
         const items = [...document.querySelectorAll("[data-kit-item]")];
         const shown = [...document.querySelectorAll(".kit img")].filter((e) => getComputedStyle(e).visibility === "visible");
         if (shown.length !== photos) problems.push(`chapter ${i + 1}: ${shown.length} photos instead of ${photos}`);
@@ -518,7 +529,7 @@ for (const size of SIZES) {
       const cut = canvases.some((c) => c.getContext("2d").getImageData(0, 0, c.width, 2).data.some(Boolean));
       return { moves: picture().every((p, i) => p !== before[i]), inside: word.left >= 0 && word.right <= innerWidth, cut, z: canvases.map((c) => getComputedStyle(c).zIndex) };
     });
-    assert.deepEqual(state, { moves: true, inside: true, cut: false, z: ["-1", "1"] });
+    assert.deepEqual(state, { moves: !phone, inside: true, cut: false, z: ["-1", "1"] });
   });
   if (!size.touch) await check(`${size.name}: the line of calculators slides left and stops under the mouse`, async () => {
     const track = page.locator("#calculators .shelf");
@@ -741,7 +752,7 @@ for (const size of SIZES) {
     assert.deepEqual(report.problems, []);
     assert.ok(report.count >= 2, `only ${report.count} buttons found`);
     assert.ok(report.webgl <= 1, `${report.webgl} WebGL contexts were made`);
-    // The page itself opens no WebGL context: one worker owns the only one and serves every button and the dock.
+    // The page itself opens no WebGL context: one worker owns the only one and serves every button.
     assert.equal(report.webgl, 0, "a WebGL context was opened on the page itself");
     assert.equal(page.workers().length, size.plain ? 0 : 1, "metal workers");
     if (size.plain) assert.equal(report.animated, 0, "animated canvases with the metal switched off");
@@ -762,7 +773,7 @@ for (const size of SIZES) {
     const tall = await page.evaluate(() => document.querySelector(".making-steps").getBoundingClientRect().bottom - document.querySelector(".making-view").getBoundingClientRect().top);
     assert.ok(tall <= size.height - 64, `they need ${Math.round(tall)}px of ${size.height - 64}`);
   });
-  if (size.width >= 768) await check(`${size.name}: the bar takes the colour under it and stays readable`, async () => {
+  if (!phone) await check(`${size.name}: the bar takes the colour under it and stays readable`, async () => {
     const report = await page.evaluate(async () => {
       const problems = [];
       const bar = document.querySelector(".nav");
@@ -835,8 +846,8 @@ for (const size of SIZES) {
     assert.deepEqual(light, []);
   });
   await check(`${size.name}: the right navigation shows`, async () => {
-    assert.equal(await page.locator(".dock").isVisible(), size.width < 768);
-    assert.equal(await page.locator(".nav").isVisible(), size.width >= 768);
+    assert.equal(await page.locator(".dock").count(), 0, "there is a bottom bar");
+    assert.equal(await page.locator(".nav").isVisible(), !phone);
   });
 
   if (shots) {
@@ -856,8 +867,8 @@ for (const size of SIZES) {
   }
 
   await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
-  await check(`${size.name}: navigation link reaches its section`, async () => {
-    const scope = size.width < 768 ? ".dock" : ".nav";
+  if (!phone) await check(`${size.name}: navigation link reaches its section`, async () => {
+    const scope = ".nav";
     await page.locator(`${scope} [data-nav="prints"]`).click();
     await page.waitForFunction(() => Math.abs(document.getElementById("prints").getBoundingClientRect().top) < 120);
     await page.waitForFunction((s) => document.querySelector(`${s} [data-nav="prints"]`).getAttribute("aria-current") === "location", scope);
@@ -876,6 +887,7 @@ for (const size of SIZES) {
     });
   }
   await check(`${size.name}: one sound engine starts with the first tap, and there is no sound switch`, async () => {
+    if (phone) await page.locator("h1").click(); // phones have no bar, so nothing above has tapped yet
     assert.equal(await page.evaluate(() => window.__audio), 1);
     assert.equal(await page.locator("[data-sound], .sound").count(), 0);
     assert.equal(await page.evaluate(() => Object.keys(localStorage).length), 0);
@@ -891,12 +903,11 @@ for (const size of SIZES) {
     ]);
     assert.ok(links.every(([, target]) => target === "_blank"));
   });
-  await check(`${size.name}: focus is never left under the bar or the dock`, async () => {
+  await check(`${size.name}: focus is never left under the bar`, async () => {
     const hidden = await page.evaluate(async () => {
       const problems = [];
       const top = document.querySelector(".nav").offsetParent ? document.querySelector(".nav").getBoundingClientRect().bottom : 0;
-      const dock = document.querySelector(".dock");
-      const bottom = dock.offsetParent ? dock.getBoundingClientRect().top : innerHeight;
+      const bottom = innerHeight;
       document.documentElement.style.scrollBehavior = "auto";
       const stops = [...document.querySelectorAll("main a, main button, footer a, footer button")].filter((e) => e.offsetParent);
       for (const order of [stops, [...stops].reverse()]) {

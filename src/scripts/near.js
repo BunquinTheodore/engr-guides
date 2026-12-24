@@ -1,5 +1,8 @@
 // Drawn scenes load only once the reader gets close to them, so they cost the first screen nothing.
 
+/** The phone layout: the page scrolls on its own, with no pinned scenes and nothing redrawn under the finger. */
+export const PHONE = "(max-width: 767px), (pointer: coarse) and (max-height: 500px)"; // the second half is a phone turned sideways
+
 /** Runs start(element) once, when the element is about a screen away. */
 export function initWhenNear(selector, start) {
   const root = document.querySelector(selector);

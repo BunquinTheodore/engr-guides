@@ -38,7 +38,7 @@
   line-gap-override: 9.47%;
 }
 
-/* The colour an element sits on. Sections name theirs, bar.js names it for the bar and the dock, and
+/* The colour an element sits on. Sections name theirs, bar.js names it for the bar, and
    the metal buttons and their moving rims (metal.js) take it from here. Registered, so it can fade. */
 @property --surface {
   syntax: "<color>";
@@ -54,7 +54,7 @@
 .fold {
   --surface: #efece5;
 }
-/* Dark surfaces turn the labels white. bar.js sets on-dark for the bar and the dock. */
+/* Dark surfaces turn the labels white. bar.js sets on-dark for the bar. */
 #labs,
 .foot,
 .leaf.cover,
@@ -375,10 +375,10 @@ figcaption,
     --surface 0.4s ease-out,
     color 0.25s ease-out;
 }
-:is(.nav, .dock).on-dark {
+.nav.on-dark {
   color: #fff;
 }
-:is(.nav, .dock).on-dark :focus-visible {
+.nav.on-dark :focus-visible {
   outline-color: #fff;
 }
 /* Equal side columns keep the links in the true middle of the bar. */
@@ -431,59 +431,6 @@ figcaption,
 }
 main {
   padding-top: var(--nav);
-}
-
-/* Phone dock: clear glass with a liquid metal rim */
-.dock {
-  position: fixed;
-  left: 10px;
-  right: 10px;
-  bottom: calc(10px + env(safe-area-inset-bottom));
-  z-index: 20;
-  grid-template-columns: repeat(5, minmax(0, 1fr)) minmax(0, 1.35fr);
-  height: 62px;
-  padding: 6px 8px;
-  border-radius: 999px;
-  /* Nearly solid instead of blurred: a live blur is redrawn on every scroll frame. */
-  background: color-mix(in srgb, var(--surface) 95%, transparent);
-  transition:
-    --surface 0.4s ease-out,
-    color 0.25s ease-out;
-}
-/* Still chrome rim, shown until the animated one starts and whenever WebGL is missing.
-   It is a small drawing stretched as a border image: a masked gradient ring cost the
-   browser about a second of graphics work on machines without a graphics chip. */
-.dock::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border: 31px solid transparent;
-  border-image: url("/dock-rim.svg") 31;
-  pointer-events: none;
-}
-.dock.has-metal::before {
-  display: none;
-}
-.dock > .metal {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
-}
-.dock a {
-  min-width: 0;
-  position: relative;
-  display: grid;
-  place-items: center;
-  border-radius: 999px;
-  font: 600 0.6875rem/1 var(--text);
-  text-decoration: none;
-  transition: background-color 0.25s;
-}
-.dock a[aria-current] {
-  background: color-mix(in srgb, var(--surface) 82%, #fff);
-  box-shadow: inset 0 0 0 1.5px currentColor;
 }
 
 /* Motion on scroll. Transform and opacity only, so nothing on the page moves its neighbours.
@@ -628,10 +575,6 @@ main {
   }
 }
 
-.phone-only {
-  display: none !important;
-}
-
 @media (min-width: 900px) {
   .row > .c4 {
     grid-column: span 4;
@@ -676,29 +619,20 @@ main {
 @media (max-width: 767px) {
   :root {
     --label: 6.5rem;
-    --nav: 0px;
   }
-  html {
-    /* The dock covers the bottom of the screen, so focus must stop above it. */
-    scroll-padding-bottom: calc(62px + 10px + 16px + env(safe-area-inset-bottom));
+}
+/* Phones, upright or sideways, have no bar. Keep in step with PHONE in near.js. */
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  :root {
+    --nav: 0px;
   }
   .wide-only {
     display: none !important;
-  }
-  .phone-only {
-    display: block !important;
-  }
-  .dock.phone-only {
-    display: grid !important;
   }
 }
 @media (max-width: 359px) {
   :root {
     --edge: 16px;
-  }
-  /* The labels stay at 11px; the dock gives up side padding instead. */
-  .dock {
-    padding-inline: 4px;
   }
 }
 

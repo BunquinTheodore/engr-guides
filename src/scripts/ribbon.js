@@ -1,7 +1,7 @@
 // A twisting figure of eight made of tiles, drawn by hand on two canvases: the strand that runs
 // behind the word and the strand that runs in front of it. It draws itself on when first seen, then
 // keeps travelling. Scrolling and dragging pull it along. On tall screens the loop stands upright.
-import { fitCanvas, whileVisible } from "./near.js";
+import { PHONE, fitCanvas, whileVisible } from "./near.js";
 import { figures } from "./ribbon-figures.js";
 
 const TILES = 26;
@@ -41,7 +41,7 @@ export function initRibbon(root) {
   const front = root.querySelector("[data-ribbon-front]");
   const box = root.querySelector("[data-ribbon-word]");
   const mark = box.firstElementChild;
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const still = matchMedia(`(prefers-reduced-motion: reduce), ${PHONE}`); // on phones the loop is a still drawing
   root.classList.add("ready");
 
   let w = 0;
