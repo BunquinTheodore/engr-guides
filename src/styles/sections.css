@@ -6,7 +6,7 @@
    advance, 0.062em before the ink, 2.808em of ink. GUIDES: 3.525em advance, 0.033em before the
    ink, 3.469em of ink, 0.023em after it. */
 .hero {
-  --room: 0px; /* the phone dock's share of the screen */
+  --room: 0px; /* the phone's home indicator */
   padding-block: 0;
   /* The words drift outward as the page scrolls; nothing may widen the page. */
   overflow-x: clip;
@@ -18,7 +18,7 @@
   grid-template-rows: minmax(0, 1fr) auto;
   grid-template-areas: "mark" "copy";
   row-gap: clamp(10px, 2.2svh, 26px);
-  height: max(100svh - var(--nav), 520px);
+  height: max(100svh - var(--nav), var(--hero-min, 520px));
   padding-block: clamp(12px, 2.6svh, 32px) calc(clamp(16px, 3svh, 40px) + var(--room));
 }
 /* Tall screens: the two words stack, each the full width, and the unit stands over both. */
@@ -94,7 +94,13 @@
 }
 @media (max-width: 767px) {
   .hero {
-    --room: calc(62px + 10px + env(safe-area-inset-bottom));
+    --room: env(safe-area-inset-bottom);
+  }
+}
+/* A phone turned sideways: the whole opening scene fits its short screen. */
+@media (pointer: coarse) and (max-height: 500px) {
+  .hero {
+    --hero-min: 320px;
   }
 }
 @media (min-width: 600px) {
@@ -111,7 +117,7 @@
     align-items: center;
   }
   .hero .word {
-    --fs: min(100cqw / 6.897, (max(100svh - var(--nav), 520px) - 150px) / 2.7);
+    --fs: min(100cqw / 6.897, (max(100svh - var(--nav), var(--hero-min, 520px)) - 150px) / 2.7);
     font-size: var(--fs);
   }
   .hero .engr {
@@ -124,8 +130,8 @@
   .calc {
     container-type: normal;
     flex: none;
-    width: calc(0.568 * min(100cqw / 6.897, (max(100svh - var(--nav), 520px) - 150px) / 2.7));
-    height: calc(2.5 * min(100cqw / 6.897, (max(100svh - var(--nav), 520px) - 150px) / 2.7));
+    width: calc(0.568 * min(100cqw / 6.897, (max(100svh - var(--nav), var(--hero-min, 520px)) - 150px) / 2.7));
+    height: calc(2.5 * min(100cqw / 6.897, (max(100svh - var(--nav), var(--hero-min, 520px)) - 150px) / 2.7));
   }
   .unit {
     top: 0;
@@ -305,18 +311,13 @@
 }
 .pinned .sc-info {
   position: absolute;
-  inset: 54% 0 calc(72px + env(safe-area-inset-bottom));
+  inset: 54% 0 0;
   z-index: 2;
   gap: 10px;
   opacity: 0;
 }
 .pinned .sc-info .display {
   font-size: 1.5rem;
-}
-@media (min-width: 768px) {
-  .pinned .sc-info {
-    bottom: 0;
-  }
 }
 @media (min-width: 900px) {
   .pinned .sc-photo,
@@ -803,12 +804,6 @@ footer {
 @media (min-width: 900px) {
   .foot-top {
     grid-template-columns: minmax(0, 1fr) auto;
-  }
-}
-@media (max-width: 767px) {
-  .foot {
-    /* Room for the dock under the last thing on the page. */
-    padding-bottom: calc(62px + 10px + 32px + env(safe-area-inset-bottom));
   }
 }
 

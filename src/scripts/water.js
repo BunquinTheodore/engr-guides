@@ -1,6 +1,6 @@
 // The footer name standing in water: a mirrored copy under the letters that wavers, with rings
 // spreading where the pointer passes. Drawn once, then shifted a thin row at a time each frame.
-import { fitCanvas, whileVisible } from "./near.js";
+import { PHONE, fitCanvas, whileVisible } from "./near.js";
 
 const ROW = 2; // height of one wavering row, in CSS pixels
 const RING_LIFE = 1.8; // seconds
@@ -8,14 +8,14 @@ const RING_SPEED = 90; // pixels a second
 const RING_GAP = 0.14; // seconds between rings left by a moving pointer
 const DRIP = 2.6; // a ring of its own this often, so the water is never quite still
 const MAX_RINGS = 8;
-const SETTLE = 8; // on phones the water stills after this many seconds, to spare the battery
+const SETTLE = 8; // on tablets the water stills after this many seconds, to spare the battery
 const FRAME = 1 / 30; // seconds; a slow wave needs no more
 
 export async function initWater(mark) {
   const canvas = mark.querySelector("[data-foot-water]");
   const word = mark.querySelector(".foot-word");
   if (!canvas || !word) return;
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  const still = matchMedia(`(prefers-reduced-motion: reduce), ${PHONE}`); // on phones the water is still
   await document.fonts.ready;
 
   const source = document.createElement("canvas");

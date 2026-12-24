@@ -36,7 +36,11 @@ npm run e2e      # browser checks on dist/ (needs Google Chrome)
   stacked on tall ones). The letter measurements are in `sections.css`.
 - The calculators hang on a sideways line (`printline.js`), Get in Touch is a
   folded booklet (`fold.js`) and the page ends on a dark footer (`foot.js`).
-- Study tools are one pinned stage (`Tools.astro`, `tools.js`): a product in
+- Phones (narrower than 768px, or turned sideways) have no bar and no pinned
+  scenes: each product is its own section, the calculator line moves only when
+  swiped, and the footer water and the ribbon are still. The query is `PHONE`
+  in `near.js`, repeated once in `global.css`.
+- From tablets up, study tools are one pinned stage (`Tools.astro`, `tools.js`): a product in
   front of a giant word, the next colour opening from behind it.
 - Vertex Prints opens with two crossing tapes and ends with one line of facts
   in yellow and black moving left to right (CSS only, `prints.css`).
@@ -44,7 +48,7 @@ npm run e2e      # browser checks on dist/ (needs Google Chrome)
   library (`making.js`, `making-draw.js`, `making-steps.js`).
 - Free for Every Student has a ribbon looping through the word
   (`ribbon.js`, `ribbon-figures.js`). Both canvas scenes load only when near.
-- The bar and the phone dock wear the colour of what is under them (`bar.js`),
+- The bar wears the colour of what is under it (`bar.js`),
   and every metal button is cast in the colour of its section (`--surface`).
   Give any element
   `data-bar="#rrggbb"` to name its colour.

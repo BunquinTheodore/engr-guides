@@ -1,4 +1,4 @@
-// The bar at the top, and the dock on phones, wear the colour of whatever is under it. Anything on the page can name its
+// The bar at the top wears the colour of whatever is under it. Anything on the page can name its
 // colour with data-bar; the pinned scenes change theirs as they play. CSS fades between them.
 
 const LIGHT_TEXT_BELOW = 0.3;
@@ -24,7 +24,6 @@ const announceSurface = () => document.dispatchEvent(new Event("surfacechange"))
 
 export function initBar() {
   const bar = document.querySelector(".nav");
-  const dock = document.querySelector(".dock");
   const browser = document.querySelector('meta[name="theme-color"]');
   const marked = [...document.querySelectorAll("[data-bar]")];
   let queued = false;
@@ -48,8 +47,6 @@ export function initBar() {
     const top = colourAt(zones, bar.offsetHeight + 1);
     wear(bar, top);
     browser?.setAttribute("content", top);
-    // The phone dock takes what lies behind its middle.
-    if (dock.offsetHeight) wear(dock, colourAt(zones, dock.offsetTop + dock.offsetHeight / 2));
   };
   const queue = () => {
     if (queued) return;

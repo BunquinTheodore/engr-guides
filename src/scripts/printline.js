@@ -11,6 +11,8 @@ const SWING_PER_SPEED = 3.2;
 const STIFFNESS = 70;
 const DAMPING = 5.5;
 
+import { PHONE } from "./near.js";
+
 export function initPrintline() {
   const root = document.querySelector("[data-printline]");
   if (!root) return;
@@ -28,7 +30,9 @@ export function initPrintline() {
   const cards = [...track.children];
   const name = root.querySelector("[data-pl-name]");
   const back = root.querySelector("[data-pl-back]");
-  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  // No drift, swing or page pull on phones or under reduced motion: the line moves only when swiped.
+  const still = matchMedia(`(prefers-reduced-motion: reduce), ${PHONE}`);
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
 
   // Positions are measured once per size. Reading them on every frame costs a layout each time.
   let lefts = [];
@@ -87,7 +91,7 @@ export function initPrintline() {
       show();
     }, 720);
     const card = cards[Math.min(cards.length - 1, Math.max(0, index))];
-    track.scrollTo({ left: leftOf(card), behavior: still.matches ? "instant" : "smooth" });
+    track.scrollTo({ left: leftOf(card), behavior: calm.matches ? "instant" : "smooth" });
   };
 
   let grab = null;

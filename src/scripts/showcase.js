@@ -35,7 +35,7 @@ export function initShowcase() {
   const panel = root.querySelector("[data-sc-panel]");
   const pin = root.firstElementChild;
   const total = FIRST_PUSH + (items.length - 2) * EVERY + PUSH + 0.7;
-  const able = matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 560px)");
+  const able = matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 560px) and (min-width: 768px)");
   const wide = matchMedia("(min-width: 900px)");
   const arriving = [items[0].querySelector(".sc-stage"), peek.firstElementChild].map((stage) => stage.querySelector("img"));
   let queued = false;

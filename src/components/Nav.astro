@@ -1,7 +1,7 @@
 ---
 import { sections } from "../data/site.js";
 
-// Desktop has the brand as the Home link and a contact button; the phone dock swaps Home for Contact.
+// The bar for wider screens. Phones have none: the page is simply scrolled.
 const [home, ...others] = sections;
 const rest = others.filter((s) => s.id !== "contact");
 ---
@@ -16,8 +16,3 @@ const rest = others.filter((s) => s.id !== "contact");
     <span class="nav-line" aria-hidden="true"></span>
   </nav>
 </header>
-
-<nav class="dock phone-only" aria-label="Sections">
-  <canvas class="metal" aria-hidden="true"></canvas>
-  {others.map((s) => <a href={`#${s.id}`} data-nav={s.id}>{s.short}</a>)}
-</nav>

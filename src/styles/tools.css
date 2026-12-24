@@ -74,7 +74,7 @@
   overflow: clip;
   isolation: isolate;
   background: #fff;
-  --dock: calc(62px + 10px + env(safe-area-inset-bottom));
+  --floor: 14px; /* room kept under the lowest text */
 }
 .pinned .kit-item {
   display: contents;
@@ -127,7 +127,7 @@
   top: clamp(22px, 5svh, 44px);
 }
 .pinned .kit-bottom {
-  bottom: calc(var(--dock) + 14px);
+  bottom: calc(var(--floor) + 14px);
 }
 /* One line where eight columns can hold it. Narrower than that it wraps, rather than run off the page. */
 @media (min-width: 1100px) {
@@ -148,7 +148,7 @@
 .pinned .kit-photo {
   position: absolute;
   z-index: 2;
-  inset: 25% 0 calc(var(--dock) + 108px);
+  inset: 25% 0 calc(var(--floor) + 108px);
   container-type: size;
   perspective: 1300px;
   pointer-events: none;
@@ -189,7 +189,7 @@
   max-height: 48cqh;
 }
 .pinned .kit-photo.tall {
-  bottom: calc(var(--dock) + 24px); /* no text under these */
+  bottom: calc(var(--floor) + 24px); /* no text under these */
 }
 .pinned .trio {
   flex-wrap: wrap;
@@ -237,17 +237,6 @@
   }
   .pinned .kit-facts {
     gap: 2px;
-  }
-}
-/* The facts take more lines on the narrowest phones, so the photos give up some height. */
-@media (max-width: 359px) {
-  .pinned .kit-photo {
-    bottom: calc(var(--dock) + 142px);
-  }
-}
-@media (min-width: 768px) {
-  .pinned .kit-pin {
-    --dock: 14px;
   }
 }
 @media (min-width: 900px) {

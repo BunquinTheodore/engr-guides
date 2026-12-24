@@ -1,4 +1,4 @@
-// Liquid metal for every button and for the rim of the phone dock.
+// Liquid metal for every button.
 // A worker owns the single WebGL context and paints each button in turn; this
 // file only decides what to paint and puts the finished bitmaps on screen, so
 // the page stays responsive. Only what is on screen animates, and nothing runs
@@ -23,7 +23,6 @@ function tintOf(host) {
 }
 
 function createSurface(host, id) {
-  const dock = host.classList.contains("dock");
   let canvas = host.querySelector(":scope > canvas.metal");
   if (!canvas) {
     canvas = document.createElement("canvas");
@@ -36,11 +35,10 @@ function createSurface(host, id) {
     host,
     canvas,
     context: canvas.getContext("bitmaprenderer"),
-    // Rim only: the middle of a button keeps its CSS face and the middle of the dock keeps its own fill.
+    // Rim only: the middle of a button keeps its CSS face.
     face: 0,
-    rim: dock ? 3.5 : 2.5,
-    // A huge radius is clamped to half the height in the shader, which makes a pill.
-    radius: dock ? 999 : 12,
+    rim: 2.5,
+    radius: 12,
     // Each button starts at a different point of the loop so the rims do not pulse together.
     time: (host.getBoundingClientRect().left * 0.013 + host.offsetTop * 0.007) % LOOP_SECONDS,
     visible: false,
@@ -49,7 +47,7 @@ function createSurface(host, id) {
 }
 
 function start(worker) {
-  const surfaces = [...document.querySelectorAll(".mbtn, .dock")].map(createSurface);
+  const surfaces = [...document.querySelectorAll(".mbtn")].map(createSurface);
   // Flowing chrome needs a loop that never ends. Phones keep one still frame of it instead, which saves battery and lag.
   const still = matchMedia("(prefers-reduced-motion: reduce), (pointer: coarse)");
   const waiting = new Set(); // surfaces that need one frame, moving or not

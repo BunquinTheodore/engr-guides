@@ -18,8 +18,10 @@
 .loop .loop-front {
   z-index: 1;
 }
-.loop.ready .loop-front {
-  cursor: grab;
+@media (min-width: 768px) {
+  .loop.ready .loop-front {
+    cursor: grab;
+  }
 }
 .loop.dragging .loop-front {
   cursor: grabbing;

@@ -33,7 +33,7 @@ export function initTools() {
   const blooms = [...root.querySelectorAll("[data-kit-bloom]")];
   const words = [...root.querySelectorAll("[data-kit-word]")].map((word) => [...word.children]);
   const total = kitLength(items.length);
-  const able = matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 560px)");
+  const able = matchMedia("(prefers-reduced-motion: no-preference) and (min-height: 560px) and (min-width: 768px)");
   let queued = false;
   let at = null; // where the scene is drawn, trailing where the page really is
   let last = 0;
