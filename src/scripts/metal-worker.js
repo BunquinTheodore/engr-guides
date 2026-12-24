@@ -16,6 +16,7 @@ uniform float time;
 uniform float rim;
 uniform float radius;
 uniform float face;
+uniform vec3 tint;
 
 void main() {
   vec2 half_size = size * .5;
@@ -46,7 +47,9 @@ void main() {
   float plate = clamp(mix(.72, .95, smoothstep(.1, .9, band)) + sheen * .1 + uv.y * .08, .7, .98);
 
   tone = mix(clamp(tone, 0., 1.), plate, inner);
-  gl_FragColor = vec4(vec3(tone) * alpha, alpha);
+  // Cast in the colour of the section: from a deep shade of it to nearly white.
+  vec3 metal = mix(tint * .16, mix(tint, vec3(1.), .6), tone);
+  gl_FragColor = vec4(metal * alpha, alpha);
 }`;
 
 let canvas;
@@ -89,7 +92,7 @@ function setup(force) {
   gl.enableVertexAttribArray(attribute);
   gl.vertexAttribPointer(attribute, 2, gl.FLOAT, false, 0, 0);
   const uniform = (name) => gl.getUniformLocation(program, name);
-  uniforms = { size: uniform("size"), time: uniform("time"), rim: uniform("rim"), radius: uniform("radius"), face: uniform("face") };
+  uniforms = { size: uniform("size"), time: uniform("time"), rim: uniform("rim"), radius: uniform("radius"), face: uniform("face"), tint: uniform("tint") };
   canvas.addEventListener("webglcontextlost", () => postMessage({ lost: true }), { once: true });
   return true;
 }
@@ -107,6 +110,7 @@ function paint(job) {
   gl.uniform1f(uniforms.rim, job.rim);
   gl.uniform1f(uniforms.radius, job.radius);
   gl.uniform1f(uniforms.face, job.face);
+  gl.uniform3fv(uniforms.tint, job.tint);
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   return { id: job.id, bitmap: canvas.transferToImageBitmap() };
 }

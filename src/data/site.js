@@ -44,13 +44,6 @@ export const calqShowcase = [
   },
 ];
 
-export const calqSpecs = [
-  ["Model", "EG-991EX"],
-  ["Modes", "Matrix, integral, complex, statistics, equations"],
-  ["Colours", "Black and pink"],
-  ["Price", "Made for a student budget"],
-];
-
 export const calculators = [
   { name: "Casio 570ES Plus 2nd Ed", image: "casio-570es", facts: ["417 functions", "1 year warranty", "Pink, black and blue", "Free Gdrive of engineering resources"] },
   { name: "Casio fx-991CW", image: "casio-991cw", facts: ["540+ functions", "1 year warranty", "Solar and battery powered", "Free Gdrive of engineering resources"] },
@@ -62,8 +55,6 @@ export const calculators = [
 
 export const caseColours = [
   { name: "Charcoal black", image: "case-black" },
-  // The pink poster's heading overlaps the case, so there is no whole photo of it yet.
-  { name: "Pink clay" },
   { name: "Sunny yellow", image: "case-yellow" },
   { name: "Oat beige", image: "case-beige" },
 ];
@@ -123,4 +114,4 @@ export const pages = [
 ];
 
 export const mapUrl =
-  "https://www.google.com/maps/search/?api=1&query=Batangas+State+University+Alangilan";
+  "https://www.google.com/maps/place/VERTEX+PRINT/@13.7853689,121.0732057,51m/data=!3m1!1e3!4m6!3m5!1s0x33bd0f00381b4d19:0xdbd388524a179096!8m2!3d13.7853933!4d121.0733981!16s%2Fg%2F11p1sb6c04";

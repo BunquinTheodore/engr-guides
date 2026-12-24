@@ -3,14 +3,15 @@
 // AVIF with a WebP fallback, in steps up to 3x of the size it is shown at,
 // and never larger than the master so nothing is upscaled.
 import { getImage } from "astro:assets";
-import { asset } from "./assets.js";
+import { asset, largestWidth } from "./assets.js";
 
 const DENSITIES = [1, 1.5, 2, 3];
 const { name, alt, width, height, sizes, cutout = false, eager = false, priority = false, class: className } = Astro.props;
 const source = asset(name);
 const shape = source.width / source.height;
-// Shown width in CSS pixels. With neither width nor height the photo shows at its native size.
-const shown = Math.min(source.width, Math.round(width ?? (height ? height * shape : source.width)));
+// Shown width in CSS pixels. With neither width nor height the photo shows at its largest size.
+const largest = largestWidth(name);
+const shown = Math.min(largest, Math.round(width ?? (height ? height * shape : largest)));
 const widths = [...new Set(DENSITIES.map((d) => Math.min(source.width, Math.round(shown * d))))];
 
 const render = (format, quality) =>

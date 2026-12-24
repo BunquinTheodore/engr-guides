@@ -14,6 +14,13 @@ const MAX_RATIO = 2;
 const HOVER_SPEED = 2.2;
 const LOOP_SECONDS = 20 * Math.PI;
 
+/** The colour the button sits on, as three numbers from 0 to 1. Mid-fade it is the colour of that moment. */
+function tintOf(host) {
+  const value = getComputedStyle(host).getPropertyValue("--surface");
+  const parts = value.startsWith("rgb") ? value.match(/[\d.]+/g).slice(0, 3) : [];
+  return parts.length === 3 ? parts.map((part) => part / 255) : [1, 1, 1];
+}
+
 function createSurface(host, id) {
   const dock = host.classList.contains("dock");
   let canvas = host.querySelector(":scope > canvas.metal");
@@ -28,7 +35,7 @@ function createSurface(host, id) {
     host,
     canvas,
     context: canvas.getContext("bitmaprenderer"),
-    // Rim only: the middle of a button stays white and the middle of the dock keeps its own fill.
+    // Rim only: the middle of a button keeps its CSS face and the middle of the dock keeps its own fill.
     face: 0,
     rim: dock ? 3.5 : 2.5,
     // A huge radius is clamped to half the height in the shader, which makes a pill.
@@ -62,6 +69,7 @@ function start(worker) {
         rim: surface.rim * scale,
         radius: surface.radius * scale,
         face: surface.face,
+        tint: tintOf(surface.host),
       }))
       .filter((job) => job.width > 0 && job.height > 0);
     if (!jobs.length) return;
@@ -114,6 +122,12 @@ function start(worker) {
     if (!handle) handle = requestAnimationFrame(frame);
   };
 
+  /** A section named a new colour. The loop picks it up by itself; standing still, each needs a frame. */
+  const recolour = () => {
+    for (const surface of surfaces) if (surface.visible) waiting.add(surface);
+    update();
+  };
+
   /** Context lost or the worker failed: take the canvases away and the CSS chrome shows again. */
   const giveUp = () => {
     busy = false;
@@ -121,6 +135,7 @@ function start(worker) {
     seen.disconnect();
     sized.disconnect();
     document.removeEventListener("visibilitychange", update);
+    document.removeEventListener("surfacechange", recolour);
     still.removeEventListener("change", update);
     waiting.clear();
     for (const surface of surfaces) {
@@ -169,6 +184,7 @@ function start(worker) {
     seen.observe(surface.host);
   }
   document.addEventListener("visibilitychange", update);
+  document.addEventListener("surfacechange", recolour);
   still.addEventListener("change", update);
 }
 

@@ -1,7 +1,7 @@
 // One time step: turns the raw brand files (kept outside the repo) into the
 // masters in src/assets. Usage: node scripts/prepare-assets.mjs <rawDir> <video> [name...]
 //
-// Rules for every master: full resolution of its source, never upscaled, and
+// Rules for every master: full resolution of its source, never upscaled (but see SMALL), and
 // the whole subject inside the picture. A crop that cannot be made without
 // cutting the product or keeping poster text is left out of the site.
 import { execFileSync } from "node:child_process";
@@ -37,7 +37,32 @@ const fromRaw = ({ data, width, height }) => sharp(data, { raw: { width, height,
 // Three times the largest size any photo is shown at, so masters stay sharp without bloating the repo.
 const MAX_EDGE = 2400;
 
-async function save(image, name) {
+// These ten only exist small, inside 300 and 1080 pixel posters and a 640 by 360 video. They are resampled
+// (Lanczos, then a light unsharp mask) to this many times their size, which looks crisper on sharp
+// screens than the browser's own enlarging. It adds no detail. DENSER in
+// src/components/assets.js names them too, so the page does not lay them out larger. (The cases are shown at 1.75 times
+// their real size on purpose, the owner wants them big.)
+const SMALL = {
+  "case-black": 3.5, "case-yellow": 3.5, "case-beige": 3.5,
+  "keychain-engr": 2, "keychain-hardhat": 2, "formula-booklet": 2, "formula-page": 2,
+  "light-pad": 2, "labs-chess": 2, "labs-prints": 2,
+};
+const FROM_VIDEO = new Set(["light-pad", "labs-chess", "labs-prints"]);
+
+async function resample(image, name) {
+  let source = await image.png().toBuffer();
+  if (FROM_VIDEO.has(name)) {
+    // Calm the compression noise first, by mixing in a median filtered copy.
+    const own = await sharp(source).ensureAlpha(0.55).png().toBuffer();
+    source = await sharp(await sharp(source).median(3).png().toBuffer()).composite([{ input: own }]).removeAlpha().png().toBuffer();
+  }
+  const { width } = await sharp(source).metadata();
+  const large = await sharp(source).resize({ width: Math.round(width * SMALL[name]), kernel: "lanczos3" }).png().toBuffer();
+  return sharp(large).sharpen(FROM_VIDEO.has(name) ? { sigma: 1.3, m1: 0.2, m2: 2.2, x1: 3, y2: 7, y3: 9 } : { sigma: 1.1, m1: 0.5, m2: 2.2, x1: 3, y2: 7, y3: 9 });
+}
+
+async function save(picture, name) {
+  const image = SMALL[name] ? await resample(picture, name) : picture;
   await image
     .resize({ width: MAX_EDGE, height: MAX_EDGE, fit: "inside", withoutEnlargement: true })
     .png({ compressionLevel: 9 }).toFile(join(OUT, `${name}.png`));

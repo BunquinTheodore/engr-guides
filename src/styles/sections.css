@@ -169,8 +169,9 @@
 
 /* ---------- CALQ ---------- */
 /* The photo showcase. These are the still rows; .pinned below turns them into the scroll scene. */
-.showcase {
-  margin-top: clamp(40px, 6vw, 72px);
+/* The photos follow the opening screen edge to edge, with no band of white between. */
+#calq {
+  padding-top: 0;
 }
 .sc-pin {
   display: grid;
@@ -217,6 +218,52 @@
   }
 }
 
+/* Wide screens: the text is set as a poster. One giant word, a short line, the facts in bold. */
+@media (min-width: 900px) {
+  .sc-info {
+    gap: clamp(20px, 3.4svh, 36px);
+  }
+  .sc-info .display {
+    font-size: min(9.4vw, 20svh, 10rem);
+    line-height: 0.92;
+    letter-spacing: -0.04em;
+  }
+  .sc-info .display span {
+    display: block;
+  }
+  .sc-info .display span:first-child {
+    margin-bottom: 0.14em;
+    font-size: 0.42em;
+    letter-spacing: -0.02em;
+  }
+  .sc-info p {
+    margin-top: 0.5em;
+    max-width: 30ch;
+    font-size: clamp(1.0625rem, 1.35vw, 1.375rem);
+    line-height: 1.5;
+  }
+  .sc-info .specs {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: clamp(32px, 4vw, 64px);
+    margin-top: clamp(4px, 1.6svh, 16px);
+  }
+  .sc-info .specs > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 0;
+    border: 0;
+  }
+  .sc-info .specs dd {
+    font-family: var(--display);
+    font-size: clamp(1.125rem, 1.7vw, 1.625rem);
+    font-weight: 700;
+    line-height: 1.3;
+  }
+}
+
 .showcase.pinned {
   height: calc(100svh - var(--nav) + var(--units) * 90svh);
 }
@@ -249,6 +296,7 @@
 .pinned .sc-stage {
   height: 100%;
   min-height: 0;
+  overflow: clip;
 }
 .pinned .sc-panel {
   display: block;
@@ -286,14 +334,14 @@
   }
   .pinned .sc-info {
     inset: 0 50% 0 0;
-    gap: 20px;
   }
   .pinned .sc-info .display {
-    font-size: clamp(2rem, 3.6vw, 3.25rem);
+    font-size: min(9.4vw, 20svh, 10rem);
   }
-}
-.specs.across {
-  margin-top: clamp(40px, 6vw, 72px);
+  /* The last pair trades sides: its text reads on the right, beside the picture now on the left. */
+  .pinned .sc-item:last-of-type .sc-info {
+    inset: 0 0 0 50%;
+  }
 }
 /* The figure, its label and the key that counts it again stand on one baseline. */
 .sold {
@@ -441,113 +489,12 @@
   padding-block: 9px;
 }
 
-/* ---------- Study tools ---------- */
-.tool {
-  padding-top: clamp(32px, 5vw, 56px);
-  border-top: var(--rule);
-}
-.tool + .tool {
-  margin-top: clamp(32px, 5vw, 56px);
-}
-.frame.booklet {
-  container-type: inline-size;
-  --stand-shadow: #ece7dd;
-}
-.booklet .stage {
-  --h: min(280px, calc(100cqw / (1.35 * var(--ratios))));
-}
-/* The sample page gets the same line as the frame beside it. */
-.page {
-  width: 100%;
-  border: var(--rule);
-}
-/* Small goods: the photo at its own size on the left, never enlarged, and the words beside it. */
-.item {
-  align-items: start;
-}
-.item .shot {
-  grid-column: span 5;
-}
-.item .about {
-  grid-column: span 7;
-}
-.choices.cases {
-  grid-auto-flow: row;
-}
-.tool .keychains {
-  margin-top: 24px;
-}
-.keychains li {
-  grid-column: span 6;
-  display: grid;
-  gap: 12px;
-  align-content: start;
-}
-
-/* ---------- Vertex Prints ---------- */
-.peso {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px 20px;
-  max-width: none;
-}
-/* The latin font file has no peso sign, so it is drawn: its own P with the two bars across the bowl. */
-.peso-sign {
-  margin-inline: 0.045em 0;
-  padding-inline: 0 0.04em;
-  background: linear-gradient(to bottom, transparent 29%, currentColor 29% 34%, transparent 34% 40%, currentColor 40% 45%, transparent 45%);
-}
-.panel {
-  display: grid;
-  align-content: space-between;
-  gap: 24px;
-  padding: clamp(20px, 4vw, 32px);
-  border: var(--rule);
-  background: var(--paper);
-}
-
-/* ---------- Engr. Labs ---------- */
-/* Phone: the wide photo on top, then the chess set beside the list. */
-.works {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-items: start;
-  gap: 24px 12px;
-  max-width: var(--widest);
-}
-.works .past {
-  grid-column: 1 / -1;
-  grid-row: 1;
-}
-.works .chess {
-  grid-column: 1;
-  grid-row: 2;
-}
-.works .rows {
-  grid-column: 2;
-  grid-row: 2;
-}
-.chess.running img {
-  animation: print 3.2s steps(38) both;
-}
-@keyframes print {
-  from {
-    clip-path: inset(100% 0 0 0);
-  }
-  to {
-    clip-path: inset(0);
-  }
-}
-
-/* ---------- Free ---------- */
-.watch {
-  display: grid;
-  gap: 32px;
-}
-
 /* ---------- Contact ---------- */
 /* The contact booklet. These are the panels as a plain grid; .folding below makes them a booklet. */
+/* The booklet has its own ground, which meets the section above directly. */
+#contact {
+  padding-top: 0;
+}
 .fold {
   background: #efece5;
 }
@@ -876,27 +823,6 @@ footer {
   }
 }
 
-@media (min-width: 600px) {
-  .choices.cases {
-    grid-auto-flow: column;
-  }
-  
-  /* The two photos side by side at one height, the list under them. */
-  .works {
-    grid-template-columns: var(--columns);
-    column-gap: var(--gutter);
-  }
-  .works .chess {
-    grid-row: 1;
-  }
-  .works .past {
-    grid-column: 2;
-  }
-  .works .rows {
-    grid-column: 1 / -1;
-  }
-}
-
 @media (min-width: 900px) {
   .sold {
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -913,44 +839,6 @@ footer {
     grid-column: 10 / -1;
     grid-row: 1;
     justify-self: end;
-  }
-  .item .shot {
-    grid-column: span 2;
-  }
-  .item .about {
-    grid-column: span 4;
-  }
-  .item .more {
-    grid-column: span 6;
-  }
-  .keychains li {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--gutter);
-  }
-  .specs.across {
-    display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    column-gap: var(--gutter);
-  }
-  .specs.across > div {
-    display: block;
-    border-bottom: var(--row);
-  }
-  .specs.across dt {
-    margin-bottom: 6px;
-  }
-
-
-  .watch {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--gutter);
-    align-items: start;
-  }
-  .watch h2 {
-    grid-column: 1 / span 5;
-  }
-  .watch dl {
-    grid-column: 6 / -1;
   }
 }
 

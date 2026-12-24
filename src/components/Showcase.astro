@@ -6,7 +6,7 @@ import { calqShowcase } from "../data/site.js";
 const sizes = "(min-width: 900px) 40vw, 80vw";
 ---
 
-<div class="showcase" data-showcase>
+<div class="showcase" data-showcase data-bar={calqShowcase[0].stage}>
   <div class="sc-pin">
     <div class="sc-peek" aria-hidden="true" data-sc-peek>
       <div class="sc-stage" style={`--stage:${calqShowcase[1].stage}`}>
@@ -15,14 +15,17 @@ const sizes = "(min-width: 900px) 40vw, 80vw";
     </div>
     <div class="sc-panel" data-sc-panel></div>
     {calqShowcase.map((s) => (
-      <article class="sc-item" data-sc-item>
+      <article class="sc-item" data-sc-item data-bar={s.stage}>
         <div class="sc-photo">
           <div class="sc-stage" style={`--stage:${s.stage}`}>
             <Shot name={s.image} alt={s.alt} width={680} sizes={sizes} cutout={s.cutout} />
           </div>
         </div>
         <div class="sc-info">
-          <h3 class="display">{s.title}</h3>
+          {/* The last word is the name of the slide, set far larger on wide screens. */}
+          <h3 class="display">
+            <span>{s.title.split(" ").slice(0, -1).join(" ")}</span> <span>{s.title.split(" ").at(-1)}</span>
+          </h3>
           <p>{s.text}</p>
           <dl class="specs">
             {s.facts.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}

@@ -38,6 +38,37 @@
   line-gap-override: 9.47%;
 }
 
+/* The colour an element sits on. Sections name theirs, bar.js names it for the bar and the dock, and
+   the metal buttons and their moving rims (metal.js) take it from here. Registered, so it can fade. */
+@property --surface {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #fff;
+}
+.sun {
+  --surface: #ffbc54;
+}
+.paper {
+  --surface: #fff;
+}
+.fold {
+  --surface: #efece5;
+}
+/* Dark surfaces turn the labels white. bar.js sets on-dark for the bar and the dock. */
+#labs,
+.foot,
+.leaf.cover,
+.night {
+  --surface: #1c1a17;
+}
+#labs,
+.foot,
+.leaf.cover,
+.night,
+.on-dark {
+  --label-ink: #fff;
+  --hairline: rgb(255 255 255 / 0.6);
+}
 :root {
   --sun: #ffbc54;
   --sun-deep: #e9a23a;
@@ -327,13 +358,22 @@ figcaption,
   height: var(--nav);
   background: var(--paper);
   border-bottom: var(--rule);
-  transition:
-    background-color 0.35s,
-    border-color 0.35s;
 }
-.js .nav.on-sun {
-  background: var(--sun);
+/* With scripts the bar wears the colour of the section under it (see bar.js), with no line between
+   the two. Without them it stays white and ruled. */
+.js .nav {
+  --surface: #ffbc54;
+  background: var(--surface);
   border-bottom-color: transparent;
+  transition:
+    --surface 0.4s ease-out,
+    color 0.25s ease-out;
+}
+:is(.nav, .dock).on-dark {
+  color: #fff;
+}
+:is(.nav, .dock).on-dark :focus-visible {
+  outline-color: #fff;
 }
 /* Equal side columns keep the links in the true middle of the bar. */
 .nav nav {
@@ -378,7 +418,7 @@ figcaption,
   bottom: -1.5px;
   height: 3px;
   width: 100px;
-  background: var(--ink);
+  background: currentColor;
   transform-origin: left;
   transform: scaleX(0);
   transition: transform 0.45s var(--ease);
@@ -398,7 +438,10 @@ main {
   height: 62px;
   padding: 6px 8px;
   border-radius: 999px;
-  background: rgb(255 255 255 / 0.72);
+  background: color-mix(in srgb, var(--surface) 76%, transparent);
+  transition:
+    --surface 0.4s ease-out,
+    color 0.25s ease-out;
   -webkit-backdrop-filter: blur(18px) saturate(1.6);
   backdrop-filter: blur(18px) saturate(1.6);
 }
@@ -434,8 +477,8 @@ main {
   transition: background-color 0.25s;
 }
 .dock a[aria-current] {
-  background: rgb(255 255 255 / 0.8);
-  box-shadow: inset 0 0 0 1.5px var(--ink);
+  background: color-mix(in srgb, var(--surface) 82%, #fff);
+  box-shadow: inset 0 0 0 1.5px currentColor;
 }
 
 /* Motion on scroll. Transform and opacity only, so nothing on the page moves its neighbours.
@@ -444,19 +487,19 @@ main {
    motion.js), and the rows inside them follow (--n). */
 @media (prefers-reduced-motion: no-preference) {
   .js [data-reveal],
-  .js [data-reveal] :is(.rows > li, .specs > div, .head > *) {
+  .js [data-reveal] :is(.rows > li, .head > *) {
     opacity: 0;
     translate: 0 36px;
     transition:
       opacity 0.7s var(--ease) var(--delay, 0s),
       translate 0.9s var(--ease) var(--delay, 0s);
   }
-  .js [data-reveal] :is(.rows > li, .specs > div, .head > *) {
+  .js [data-reveal] :is(.rows > li, .head > *) {
     translate: 0 18px;
     transition-delay: calc(var(--delay, 0s) + 0.12s + var(--n, 0) * 70ms);
   }
   .js [data-reveal].in,
-  .js [data-reveal].in :is(.rows > li, .specs > div, .head > *) {
+  .js [data-reveal].in :is(.rows > li, .head > *) {
     opacity: 1;
     translate: none;
   }
@@ -470,13 +513,13 @@ main {
   @media (prefers-reduced-motion: no-preference) {
     /* Longhands only, with the name in its own rule: the build's minifier would otherwise fold
        these into the animation shorthand, which does not carry a timeline. */
-    :is(.booklet .stage, .page, .item .shot, .keychains img, .works .chess, .works .past) {
+    .works .past {
       animation-timing-function: linear;
       animation-fill-mode: both;
       animation-timeline: view();
       animation-range: entry 0% cover 40%;
     }
-    :where(.booklet .stage, .page, .item .shot, .keychains img, .works .chess, .works .past) {
+    :where(.works .past) {
       animation-name: grow-in;
     }
     .hero {

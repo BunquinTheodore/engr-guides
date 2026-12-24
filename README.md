@@ -18,13 +18,14 @@ npm run e2e      # browser checks on dist/ (needs Google Chrome)
 - Text, products and page names: `src/data/site.js`. Add a `url` to a page
   there and its name becomes a link.
 - Colours, type and the grid: `src/styles/global.css`. Section layouts:
-  `src/styles/sections.css`. Buttons: `src/styles/metal.css`.
+  `src/styles/sections.css`, with `tools.css`, `prints.css`, `labs.css` and
+  `free.css` for those sections. Buttons: `src/styles/metal.css`.
 - Link preview image: `node scripts/og.mjs` (needs Google Chrome).
 
 ## Design notes
 
-- Two surfaces, yellow `#FFBC54` and white, with black text everywhere.
-  Yellow is never used for text.
+- Yellow `#FFBC54` and white with black text, and a near black `#1C1A17` with
+  white text for the calculators, Engr. Labs and the footer.
 - Type: Poppins throughout, bold for headings and figures.
   Both are served from `public/fonts/`, nothing loads from another site.
 - One 12 column grid (`.wrap` and `.row` with `.c5`, `.c6`, `.c7`). Headings,
@@ -35,6 +36,18 @@ npm run e2e      # browser checks on dist/ (needs Google Chrome)
   stacked on tall ones). The letter measurements are in `sections.css`.
 - The calculators hang on a sideways line (`printline.js`), Get in Touch is a
   folded booklet (`fold.js`) and the page ends on a dark footer (`foot.js`).
+- Study tools are one pinned stage (`Tools.astro`, `tools.js`): a product in
+  front of a giant word, the next colour opening from behind it.
+- Vertex Prints opens with two crossing tapes and ends with one line of facts
+  in yellow and black moving left to right (CSS only, `prints.css`).
+- Engr. Labs shows how a print is made, drawn by hand on a 2D canvas with no
+  library (`making.js`, `making-draw.js`, `making-steps.js`).
+- Free for Every Student has a ribbon looping through the word
+  (`ribbon.js`, `ribbon-figures.js`). Both canvas scenes load only when near.
+- The bar and the phone dock wear the colour of what is under them (`bar.js`),
+  and every metal button is cast in the colour of its section (`--surface`).
+  Give any element
+  `data-bar="#rrggbb"` to name its colour.
 - Motion on scroll: blocks rise in as they are reached (`motion.js`, with
   CSS transitions), photos settle into size and the opening scene comes
   apart as it scrolls away (CSS scroll driven animations, where supported).
@@ -65,9 +78,10 @@ npm run e2e      # browser checks on dist/ (needs Google Chrome)
   node scripts/prepare-assets.mjs "path/to/originals" "path/to/promo.mp4" calq-pink   # one picture
   ```
 
-- Pictures taken from posters and from the video are small. They are shown at
-  their real size, so they look soft on sharp screens until the original
-  photos replace them.
+- Ten pictures only exist small, inside posters and the video. Their masters are
+  resampled and lightly sharpened (`SMALL` in the script), which helps on sharp
+  screens but adds no detail: original photos would still look better. The three
+  leather cases are shown 1.75 times their real size on purpose.
 
 ## Where we left off (18 Dec 2026)
 

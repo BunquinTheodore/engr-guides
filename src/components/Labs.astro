@@ -1,40 +1,53 @@
 ---
 import Logo from "./Logo.astro";
 import Shot from "./Shot.astro";
-import { asset, ratio } from "./assets.js";
+import { ratio } from "./assets.js";
 
 // The two photos share one row at one height: each column is as wide as its picture's shape.
-// The row never grows past the point where the shorter master would be shown above its own pixels.
-const GAP = 24;
 const chess = "labs-chess";
 const prints = "labs-prints";
 const columns = [chess, prints].map((name) => `minmax(0, ${ratio(name).toFixed(4)}fr)`).join(" ");
-const tallest = Math.min(asset(chess).height, asset(prints).height);
-const widest = Math.floor(tallest * (ratio(chess) + ratio(prints)) + GAP);
+// How a print is made, in the order the scene plays it.
+const making = [
+  ["Sketch", "An idea, drawn on paper."],
+  ["3D Model", "The drawing becomes a solid shape."],
+  ["Slicing", "The shape is cut into thin layers."],
+  ["Printing", "The nozzle lays the layers down, one on top of the other."],
+  ["Finished Part", "Something you can hold."],
+];
 ---
 
-<section id="labs" class="paper">
+<section id="labs" data-making data-bar="#1c1a17">
   <div class="wrap">
-    <header class="row head" data-reveal>
-      <h2 class="sr-only">Engr. Labs</h2>
-      <div class="c6"><Logo name="labs" label="Engineer Labs" width={120} /></div>
-      <p class="c6">When an idea needs to exist. From a sketch on paper to something you can hold.</p>
-    </header>
-
-    <div class="row">
-      <div class="c4 stack loose spread" data-reveal>
+    <h2 class="sr-only">Engr. Labs</h2>
+    <div class="row labs-top">
+      <div class="c5 stack loose labs-who" data-reveal>
+        <Logo name="labs" label="Engineer Labs" width={120} />
         <h3 class="display">Vision into Reality</h3>
-        <p>Send us the design and we will 3D print it. Reasonable and student friendly, always.</p>
+        <p class="labs-intro">When an idea needs to exist. From a sketch on paper to something you can hold. Send us the design and we will 3D print it.</p>
       </div>
-      <div class="c8 works" style={`--columns:${columns};--widest:${widest}px`} data-reveal>
-        <div class="chess" data-print><Shot name={chess} alt="3D printed foldable chess set made for a client" /></div>
-        <div class="past"><Shot name={prints} alt="Photos of past 3D prints: lettering, models, a gear and more" sizes="(min-width: 900px) 620px, (min-width: 600px) 70vw, 90vw" /></div>
-        <ul class="rows">
-          <li>Custom 3D prints</li>
-          <li>Collectibles and toys</li>
-          <li>Prototyping</li>
-        </ul>
+      <div class="c7 making-stage">
+        <canvas class="making-view" role="img" aria-label="A gear is sketched on paper, becomes a 3D model, is sliced into layers, is printed layer by layer and comes out finished" data-making-canvas></canvas>
       </div>
+    </div>
+
+    <ol class="making-steps">
+      {making.map(([name, text]) => (
+        <li data-making-step>
+          <h4>{name}</h4>
+          <p>{text}</p>
+        </li>
+      ))}
+    </ol>
+
+    <div class="works" style={`--photos:${columns}`}>
+      <div class="chess"><Shot name={chess} alt="3D printed foldable chess set made for a client" /></div>
+      <div class="past"><Shot name={prints} alt="Photos of past 3D prints: lettering, models, a gear and more" sizes="(min-width: 900px) 620px, (min-width: 600px) 70vw, 90vw" /></div>
+      <ul class="rows" data-reveal>
+        <li>Custom 3D prints</li>
+        <li>Collectibles and toys</li>
+        <li>Prototyping</li>
+      </ul>
     </div>
   </div>
 </section>

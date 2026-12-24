@@ -1,4 +1,4 @@
-/* Liquid metal buttons. This still chrome is the first paint and the fallback;
+/* Liquid metal buttons, cast in the colour of the section they sit in (--surface). This still chrome is the first paint and the fallback;
    src/scripts/metal.js lays a flowing canvas over it when WebGL is there. */
 
 .mbtn {
@@ -11,17 +11,23 @@
   padding: 0 20px;
   border: 2.5px solid transparent;
   border-radius: 12px;
+  --face: color-mix(in srgb, var(--surface) 86%, #fff);
+  --deep: color-mix(in srgb, var(--surface) 16%, #000);
+  --mid: color-mix(in srgb, var(--surface) 55%, #000);
+  --pale: color-mix(in srgb, var(--surface) 40%, #fff);
   background:
-    linear-gradient(#fff, #fff) padding-box,
-    conic-gradient(from 20deg, #1c1c1c, #f5f5f5, #8a8a8a, #fff, #2a2a2a, #d0d0d0, #fff, #555, #1c1c1c) border-box;
-  /* A dark hairline outside keeps the rim readable on white and on yellow. */
-  box-shadow: 0 0 0 1px #111;
-  color: var(--ink);
+    linear-gradient(var(--face), var(--face)) padding-box,
+    conic-gradient(from 20deg, var(--deep), var(--pale), var(--mid), var(--pale), var(--deep), var(--pale), var(--mid), var(--deep)) border-box;
+  /* A hairline outside keeps the edge clear although the button has the colour of its surroundings. */
+  box-shadow: 0 0 0 1px var(--hairline, var(--deep));
+  color: var(--label-ink, #000);
   font: 600 0.9375rem/1 var(--text);
   text-decoration: none;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
-  transition: transform 0.12s;
+  transition:
+    transform 0.12s,
+    color 0.25s ease-out;
 }
 .mbtn.small {
   min-height: 44px;
@@ -45,42 +51,25 @@
   inset: 0;
   z-index: -1;
   border-radius: 9.5px;
-  box-shadow: inset 0 1px 0 #fff;
+  box-shadow: inset 0 1px 0 var(--pale);
   pointer-events: none;
   transition: background-color 0.2s;
 }
 @media (hover: hover) {
   .mbtn:hover::after {
-    background-color: rgb(0 0 0 / 0.05);
+    background-color: color-mix(in srgb, currentColor 7%, transparent);
   }
 }
-/* Only a press moves the button. A chosen key keeps its place, so a row of keys stays level. */
 .mbtn:active {
   transform: translateY(1px);
 }
-.mbtn:active::after,
-.mbtn[aria-pressed="true"]::after {
+.mbtn:active::after {
   background: linear-gradient(to bottom, rgb(0 0 0 / 0.2), rgb(0 0 0 / 0) 46%);
-  box-shadow: inset 0 0 0 2px rgb(0 0 0 / 0.65);
-}
-
-/* The chosen key also carries a bar under its label, so the state is not shown by shade alone. */
-.mlabel {
-  padding-block: 5px 3px;
-  border-bottom: 2px solid transparent;
-}
-.mbtn[aria-pressed="true"] .mlabel {
-  border-bottom-color: var(--ink);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, currentColor 65%, transparent);
 }
 
 .actions {
   display: flex;
   flex-wrap: wrap;
   gap: 16px;
-}
-.choices {
-  display: grid;
-  grid-auto-flow: column;
-  grid-auto-columns: minmax(0, 1fr);
-  gap: 12px;
 }

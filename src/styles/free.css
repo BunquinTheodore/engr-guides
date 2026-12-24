@@ -1,0 +1,157 @@
+/* Free for Every Student: the word in the middle of the loop, the rest along the bottom. */
+#free {
+  padding: 0;
+  overflow-x: clip;
+}
+.loop {
+  --icon: 32px;
+  position: relative;
+  isolation: isolate;
+}
+.loop canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1;
+  touch-action: pan-y;
+}
+.loop .loop-front {
+  z-index: 1;
+}
+.loop.ready .loop-front {
+  cursor: grab;
+}
+.loop.dragging .loop-front {
+  cursor: grabbing;
+}
+.loop h2 {
+  display: grid;
+}
+/* The box the loop is drawn over. */
+.loop-word {
+  display: grid;
+  place-items: center;
+  height: 24rem;
+}
+html:not(.js) .loop-word {
+  height: auto;
+  padding-block: clamp(56px, 9vw, 120px);
+}
+.loop-mark {
+  font-size: var(--word, clamp(6rem, 24vw, 20rem));
+  line-height: 0.8;
+  letter-spacing: -0.045em;
+}
+.js .loop .loop-word {
+  height: clamp(420px, 118vw, 600px);
+}
+.loop-text {
+  padding-bottom: clamp(48px, 6vw, 80px);
+}
+/* One word to a line, each trimmed to its letters so they can be lined up by eye. */
+.loop-rest {
+  display: grid;
+  gap: 0.34em;
+  font: 700 clamp(3rem, 15vw, 4.5rem) / 1 var(--display);
+  letter-spacing: -0.02em;
+}
+.loop-rest > span {
+  text-box: trim-both cap alphabetic;
+}
+/* The arms of the F leave a hole before the o; this evens it with the other letters. */
+.loop-rest > span:first-child::first-letter {
+  letter-spacing: -0.075em;
+}
+.loop-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px var(--gutter);
+  margin-top: 36px;
+}
+.loop-facts dt {
+  font: 600 1.125rem/1.3 var(--text);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.loop-facts svg {
+  display: block;
+  width: var(--icon);
+  height: var(--icon);
+  /* The drawings start three units into their box; this brings their ink to the column edge. */
+  margin: 0 0 10px -3px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.loop-facts dd {
+  margin-top: 4px;
+  text-box: trim-end cap alphabetic;
+}
+/* Side by side: the three words fill exactly the height of the four entries. The top of the "F" is
+   level with the ink of the first icons, the foot of "Student" with the last line of text. */
+@media (min-width: 600px) {
+  .loop-text {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--gutter);
+  }
+  .loop h2 {
+    display: contents;
+  }
+  .loop-word {
+    grid-column: 1 / -1;
+  }
+  .loop-rest {
+    grid-column: 1 / span 5;
+    grid-row: 2;
+    align-content: space-between;
+    gap: 0;
+    padding-top: calc(var(--icon) * 0.175); /* the empty strip above the ink of the first icon */
+    font-size: clamp(3rem, 7.4vw, 4.4rem);
+  }
+  .loop-facts {
+    grid-column: 6 / -1;
+    grid-row: 2;
+    /* As wide as their words, side by side with a modest gap. */
+    grid-template-columns: max-content auto;
+    justify-content: start;
+    column-gap: clamp(24px, 4vw, 40px);
+    margin: 0;
+  }
+}
+@media (min-width: 900px) {
+  .js .loop .loop-word {
+    height: clamp(420px, calc(100svh - var(--nav) - 250px), 640px);
+  }
+}
+@media (min-width: 1100px) {
+  .loop-rest {
+    grid-column: 1 / span 4;
+  }
+  .loop-facts {
+    grid-column: 5 / -1;
+  }
+}
+/* With the columns closed up, larger type lets the block fill the page grid again. */
+@media (min-width: 1200px) {
+  .loop {
+    --icon: 40px;
+  }
+  .js .loop .loop-word {
+    height: clamp(400px, calc(100svh - var(--nav) - 300px), 640px);
+  }
+  .loop-rest {
+    font-size: min(6.7vw, 5.5rem);
+  }
+  .loop-facts {
+    column-gap: 64px;
+  }
+  .loop-facts dt {
+    font-size: 1.4375rem;
+  }
+  .loop-facts dd {
+    font-size: 1.25rem;
+  }
+}
