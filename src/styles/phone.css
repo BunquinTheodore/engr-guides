@@ -131,17 +131,6 @@
   .shelf {
     gap: 14px;
   }
-  .card-stage {
-    min-height: 44svh;
-    align-content: center;
-  }
-  .card .stage {
-    --h: min(38svh, calc(100cqw / (1.35 * var(--ratios))));
-  }
-  .card .stage-items img {
-    height: var(--h);
-    width: auto;
-  }
   .card h3 {
     font-size: 1.375rem;
   }
@@ -180,19 +169,6 @@
     margin-top: 4px;
     text-align: center;
   }
-  .playing .making-steps {
-    gap: 0;
-  }
-  .playing .making-steps li {
-    grid-area: 1 / 1;
-    opacity: 0;
-  }
-  .playing .making-steps li[aria-current] {
-    opacity: 1;
-  }
-  .playing .making-steps h4 {
-    font-size: 1.5rem;
-  }
   .works {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -202,9 +178,9 @@
     grid-column: 1;
     grid-row: auto;
   }
-  .works .chess img {
-    width: 100%;
-    height: auto;
+  .works .chess {
+    justify-self: center;
+    width: min(100%, 186px);
   }
 
   /* ---------- Get in Touch: swipe through the accounts ---------- */
@@ -221,7 +197,7 @@
     flex: 0 0 82vw;
     scroll-snap-align: center;
   }
-  .leaf-cover {
+  .fold:not(.folding) .leaf-cover {
     height: 230px;
   }
   .leaf.cover h2 {
@@ -230,9 +206,29 @@
   }
 }
 
+/* The five steps share one place from the start, so nothing moves when the scene script arrives.
+   Without scripts or with reduced motion they stay a list. */
+@media (max-width: 599px) and (prefers-reduced-motion: no-preference) {
+  .js [data-making]:not(.failed) .making-steps {
+    gap: 0;
+  }
+  .js [data-making]:not(.failed) .making-steps li {
+    grid-area: 1 / 1;
+    opacity: 0;
+  }
+  .js #labs:not(.playing) .making-steps li:first-child,
+  .js .playing .making-steps li[aria-current] {
+    opacity: 1;
+  }
+  .js .making-steps h4 {
+    font-size: 1.5rem;
+  }
+}
+
 /* Each panel holds at the top while the next slides over it. Not on very short screens, where a
-   panel could be taller than the window and its end would never be seen. */
-@media (max-width: 599px) and (min-height: 600px) {
+   panel could be taller than the window and its end would never be seen. In em, so that a reader
+   with larger text gets the plain flowing page too. */
+@media (max-width: 599px) and (min-height: 37.5em) {
   .kit-item,
   .sc-item {
     position: sticky;

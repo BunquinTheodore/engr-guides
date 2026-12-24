@@ -270,7 +270,8 @@ for (const size of SIZES) {
         if (style.objectFit === "cover") problems.push(`${name}: object-fit cover`);
         const file = await pixels(img.currentSrc);
         const real = file.width;
-        const shape = img.offsetWidth / img.offsetHeight; // the layout size, so a tilted photo is not read as squeezed
+        // The hero photo is tilted on phones, so its layout size is read, not the outline around the tilt.
+        const shape = img.closest(".hero") ? img.offsetWidth / img.offsetHeight : box.width / box.height;
         const natural = file.width / file.height;
         if (Math.abs(shape / natural - 1) > 0.012) problems.push(`${name}: shown at ${shape.toFixed(3)}, picture is ${natural.toFixed(3)}`);
         // Never drawn wider than its own pixels, and on sharp screens the file is sharp too
@@ -351,7 +352,15 @@ for (const size of SIZES) {
   };
   if (phone) await check(`${size.name}: no scene holds the screen, and every product photo is whole`, async () => {
     assert.equal(await page.locator(".pinned").count(), 0, "a scene is pinned on a phone");
-    const bad = [];
+    // A panel that holds at the top must show all of itself: the next one covers whatever runs past it.
+    const bad = await page.evaluate(() =>
+      [...document.querySelectorAll(".kit-item, .sc-item")]
+        .filter((card) => getComputedStyle(card).position === "sticky")
+        .flatMap((card) => {
+          const floor = card.getBoundingClientRect().bottom + 1;
+          return [...card.querySelectorAll("h2, h3, p, li, dd")].filter((e) => e.getBoundingClientRect().bottom > floor).map((e) => `covered: ${e.textContent.trim().slice(0, 30)}`);
+        }),
+    );
     for (const photo of await page.locator(".kit img, .showcase [data-sc-item] img").all()) {
       await photo.scrollIntoViewIfNeeded();
       await page.waitForTimeout(150);

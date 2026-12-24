@@ -18,7 +18,14 @@ initTools();
 initWhenNear("[data-printline]", async () => (await import("./printline.js")).initPrintline());
 initWhenNear("[data-foot-mark]", async (root) => (await import("./water.js")).initWater(root));
 initWhenNear("[data-ribbon]", async (root) => (await import("./ribbon.js")).initRibbon(root));
-initWhenNear("[data-making]", async (root) => (await import("./making.js")).initMaking(root));
+initWhenNear("[data-making]", async (root) => {
+  try {
+    (await import("./making.js")).initMaking(root);
+  } catch (error) {
+    root.classList.add("failed"); // phones then list every printing step (phone.css)
+    throw error;
+  }
+});
 initFold();
 initFoot();
 // After the scenes, which name the colours the bar follows.
