@@ -1,0 +1,120 @@
+/* Engr. Labs: one dark section. The words and the printing scene side by side, the five steps
+   under them, then the finished work and the services. */
+#labs {
+  padding-top: clamp(32px, 3vw, 48px);
+  background: #1c1a17;
+  color: #fff;
+  --row: 1px solid rgb(255 255 255 / 0.22);
+}
+#labs :focus-visible {
+  outline-color: #fff;
+}
+.labs-top {
+  row-gap: 16px;
+}
+/* The heading keeps to one line at every width: it is 9.1 times as wide as its type size. */
+.labs-who {
+  container-type: inline-size;
+  /* As tall as the scene beside it, with the words in the middle. */
+  align-content: center;
+}
+.labs-who .display {
+  font-size: min(3.4rem, 10.8cqw);
+  white-space: nowrap;
+}
+.labs-intro {
+  font-size: clamp(1rem, 0.9rem + 0.4vw, 1.1875rem);
+}
+.making-view {
+  display: none;
+  width: 100%;
+  height: clamp(300px, 88vw, 520px);
+}
+/* Its room is held from the start: growing when it loads would move every link target below. */
+.js .making-view {
+  display: block;
+}
+.making-steps {
+  display: grid;
+  gap: 14px var(--gutter);
+  margin-top: 20px;
+  list-style: none;
+}
+.making-steps h4 {
+  font: 600 1.125rem/1.3 var(--text);
+}
+.making-steps p {
+  margin-top: 4px;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+}
+/* The step on show stands out; the others wait, still easy to read. */
+.playing .making-steps li {
+  opacity: 0.62;
+  transition: opacity 0.4s;
+}
+.playing .making-steps li[aria-current] {
+  opacity: 1;
+}
+.playing .making-steps li[aria-current] h4 {
+  color: var(--sun);
+}
+/* Phone: the wide photo on top, then the chess set beside the list. */
+.works {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 24px 12px;
+  margin-top: clamp(48px, 6vw, 80px);
+}
+.works .past {
+  grid-column: 1 / -1;
+  grid-row: 1;
+}
+.works .chess {
+  grid-column: 1;
+  grid-row: 2;
+}
+.works .rows {
+  grid-column: 2;
+  grid-row: 2;
+}
+/* The two photos side by side at one height, the list under them. */
+@media (min-width: 600px) {
+  .works {
+    grid-template-columns: var(--photos);
+    column-gap: var(--gutter);
+  }
+  .works .chess {
+    grid-row: 1;
+  }
+  .works .past {
+    grid-column: 2;
+  }
+  .works .rows {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 900px) {
+  /* The scene and its steps fit one screen under the bar together. */
+  .making-view {
+    height: clamp(320px, calc(100svh - var(--nav) - 215px), 560px);
+  }
+  .making-steps {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+  /* The list takes the first four columns, the photos the other eight. */
+  .works {
+    grid-template-columns: calc((100% + var(--gutter)) / 3 - var(--gutter)) var(--photos);
+  }
+  .works .rows {
+    grid-column: 1;
+    grid-row: 1;
+  }
+  .works .chess {
+    grid-column: 2;
+  }
+  .works .past {
+    grid-column: 3;
+  }
+}

@@ -232,7 +232,7 @@ for (const size of SIZES) {
 
   await check(`${size.name}: every part of the page has come into view`, async () => {
     const hidden = await page.evaluate(() =>
-      [...document.querySelectorAll("[data-reveal], [data-reveal] :is(.rows > li, .specs > div, .head > *)")]
+      [...document.querySelectorAll("[data-reveal], [data-reveal] :is(.rows > li, .head > *)")]
         .filter((e) => getComputedStyle(e).opacity !== "1")
         .map((e) => e.className || e.textContent.trim().slice(0, 24)),
     );
@@ -266,8 +266,8 @@ for (const size of SIZES) {
           probe.src = url;
         });
       for (const img of document.images) {
-        // The showcase and the line of calculators move their photos through a frame; each has its own check.
-        if (!img.offsetParent || img.closest(".showcase, .shelf, .fold")) continue;
+        // The showcase, the line of calculators and the study tools move their photos through a frame; each has its own check.
+        if (!img.offsetParent || img.closest(".showcase, .shelf, .fold, .kit")) continue;
         const name = img.alt || img.currentSrc;
         const style = getComputedStyle(img);
         const box = img.getBoundingClientRect();
@@ -277,7 +277,7 @@ for (const size of SIZES) {
         const real = file.width;
         const shape = box.width / box.height;
         const natural = file.width / file.height;
-        if (!img.closest(".running") && Math.abs(shape / natural - 1) > 0.012) problems.push(`${name}: shown at ${shape.toFixed(3)}, picture is ${natural.toFixed(3)}`);
+        if (Math.abs(shape / natural - 1) > 0.012) problems.push(`${name}: shown at ${shape.toFixed(3)}, picture is ${natural.toFixed(3)}`);
         // Never drawn wider than its own pixels, and on sharp screens the file is sharp too
         // unless the page already serves the largest one it has.
         const picture = img.closest("picture");
@@ -302,7 +302,8 @@ for (const size of SIZES) {
     const report = await page.evaluate(() => {
       const problems = [];
       for (const logo of document.querySelectorAll(".logo")) {
-        if (!logo.offsetParent) continue;
+        // The logos on the crossing tapes run off the edge of the screen on purpose.
+        if (!logo.offsetParent || logo.closest(".tape")) continue;
         const box = logo.getBoundingClientRect();
         const home = logo.closest("section, footer").getBoundingClientRect();
         if (box.top < home.top || box.bottom > home.bottom || box.left < home.left || box.right > home.right) problems.push(`${logo.getAttribute("aria-label")} logo leaves its panel`);
@@ -341,6 +342,193 @@ for (const size of SIZES) {
       assert.ok(state.whole, `photo ${index + 1} is not whole inside its frame`);
       assert.ok(Math.abs(state.shape - 1) < 0.02, `photo ${index + 1} is squeezed`);
     }
+  });
+  // Brings one chapter of the study tools to rest. The lengths match REST and MOVE in tools.js.
+  const toChapter = async (index) => {
+    await page.evaluate((i) => {
+      const root = document.querySelector(".kit");
+      const pin = root.firstElementChild;
+      const share = (i * 1.3 + 0.275) / Number(root.style.getPropertyValue("--units"));
+      const top = root.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(pin).top);
+      scrollTo({ top: top + (root.offsetHeight - pin.offsetHeight) * share, behavior: "instant" });
+    }, index);
+    await page.waitForTimeout(700);
+  };
+  await check(`${size.name}: the study tools show each product whole, clear of its text`, async () => {
+    assert.equal(await page.locator(".kit.pinned").count(), 1, "the stage is not pinned");
+    const bad = [];
+    for (const [i, photos] of [[0, 1], [1, 2], [2, 1], [3, 3], [4, 2]]) {
+      await toChapter(i);
+      bad.push(...(await page.evaluate(({ i, photos }) => {
+        const problems = [];
+        const pin = document.querySelector(".kit-pin").getBoundingClientRect();
+        const dock = document.querySelector(".dock");
+        const floor = dock.offsetParent || dock.offsetWidth ? dock.getBoundingClientRect().top : pin.bottom;
+        const items = [...document.querySelectorAll("[data-kit-item]")];
+        const shown = [...document.querySelectorAll(".kit img")].filter((e) => getComputedStyle(e).visibility === "visible");
+        if (shown.length !== photos) problems.push(`chapter ${i + 1}: ${shown.length} photos instead of ${photos}`);
+        const cases = [...document.querySelectorAll(".trio img")].map((e) => e.getBoundingClientRect());
+        if (i === 3 && Math.max(...cases.map((c) => c.height)) - Math.min(...cases.map((c) => c.height)) > 1.5) problems.push("the three cases differ in height");
+        if (i === 3 && innerWidth >= 1280 && cases[0].height < 199 * 1.6) problems.push(`the cases are only ${Math.round(cases[0].height)}px tall`);
+        const texts = [...items[i].querySelectorAll("[data-kit-text] :is(h2, h3, h4, p, li, button)")].map((e) => [e.textContent.trim(), e.getBoundingClientRect()]);
+        for (const [name, t] of texts) {
+          if (t.left < -0.5 || t.right > pin.right + 0.5 || t.top < pin.top || t.bottom > floor + 0.5) problems.push(`chapter ${i + 1}: "${name}" is not whole on the stage`);
+        }
+        for (const img of shown) {
+          const b = img.getBoundingClientRect();
+          if (b.width < 40 || b.left < 0 || b.right > pin.right || b.top < pin.top || b.bottom > floor) problems.push(`chapter ${i + 1}: ${img.alt} is not whole on the stage`);
+          if (Math.abs(b.width / b.height / (img.getAttribute("width") / img.getAttribute("height")) - 1) > 0.03) problems.push(`chapter ${i + 1}: ${img.alt} is squeezed`);
+          // The leather cases are the one exception: their only photos are 152px wide and the owner asked for them big.
+          if (!img.closest(".trio") && img.clientWidth > Number(img.getAttribute("width")) + 1) problems.push(`chapter ${i + 1}: ${img.alt} is enlarged`);
+          for (const [name, t] of texts) if (b.left < t.right && b.right > t.left && b.top < t.bottom - 1 && b.bottom > t.top + 1) problems.push(`chapter ${i + 1}: ${img.alt} covers "${name}"`);
+        }
+        return problems;
+      }, { i, photos })));
+    }
+    assert.deepEqual(bad, []);
+  });
+  await check(`${size.name}: the two printing tapes cross and run in opposite directions`, async () => {
+    await page.evaluate(() => document.querySelector(".tapes").scrollIntoView({ block: "center", behavior: "instant" }));
+    const read = () => page.evaluate(() => [...document.querySelectorAll(".tape-run")].map((e) => new DOMMatrix(getComputedStyle(e).transform).e));
+    const before = await read();
+    await page.waitForTimeout(500);
+    const moved = (await read()).map((x, i) => x - before[i]);
+    assert.ok(moved[0] * moved[1] < 0, `they moved ${moved.map(Math.round)}`);
+  });
+  await check(`${size.name}: the four facts run in one line from left to right and rest off screen`, async () => {
+    await page.evaluate(() => document.querySelector(".facts-line").scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.mouse.move(2, 2);
+    await page.waitForTimeout(400);
+    const read = () => page.evaluate(() => {
+      const run = document.querySelector(".facts-run");
+      const lists = [...run.children].map((e) => e.getBoundingClientRect());
+      return {
+        x: new DOMMatrix(getComputedStyle(run).transform).e,
+        rows: new Set([...run.querySelectorAll("li")].map((e) => Math.round(e.getBoundingClientRect().top))).size,
+        read: [...run.children].filter((e) => !e.hasAttribute("aria-hidden")).length,
+        // The seam: every copy is the same width and starts where the last one ended, and the others fill the screen.
+        seam: Math.max(...lists.slice(1).map((b, i) => Math.abs(b.left - lists[i].right) + Math.abs(b.width - lists[i].width))),
+        fills: lists[0].width * (lists.length - 1) >= innerWidth,
+        icons: [...run.querySelectorAll('li')].every((e) => e.firstElementChild.matches('svg[aria-hidden]')),
+        playing: run.getAnimations()[0]?.playState,
+        // Neighbours differ in colour all the way along, seams included, and touch.
+        turns: [...run.querySelectorAll("li")].every((e, i, all) => {
+          if (!i) return true;
+          const before = all[i - 1];
+          const touching = Math.abs(e.getBoundingClientRect().left - before.getBoundingClientRect().right) < 0.5;
+          return touching && getComputedStyle(e).backgroundColor === ["rgb(255, 188, 84)", "rgb(28, 26, 23)"][i % 2] && getComputedStyle(e).color === ["rgb(0, 0, 0)", "rgb(255, 255, 255)"][i % 2];
+        }),
+      };
+    });
+    const first = await read();
+    await page.waitForTimeout(500);
+    const second = await read();
+    const moved = second.x - first.x;
+    assert.ok(moved > 5 || moved < -200, `it moved ${moved.toFixed(1)}px`); // a big step back is the loop starting over
+    assert.deepEqual([first.rows, first.read, first.fills, first.icons, first.turns, first.playing], [1, 1, true, true, true, "running"]);
+    assert.ok(first.seam < 0.5, `the copies are ${first.seam}px out of step`);
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await page.waitForTimeout(300);
+    assert.equal((await read()).playing, "paused");
+  });
+  await check(`${size.name}: every section meets the next without an empty band`, async () => {
+    const bands = await page.evaluate(() => {
+      const blocks = [...document.querySelectorAll("main > section, #contact > .fold, .foot")].map((e) => [e.id || e.className, e.getBoundingClientRect()]);
+      const strip = document.querySelector(".facts-line").getBoundingClientRect().bottom;
+      return [
+        ...blocks.slice(1).map(([name, box], i) => [name, Math.round(box.top - blocks[i][1].bottom)]),
+        ["under the moving strip", Math.round(document.querySelector("#labs").getBoundingClientRect().top - strip)],
+      ].filter(([, gap]) => Math.abs(gap) > 1);
+    });
+    assert.deepEqual(bands, []);
+  });
+  await check(`${size.name}: the tapes run right into the Vertex Prints text without covering it`, async () => {
+    const gap = await page.evaluate(() => {
+      const words = Math.min(...[...document.querySelectorAll(".prints-row > *")].map((e) => e.getBoundingClientRect().top));
+      return words - document.querySelector(".tapes").getBoundingClientRect().bottom;
+    });
+    assert.ok(gap >= 12 && gap <= 48, `the text starts ${Math.round(gap)}px under the tapes`);
+  });
+  await check(`${size.name}: the words of Free line up with its four entries`, async () => {
+    const gaps = await page.evaluate(() => {
+      const words = [...document.querySelectorAll(".loop-rest > span")].map((e) => e.getBoundingClientRect());
+      const style = getComputedStyle(document.querySelector(".loop-rest > span"));
+      const pen = document.createElement("canvas").getContext("2d");
+      pen.font = `700 ${style.fontSize} ${style.fontFamily}`;
+      const icon = document.querySelector(".loop-facts svg").getBoundingClientRect();
+      const last = [...document.querySelectorAll(".loop-facts dd")].at(-1).getBoundingClientRect();
+      return {
+        rows: new Set(words.map((w) => Math.round(w.top))).size,
+        // Visible ink: the top of the F against the top of the first drawing, then the two baselines.
+        top: words[0].bottom - pen.measureText("F").actualBoundingBoxAscent - (icon.top + (4.2 / 24) * icon.height),
+        bottom: words[2].bottom - last.bottom,
+        // From the longest text of the left column to the right one.
+        middle: document.querySelectorAll(".loop-facts > div")[1].getBoundingClientRect().left - Math.max(...[0, 2].flatMap((i) => [...document.querySelectorAll(".loop-facts > div")[i].children].map((e) => {
+          const range = document.createRange();
+          range.selectNodeContents(e);
+          return range.getBoundingClientRect().right;
+        }))),
+      };
+    });
+    assert.equal(gaps.rows, 3, "the words do not stand on three lines");
+    if (size.width < 600) return;
+    assert.ok(gaps.middle >= 24 && gaps.middle <= 72, `the two columns of entries are ${Math.round(gaps.middle)}px apart`);
+    assert.ok(Math.abs(gaps.top) <= 1.5, `the tops are ${gaps.top.toFixed(1)}px apart`);
+    assert.ok(Math.abs(gaps.bottom) <= 1.5, `the feet are ${gaps.bottom.toFixed(1)}px apart`);
+  });
+  await check(`${size.name}: the chess set photo is simply there`, async () => {
+    const chess = await page.evaluate(() => {
+      const e = document.querySelector(".works .chess");
+      const chain = [e, ...e.querySelectorAll("*"), e.parentElement];
+      return { moving: chain.some((x) => x.getAnimations().length), reveal: Boolean(e.closest("[data-reveal]")), opacity: chain.map((x) => getComputedStyle(x).opacity).join() };
+    });
+    assert.ok(!chess.moving && !chess.reveal && /^1(,1)*$/.test(chess.opacity), JSON.stringify(chess));
+  });
+  await check(`${size.name}: the map buttons open the Vertex Prints place`, async () => {
+    const links = await page.locator('a[href*="google.com/maps"]').evaluateAll((all) => all.map((a) => [a.textContent.trim(), a.href.includes("/place/VERTEX+PRINT/"), a.target, a.rel.includes("noopener")].join("|")));
+    assert.deepEqual([...new Set(links)], ["Find Vertex Prints|true|_blank|true"]);
+  });
+  await check(`${size.name}: the printing scene plays its five steps in order and rests off screen`, async () => {
+    await page.evaluate(() => document.querySelector(".making-view").scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForFunction(() => document.querySelector("#labs.ready"));
+    const seen = [];
+    for (const time of [1, 5, 8, 14, 21]) {
+      seen.push(await page.evaluate((t) => {
+        const root = document.querySelector("#labs");
+        root.dispatchEvent(new CustomEvent("making:seek", { detail: t }));
+        const canvas = root.querySelector(".making-view");
+        const { data } = canvas.getContext("2d").getImageData(0, 0, canvas.width, canvas.height);
+        let ink = 0;
+        for (let i = 3; i < data.length; i += 400) if (data[i]) ink += 1;
+        return [root.querySelector("[aria-current] h4").textContent, ink > 100];
+      }, time));
+    }
+    assert.deepEqual(seen, ["Sketch", "3D Model", "Slicing", "Printing", "Finished Part"].map((name) => [name, true]));
+    const frame = () => page.locator(".making-view").evaluate((c) => c.toDataURL());
+    const before = await frame();
+    await page.waitForTimeout(400);
+    assert.ok(before !== (await frame()), "it does not move by itself");
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+    await page.waitForTimeout(300);
+    const away = await frame();
+    await page.waitForTimeout(400);
+    assert.ok(away === (await frame()), "it keeps running off screen");
+    assert.equal(await page.locator("#labs button").count(), 0, "there is a control in the section");
+  });
+  await check(`${size.name}: the ribbon runs behind and in front of the word Free`, async () => {
+    await page.evaluate(() => document.querySelector(".loop-word").scrollIntoView({ block: "center", behavior: "instant" }));
+    await page.waitForFunction(() => document.querySelector(".loop.ready"));
+    await page.waitForTimeout(2400);
+    const state = await page.evaluate(async () => {
+      const canvases = [...document.querySelectorAll(".loop canvas")];
+      const picture = () => canvases.map((c) => c.toDataURL());
+      const before = picture();
+      await new Promise((done) => setTimeout(done, 300));
+      const word = document.querySelector(".loop-mark").getBoundingClientRect();
+      const cut = canvases.some((c) => c.getContext("2d").getImageData(0, 0, c.width, 2).data.some(Boolean));
+      return { moves: picture().every((p, i) => p !== before[i]), inside: word.left >= 0 && word.right <= innerWidth, cut, z: canvases.map((c) => getComputedStyle(c).zIndex) };
+    });
+    assert.deepEqual(state, { moves: true, inside: true, cut: false, z: ["-1", "1"] });
   });
   if (!size.touch) await check(`${size.name}: the line of calculators slides left and stops under the mouse`, async () => {
     const track = page.locator("#calculators .shelf");
@@ -463,18 +651,21 @@ for (const size of SIZES) {
   // Alignment is measured at rest. The scroll linked motion only scales and moves, so it cannot
   // change the layout; it is checked on its own above.
   await page.emulateMedia({ reducedMotion: "reduce" });
+  // The scenes hear about the change with a later frame, then lay themselves out plainly.
+  await page.waitForFunction(() => !document.querySelector(".pinned"), null, { timeout: 10000 }).catch(() => {});
+  await page.waitForTimeout(300);
   await check(`${size.name}: edges line up with the page grid`, async () => {
     const off = await page.evaluate((desktop) => {
       const problems = [];
       const visible = (e) => e.offsetParent !== null;
       const wrapOf = (e) => e.closest("section, footer, .nav").querySelector(".wrap").getBoundingClientRect();
-      const lefts = [".head h2", ".watch h2", ".frame.booklet", ".item .shot img", ".keychains", ".sold", ".nav .brand"];
-      const rights = [".nav .mbtn", ".sold", ".works", ".works .past img", ".panel", ".keychains"];
+      const lefts = [".head h2", ".kit-top .head > :first-child", ".kit-facts", ".loop-rest", ".prints-who", ".making-steps", ".labs-who", ".sold", ".nav .brand"];
+      const rights = [".nav .mbtn", ".works", ".works .past img", ".prints-what", ".making-steps", ".loop-facts", ".sold"];
       if (desktop) {
-        rights.push(".page", "[data-count-again]", ".cases");
+        rights.push("[data-count-again]");
         // The shared column lines: halves and their subdivisions.
         const line = (n) => (wrapOf(document.querySelector("#calq")).width + 24) * (n / 12);
-        const starts = { ".sold .term": 6, ".item .about": 2, ".item .more": 6, "#labs .works": 4, ".keychains li + li": 6, ".keychains li p": [3, 9] };
+        const starts = { ".sold .term": 6, "#labs .works .chess": 4, ".kit-top .head > p": 6, ".prints-what": 5, ".loop-facts": 4 };
         for (const [selector, columns] of Object.entries(starts)) {
           [...document.querySelectorAll(selector)].forEach((e, i) => {
             const want = line([columns].flat()[i % [columns].flat().length]);
@@ -499,7 +690,7 @@ for (const size of SIZES) {
       }
       // Things that sit in one row share their top and height.
       const rows = new Map();
-      const groups = { card: ".card", "card name": ".card h3", "card facts": ".card .rows", "hero button": ".hero .btn", "case colour": "#tools .choices .mbtn", "keychain photo": ".keychains img", "keychain caption": ".keychains p", "labs photo": ".works img" };
+      const groups = { card: ".card", "card name": ".card h3", "card facts": ".card .rows", "hero button": ".hero .btn", "keychain photo": ".keychains img", "keychain caption": ".keychains p", "labs photo": ".works img" };
       for (const [name, selector] of Object.entries(groups)) {
         for (const e of document.querySelectorAll(selector)) {
           const box = e.getBoundingClientRect();
@@ -523,11 +714,7 @@ for (const size of SIZES) {
         // Split rows: the two columns share their top and, where a frame stretches, their bottom.
         const pair = [...document.querySelectorAll(".works img")].map((e) => e.getBoundingClientRect().height);
         if (Math.abs(pair[0] - pair[1]) > 1) problems.push(`the two Labs photos are ${pair[0].toFixed(1)} and ${pair[1].toFixed(1)}px tall`);
-        for (const item of document.querySelectorAll(".item")) {
-          const tops = [...item.children].map((e) => e.getBoundingClientRect().top);
-          if (Math.max(...tops) - Math.min(...tops) > 1) problems.push(`${item.querySelector("h3").textContent}: the photo and its text start at different heights`);
-        }
-        for (const row of document.querySelectorAll(".tool:has(.booklet), #prints .row:not(.head), #labs .row:not(.head)")) {
+        for (const row of document.querySelectorAll("#prints .row:not(.head), #labs .row:not(.head)")) {
           const [a, b] = [...row.children].map((e) => e.getBoundingClientRect());
           if (Math.abs(a.top - b.top) > 1) problems.push(`${row.className} in #${row.closest("section").id}: columns start ${(a.top - b.top).toFixed(1)}px apart`);
           if (Math.abs(a.bottom - b.bottom) > 1) problems.push(`${row.className} in #${row.closest("section").id}: columns end ${(a.bottom - b.bottom).toFixed(1)}px apart`);
@@ -538,7 +725,7 @@ for (const size of SIZES) {
     assert.deepEqual(off, []);
   });
   await page.emulateMedia({ reducedMotion: "no-preference" });
-  await check(`${size.name}: every button is liquid metal with a black label`, async () => {
+  await check(`${size.name}: every button is liquid metal in the colour of its section, with a clear label`, async () => {
     const report = await page.evaluate(() => {
       const problems = [];
       const buttons = [...document.querySelectorAll("button, a.mbtn, .hero .btn")].filter((e) => e.offsetParent !== null);
@@ -550,18 +737,93 @@ for (const size of SIZES) {
         if (!button.classList.contains("mbtn")) problems.push(`${label}: not a metal button`);
         if (!chrome) problems.push(`${label}: no CSS chrome underneath`);
         if (canvas && (canvas.width < 2 || getComputedStyle(canvas).position !== "absolute")) problems.push(`${label}: metal canvas is not laid over the button`);
-        if (style.color !== "rgb(0, 0, 0)") problems.push(`${label}: label is ${style.color}`);
+        // Black on light sections, white on dark ones.
+        const rgb = (value) => value.match(/[\d.]+/g).slice(0, 3).map(Number);
+        const surface = rgb(style.getPropertyValue("--surface"));
+        const wanted = Math.max(...surface) < 100 ? "rgb(255, 255, 255)" : "rgb(0, 0, 0)";
+        if (style.color !== wanted) problems.push(`${label}: label is ${style.color} on ${surface}`);
+        let ground = button.parentElement;
+        while (ground && getComputedStyle(ground).backgroundColor === "rgba(0, 0, 0, 0)") ground = ground.parentElement;
+        const behind = ground ? rgb(getComputedStyle(ground).backgroundColor) : [255, 255, 255];
+        if (!button.closest(".pinned") && behind.join() !== surface.join()) problems.push(`${label}: cast in ${surface} but sits on ${behind}`);
       }
       return { problems, count: buttons.length, animated: document.querySelectorAll(".has-metal > canvas.metal").length, webgl: window.__webgl };
     });
     assert.deepEqual(report.problems, []);
-    assert.ok(report.count >= 7, `only ${report.count} buttons found`);
+    assert.ok(report.count >= 5, `only ${report.count} buttons found`);
     assert.ok(report.webgl <= 1, `${report.webgl} WebGL contexts were made`);
     // The page itself opens no WebGL context: one worker owns the only one and serves every button and the dock.
     assert.equal(report.webgl, 0, "a WebGL context was opened on the page itself");
     assert.equal(page.workers().length, size.plain ? 0 : 1, "metal workers");
     if (size.plain) assert.equal(report.animated, 0, "animated canvases with the metal switched off");
     else assert.ok(report.animated >= report.count, `${report.animated} animated canvases for ${report.count} buttons`);
+  });
+  await check(`${size.name}: the Engr. Labs heading is whole on one line`, async () => {
+    const line = await page.evaluate(() => {
+      const heading = document.querySelector("#labs h3");
+      const range = document.createRange();
+      range.selectNodeContents(heading);
+      const box = range.getBoundingClientRect();
+      return { rows: new Set([...range.getClientRects()].map((r) => Math.round(r.top))).size, over: box.right - heading.getBoundingClientRect().right };
+    });
+    assert.equal(line.rows, 1);
+    assert.ok(line.over <= 1, `it runs ${Math.round(line.over)}px past its column`);
+  });
+  if (wide) await check(`${size.name}: the printing scene and its steps fit one screen`, async () => {
+    const tall = await page.evaluate(() => document.querySelector(".making-steps").getBoundingClientRect().bottom - document.querySelector(".making-view").getBoundingClientRect().top);
+    assert.ok(tall <= size.height - 64, `they need ${Math.round(tall)}px of ${size.height - 64}`);
+  });
+  if (size.width >= 768) await check(`${size.name}: the bar takes the colour under it and stays readable`, async () => {
+    const report = await page.evaluate(async () => {
+      const problems = [];
+      const bar = document.querySelector(".nav");
+      const rgb = (value) => value.match(/[\d.]+/g).slice(0, 3).map(Number);
+      const light = (c) => c.map((v) => v / 255).map((v) => (v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4)).reduce((sum, v, i) => sum + v * [0.2126, 0.7152, 0.0722][i], 0);
+      const contrast = (a, b) => (Math.max(light(a), light(b)) + 0.05) / (Math.min(light(a), light(b)) + 0.05);
+      const seen = new Set();
+      const visit = async (top, name, want) => {
+        scrollTo({ top, behavior: "instant" });
+        await new Promise((done) => setTimeout(done, 1000));
+        // A busy machine can need longer than a second to scroll, draw and fade; the colour it settles on counts.
+        for (let i = 0; want && i < 15 && rgb(getComputedStyle(bar).backgroundColor).join() !== want.join(); i += 1) await new Promise((done) => setTimeout(done, 200));
+        const back = rgb(getComputedStyle(bar).backgroundColor);
+        seen.add(back.join());
+        for (const link of bar.querySelectorAll("a:not(.mbtn)")) {
+          const ratio = contrast(rgb(getComputedStyle(link).color), back);
+          if (ratio < 4.5) problems.push(`${name}: ${link.textContent} has a contrast of ${ratio.toFixed(1)}`);
+        }
+        const ink = getComputedStyle(bar.querySelector(".mbtn")).color;
+        if (contrast(rgb(ink), back) < 4.5) problems.push(`${name}: the button label is hard to read`);
+        const scene = name.startsWith(".") && document.querySelector(name.split(" ")[0]);
+        if (scene && scene.matches(".pinned")) {
+          const probe = document.createElement("i");
+          probe.style.color = scene.dataset.bar;
+          document.body.append(probe);
+          if (rgb(getComputedStyle(probe).color).join() !== back.join()) problems.push(`${name}: the bar does not match the stage ${scene.dataset.bar}`);
+          probe.remove();
+        }
+        if (want && back.join() !== want.join()) problems.push(`${name}: the bar is ${back}, not ${want}`);
+      };
+      const topOf = (selector) => document.querySelector(selector).getBoundingClientRect().top + scrollY;
+      const white = [255, 255, 255];
+      const sun = [255, 188, 84];
+      const dark = [28, 26, 23];
+      await visit(0, "opening", sun);
+      await visit(topOf("#calculators") + 100, "calculators", dark);
+      await visit(topOf("#prints") + 100, "prints", white);
+      await visit(topOf("#labs") + 100, "labs", dark);
+      await visit(topOf("#free") + 100, "free", sun);
+      // The footer only reaches the bar where it is as tall as the window; otherwise the contact fold is still there.
+      const reached = topOf(".foot") - (document.documentElement.scrollHeight - innerHeight) <= bar.offsetHeight + 1;
+      await visit(document.documentElement.scrollHeight, "end of the page", reached ? dark : [239, 236, 229]);
+      for (const scene of [".showcase", ".kit"]) {
+        const e = document.querySelector(scene);
+        for (let i = 0; i <= 10; i += 1) await visit(topOf(scene) - bar.offsetHeight + ((e.offsetHeight - innerHeight + bar.offsetHeight) * i) / 10, `${scene} at ${i * 10}%`);
+      }
+      return { problems, colours: seen.size };
+    });
+    assert.deepEqual(report.problems, []);
+    assert.ok(report.colours >= 7, `only ${report.colours} colours of the bar were seen`);
   });
   await check(`${size.name}: text on yellow is black`, async () => {
     const light = await page.evaluate(() =>
@@ -613,12 +875,6 @@ for (const size of SIZES) {
       assert.ok(off < 6, `ring is ${Math.round(off)}px away`);
     });
   }
-  await check(`${size.name}: colour picker swaps the case`, async () => {
-    await page.locator('#tools [data-pick]').nth(1).click();
-    const keys = await page.locator("#tools [data-key]").evaluateAll((all) => all.map((e) => e.hidden));
-    assert.equal(keys.filter((hidden) => !hidden).length, 1);
-    assert.equal(keys[1], false);
-  });
   await check(`${size.name}: one sound engine starts with the first tap, and there is no sound switch`, async () => {
     assert.equal(await page.evaluate(() => window.__audio), 1);
     assert.equal(await page.locator("[data-sound], .sound").count(), 0);

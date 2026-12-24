@@ -1,6 +1,12 @@
 // The footer wordmark. Yellow pools in the letters around the pointer, wanders a little when
 // nobody is steering, and rises from the bottom as the page runs out.
 const DRIFT_FOR = 8000;
+const SWEEP_MS = 5000; // one trip of the light across the name and back
+const BOB_MS = 3300; // and up and down
+// How quickly the light closes in on where it should be, at any frame rate.
+const FOLLOW_MS = 45; // on the pointer
+const WANDER_MS = 110; // by itself, so it glides off when the pointer leaves
+const TURN = Math.PI * 2;
 
 export function initFoot() {
   const mark = document.querySelector("[data-foot-mark]");
@@ -13,6 +19,7 @@ export function initFoot() {
   let pointer = null;
   let until = 0;
   let x = 0, y = 0;
+  let last = 0;
 
   const measure = () => {
     box = word.getBoundingClientRect();
@@ -30,11 +37,13 @@ export function initFoot() {
       tx = pointer.x - box.left;
       ty = pointer.y - box.top;
     } else {
-      tx = box.width * (0.5 + Math.sin(now / 2000) * 0.44);
-      ty = box.height * (0.6 + Math.sin(now / 1300) * 0.16);
+      tx = box.width * (0.5 + Math.sin((now / SWEEP_MS) * TURN) * 0.44);
+      ty = box.height * (0.6 + Math.sin((now / BOB_MS) * TURN) * 0.16);
     }
-    x += (tx - x) * 0.12;
-    y += (ty - y) * 0.12;
+    const pull = 1 - Math.exp(-Math.min(50, now - last) / (pointer ? FOLLOW_MS : WANDER_MS));
+    last = now;
+    x += (tx - x) * pull;
+    y += (ty - y) * pull;
     word.style.setProperty("--mx", x.toFixed(1) + "px");
     word.style.setProperty("--my", y.toFixed(1) + "px");
     if (now < until) frame = requestAnimationFrame(draw);

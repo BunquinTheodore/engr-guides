@@ -1,0 +1,152 @@
+/* Vertex Prints: two crossing tapes running right into two calm columns, about one screen in all. */
+#prints {
+  padding-block: 16px clamp(56px, 6vw, 88px);
+  overflow-x: clip;
+}
+.tapes {
+  --size: clamp(2.5rem, min(6vw, 10svh), 6rem);
+  --tilt: 6.5deg;
+  --band: calc(var(--size) * 1.62);
+  position: relative;
+  /* Exactly the steeper tape from corner to corner, so the words can start right under it. */
+  height: calc(100vw * tan(var(--tilt)) + var(--band));
+  margin-bottom: clamp(24px, 2.6vw, 40px);
+}
+.tape {
+  position: absolute;
+  left: -6vw;
+  top: calc(50% - var(--band) / 2);
+  display: flex;
+  align-items: center;
+  width: 112vw;
+  height: var(--band);
+  overflow: hidden;
+}
+.tape.back {
+  background: var(--ink);
+  color: #fff;
+  rotate: var(--tilt);
+}
+.tape.front {
+  rotate: calc(var(--tilt) * -0.62);
+}
+.tape-run {
+  flex: none;
+  display: flex;
+  align-items: center;
+  font: 700 var(--size) / 1 var(--display);
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  will-change: transform;
+  animation: tape 46s linear infinite;
+}
+.tape.back .tape-run {
+  animation-direction: reverse;
+}
+.tape .tape-logo {
+  flex: none;
+  /* The component sets a fixed size; on the tape the logo follows the type. */
+  height: calc(var(--size) * 1.05) !important;
+  max-width: none;
+  margin-inline: calc(var(--size) * 0.5);
+}
+@keyframes tape {
+  to {
+    transform: translateX(-50%);
+  }
+}
+.prints-row {
+  row-gap: 40px;
+}
+.prints-what {
+  display: grid;
+  gap: clamp(32px, 3vw, 44px);
+}
+.peso {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 8px 20px;
+  max-width: none;
+}
+/* The latin font file has no peso sign, so it is drawn: its own P with the two bars across the bowl. */
+.peso-sign {
+  margin-inline: 0.045em 0;
+  padding-inline: 0 0.04em;
+  background: linear-gradient(to bottom, transparent 29%, currentColor 29% 34%, transparent 34% 40%, currentColor 40% 45%, transparent 45%);
+}
+/* The four facts, filled in turn like the tapes: yellow, black, yellow, black. An even number, so the
+   turns also hold where one copy meets the next. Standing still they are a list on the page grid. */
+.facts-line {
+  margin-top: clamp(36px, 4vw, 56px);
+  font: 500 clamp(1rem, 0.95rem + 0.2vw, 1.125rem) / 1.4 var(--text);
+}
+.facts li {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: none;
+  padding: 13px 32px;
+  background: var(--sun);
+}
+/* The dark of Engr. Labs right below, so the strip runs into it as one surface. */
+.facts li:nth-child(even) {
+  background: #1c1a17;
+  color: #fff;
+}
+.facts svg {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  width: var(--wrap);
+  margin-inline: auto;
+  list-style: none;
+}
+.facts[aria-hidden] {
+  display: none;
+}
+/* Moving, they are one line across the whole screen that travels from left to right without a seam. */
+@media (prefers-reduced-motion: no-preference) {
+  /* The strip closes the section, so the next one starts right under it. */
+  .js #prints {
+    padding-bottom: 0;
+  }
+  .js .facts-line {
+    overflow: hidden;
+    border-top: var(--rule);
+  }
+  .js .facts-run {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+    animation: facts 20s linear infinite;
+  }
+  .js .facts,
+  .js .facts[aria-hidden] {
+    display: flex;
+    flex-wrap: nowrap;
+    width: auto;
+    margin: 0;
+    white-space: nowrap;
+  }
+  /* Nothing runs while it is off screen, and a resting pointer holds the line for reading. */
+  .js [data-run].away :is(.tape-run, .facts-run),
+  .js .facts-line:hover .facts-run {
+    animation-play-state: paused;
+  }
+}
+@keyframes facts {
+  from {
+    transform: translateX(-20%);
+  }
+}

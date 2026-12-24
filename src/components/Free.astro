@@ -1,12 +1,34 @@
 ---
+// A ribbon of engineering figures loops through the giant first word of the heading. ribbon.js
+// draws it on two canvases, one behind the word and one in front, so it really threads through.
 import { freeStuff } from "../data/site.js";
+
+// One line drawing for each entry, on a 24 unit grid.
+const icons = {
+  "Tutorial videos": "M3 5h18v14H3z M10 9l5 3-5 3z",
+  Gdrive: "M3 6h6l2 2h10v11H3z",
+  Books: "M12 6C10 4.5 7 4 3 4.5v14c4-.5 7 0 9 1.500C14 18.500 17 18 21 18.500v-14C17 4 14 4.500 12 6z M12 6v14",
+  Practice: "M4 20l1-5L16 4l4 4L9 19z M14 6l4 4",
+};
 ---
 
-<section id="free" class="sun">
-  <div class="wrap watch">
-    <h2 data-reveal>Free for Every Student</h2>
-    <dl class="specs" data-reveal>
-      {freeStuff.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}
-    </dl>
+<section id="free" class="sun" data-bar="#ffbc54">
+  <div class="loop" data-ribbon>
+    <canvas class="loop-back" aria-hidden="true" data-ribbon-back></canvas>
+    <canvas class="loop-front" aria-hidden="true" data-ribbon-front></canvas>
+    <div class="wrap loop-text">
+      <h2><span class="loop-word" data-ribbon-word><span class="loop-mark">Free</span></span> <span class="loop-rest"><span>For</span> <span>Every</span> <span>Student</span></span></h2>
+      <dl class="loop-facts" data-reveal>
+        {freeStuff.map(([term, value]) => (
+          <div>
+            <dt>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={icons[term]} /></svg>
+              {term}
+            </dt>
+            <dd>{value}</dd>
+          </div>
+        ))}
+      </dl>
+    </div>
   </div>
 </section>

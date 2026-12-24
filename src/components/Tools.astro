@@ -1,96 +1,120 @@
 ---
+// The study tools as one stage. tools.js pins it: each product stays in the middle in front of a
+// giant word while the page scrolls, the next colour opens out from behind it and the text slides by.
+// Without scripts, with reduced motion or on a very short screen it is plain bands of colour.
 import Shot from "./Shot.astro";
-import Stage from "./Stage.astro";
-import { ratio } from "./assets.js";
 import { alsoKeychain, caseColours, keychains } from "../data/site.js";
 
-// Only colours with a clean, whole photo get a key. The rest are named in a sentence.
-const shown = caseColours.filter((c) => c.image);
-const named = caseColours.filter((c) => !c.image).map((c) => c.name.toLowerCase());
-
-// The booklet stands 280px tall on desktop and narrows with its frame below that.
-const BOOKLET = 280;
-const bookletWidth = Math.round(BOOKLET * ratio("formula-booklet"));
+// One per chapter: the colour of the stage, the word behind the product and its colour, and the
+// width of the word in ems of Poppins Bold.
+const stages = [
+  { stage: "#fff", word: "BUILD", ghost: "#ffbc54", ems: 2.87 },
+  { stage: "#ffbc54", word: "FORMULA", ghost: "#f0a93d", ems: 4.83 },
+  { stage: "#1c1a17", word: "LIGHT", ghost: "#38332b", ems: 2.86 },
+  { stage: "#d8d2c8", word: "CASES", ghost: "rgb(0 0 0 / 0.09)", ems: 3.28 },
+  { stage: "#f2dadd", word: "KEYS", ghost: "#e6c3c8", ems: 2.53 },
+];
 ---
 
-<section id="tools" class="paper">
-  <div class="wrap">
-    <header class="row head" data-reveal>
-      <h2 class="c6">We Do Not Just Sell, We Build</h2>
-      <p class="c6">It started with a light pad in 2021, made for those late night plates.</p>
-    </header>
-
-    <article class="row tool" data-reveal>
-      <figure class="c6 frame booklet">
-        <Stage items={[{ name: "formula-booklet", alt: "General Engineering Formula Sheet booklet with an orange cover" }]} height={BOOKLET} sizes={`(min-width: 900px) ${bookletWidth}px, 60vw`} />
-      </figure>
-      <figure class="c6 sample">
-        <Shot name="formula-page" alt="Sample page about mechanics of rigid bodies" width={588} sizes="(min-width: 900px) 588px, 90vw" class="page" />
-      </figure>
-      <div class="c6 stack">
-        <h3>Formula Sheet Booklet</h3>
-        <p class="lead">Second edition, A6, 105 pages.</p>
-      </div>
-      <ul class="c6 rows">
-        <li>All major engineering subjects, colour coded</li>
-        <li>Grew from 65 pages, with more complete topics</li>
-        <li>Coated glossy pages and upgraded binding</li>
-      </ul>
-    </article>
-
-    <article class="row tool item" data-reveal>
-      <figure class="shot"><Shot name="light-pad" alt="Engr. Guides light pad with its USB cable" /></figure>
-      <div class="about stack">
-        <h3>Light Pad</h3>
-        <p class="lead">Since 2021.</p>
-        <p>Designed by Engr. Guides for tracing and finishing plates at night.</p>
-      </div>
-      <div class="more stack">
-        <h3>Laminated Guidelines</h3>
-        <ul class="rows">
-          <li>Margins of 1/2, 1 and 1.5 inches</li>
-          <li>Spacing of 1-3-3 mm and 2-4-4 mm</li>
-          <li>Long bond size, laminated</li>
-        </ul>
-      </div>
-    </article>
-
-    <article class="row tool item" data-swap data-reveal>
-      <figure class="shot">
-        {shown.map((c, i) => (
-          <div class="swap-item" data-key={c.image} hidden={i !== 0}>
-            <Shot name={c.image} alt={`Leather calculator case in ${c.name.toLowerCase()}`} />
-          </div>
+<section id="tools">
+  <div class="kit" data-kit data-bar={stages[0].stage}>
+    <div class="kit-pin">
+      <div class="kit-back" aria-hidden="true">
+        {stages.slice(1).map((s) => <div class="kit-bloom" style={`--stage:${s.stage}`} data-kit-bloom></div>)}
+        {stages.map((s) => (
+          <p class="kit-word" style={`--ghost:${s.ghost};--ems:${s.ems}`} data-kit-word>{[...s.word].map((letter) => <span>{letter}</span>)}</p>
         ))}
-      </figure>
-      <div class="about stack">
-        <h3>Leather Calculator Case</h3>
-        <p>Fits any scientific calculator. Magnetic closure, embossed logo, and protection from scratches and liquids.</p>
       </div>
-      <div class="more stack">
-        <h3>Colour</h3>
-        <div class="choices cases" role="group" aria-label="Case colour">
-          {shown.map((c, i) => (
-            <button type="button" class="mbtn small" data-pick={c.image} aria-pressed={i === 0 ? "true" : "false"}><span class="mlabel">{c.name}</span></button>
-          ))}
+
+      <article class="kit-item" style={`--stage:${stages[0].stage}`} data-kit-item data-bar={stages[0].stage}>
+        <div class="kit-top" data-kit-text>
+          <header class="wrap row head" data-reveal>
+            <h2 class="c6">We Do Not Just Sell, We Build</h2>
+            <p class="c6">It started with a light pad in 2021, made for those late night plates.</p>
+          </header>
         </div>
-        {named.length > 0 && <p class="caption">Also made in {named.join(" and ")}.</p>}
-      </div>
-    </article>
+        <div class="kit-photo">
+          <div class="kit-shot booklet" data-kit-shot>
+            <Shot name="formula-booklet" alt="General Engineering Formula Sheet booklet with an orange cover" cutout />
+          </div>
+        </div>
+      </article>
 
-    <article class="tool" data-reveal>
-      <div class="row">
-        <h3 class="c6">Keychains</h3>
-        <p class="c6">Also in the shop: {alsoKeychain}.</p>
-      </div>
-      <ul class="row keychains">
-        {keychains.map((k) => (
-          <li>
-            <Shot name={k.image} alt={k.alt} />
-            <p>{k.text}</p>
-          </li>
-        ))}
-      </ul>
-    </article>
+      <article class="kit-item" style={`--stage:${stages[1].stage}`} data-kit-item data-bar={stages[1].stage}>
+        <div class="kit-top" data-kit-text>
+          <div class="wrap row head">
+            <h3 class="display c6">Formula Sheet Booklet</h3>
+            <p class="lead c6">Second edition, A6, 105 pages.</p>
+          </div>
+        </div>
+        <div class="kit-photo">
+          <div class="kit-shot sample" data-kit-shot>
+            <Shot name="formula-page" alt="Sample page about mechanics of rigid bodies" />
+          </div>
+        </div>
+        <div class="kit-bottom" data-kit-text>
+          <ul class="wrap kit-facts">
+            <li>All major engineering subjects, colour coded</li>
+            <li>Grew from 65 pages, with more complete topics</li>
+            <li>Coated glossy pages and upgraded binding</li>
+          </ul>
+        </div>
+      </article>
+
+      <article class="kit-item night" style={`--stage:${stages[2].stage}`} data-kit-item data-bar={stages[2].stage}>
+        <div class="kit-top" data-kit-text>
+          <div class="wrap row head">
+            <h3 class="display c6">Light Pad</h3>
+            <p class="c6"><strong>Since 2021.</strong> Designed by Engr. Guides for tracing and finishing plates at night.</p>
+          </div>
+        </div>
+        <div class="kit-photo">
+          <div class="kit-shot" data-kit-shot><Shot name="light-pad" alt="Engr. Guides light pad with its USB cable" /></div>
+        </div>
+        <div class="kit-bottom" data-kit-text>
+          <div class="wrap">
+            <h4>Laminated Guidelines</h4>
+            <ul class="kit-facts">
+              <li>Margins of 1/2, 1 and 1.5 inches</li>
+              <li>Spacing of 1-3-3 mm and 2-4-4 mm</li>
+              <li>Long bond size, laminated</li>
+            </ul>
+          </div>
+        </div>
+      </article>
+
+      <article class="kit-item" style={`--stage:${stages[3].stage}`} data-kit-item data-bar={stages[3].stage}>
+        <div class="kit-top" data-kit-text>
+          <div class="wrap row head">
+            <h3 class="display c6">Leather Calculator Case</h3>
+            <p class="c6">Fits any scientific calculator. Magnetic closure, embossed logo, and protection from scratches and liquids.</p>
+          </div>
+        </div>
+        <div class="kit-photo tall">
+          <div class="kit-shot trio" data-kit-shot>
+            {caseColours.map((c) => <Shot name={c.image} alt={`Leather calculator case in ${c.name.toLowerCase()}`} />)}
+          </div>
+        </div>
+      </article>
+
+      <article class="kit-item" style={`--stage:${stages[4].stage}`} data-kit-item data-bar={stages[4].stage}>
+        <div class="kit-top" data-kit-text>
+          <div class="wrap row head">
+            <h3 class="display c6">Keychains</h3>
+            <p class="c6">Also in the shop: {alsoKeychain}.</p>
+          </div>
+        </div>
+        <div class="kit-photo">
+          <ul class="kit-shot keychains" data-kit-shot>
+            {keychains.map((k) => (
+              <li>
+                <Shot name={k.image} alt={k.alt} />
+                <p>{k.text}</p>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </article>
+    </div>
   </div>
 </section>

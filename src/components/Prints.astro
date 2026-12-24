@@ -1,32 +1,68 @@
 ---
 import Logo from "./Logo.astro";
 import { mapUrl } from "../data/site.js";
+
+// Two tapes cross over the section and run in opposite directions. Everything on them is also in
+// the text below, so they are hidden from screen readers.
+const tapes = [
+  { name: "back", words: ["Print", "Photocopy", "Scan", "School supplies"] },
+  { name: "front sun", words: ["Piso Print", "No minimum", "10% discounts"] },
+];
+// Each run is repeated to fill the tape; it moves by exactly one half and starts over unseen.
+const REPEAT = 4;
+// Each fact with its line drawing on a 24 unit grid: a percent sign, a price tag, a printer, a ruler.
+const facts = [
+  ["No minimum, plus 10% discounts", "M6 19L18 5 M7.5 5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z M16.5 14a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z"],
+  ["Lower than market price, guaranteed", "M4 4h8l8.5 8.5-8 8L4 12z M8 8h.01"],
+  ["Print, photocopy and scan", "M7 9V4h10v5 M7 17H4V9h16v8h-3 M7 14h10v6H7z"],
+  ["School supplies", "M3 16L16 3l5 5L8 21z M7 12l2 2 M10 9l3 3 M13 6l2 2"],
+];
+// The line of facts moves by one copy of itself. Five fill even a very wide screen; one is read aloud.
+const COPIES = 5;
 ---
 
-<section id="prints" class="sun">
-  <div class="wrap">
-    <header class="row head" data-reveal>
-      <h2 class="sr-only">Vertex Prints</h2>
-      <div class="c6"><Logo name="vertex" label="Vertex Prints" width={240} /></div>
-      <p class="c6">Right in front of the BatStateU Alangilan gate.</p>
-    </header>
-
-    <div class="row">
-      <div class="c6 stack loose" data-reveal>
-        <p class="peso"><span class="figure"><span class="sr-only">1 peso, </span><span aria-hidden="true"><span class="peso-sign">P</span>1</span></span> <span class="display">Piso Print</span></p>
-        <ul class="rows">
-          <li>No minimum, plus 10% discounts</li>
-          <li>Lower than market price, guaranteed</li>
-          <li>Print, photocopy and scan</li>
-          <li>School supplies</li>
-        </ul>
-      </div>
-      <div class="c6 panel" data-reveal>
-        <h3 class="display">Printed and Ready Before Your Next Class</h3>
-        <div class="actions">
-          <a class="mbtn" href={mapUrl} target="_blank" rel="noopener noreferrer"><span class="mlabel">Map to the campus</span></a>
+<section id="prints" class="paper" data-bar="#ffffff">
+  <div class="tapes" aria-hidden="true" data-run>
+    {tapes.map((tape) => (
+      <div class:list={["tape", tape.name]}>
+        <div class="tape-run">
+          {Array.from({ length: REPEAT }, () => tape.words.map((word) => (
+            <><span>{word}</span><Logo name="vertex" height={96} class="tape-logo" /></>
+          )))}
         </div>
       </div>
+    ))}
+  </div>
+
+  <div class="wrap">
+    <h2 class="sr-only">Vertex Prints</h2>
+    <div class="row prints-row">
+      <div class="c5 stack loose prints-who" data-reveal>
+        <Logo name="vertex" label="Vertex Prints" width={240} />
+        <p>Right in front of the BatStateU Alangilan gate.</p>
+        <div class="actions">
+          <a class="mbtn" href={mapUrl} target="_blank" rel="noopener noreferrer"><span class="mlabel">Find Vertex Prints</span></a>
+        </div>
+      </div>
+      <div class="c7 prints-what" data-reveal>
+        <h3 class="display">Printed and Ready Before Your Next Class</h3>
+        <p class="peso"><span class="figure"><span class="sr-only">1 peso, </span><span aria-hidden="true"><span class="peso-sign">P</span>1</span></span> <span class="display">Piso Print</span></p>
+      </div>
+    </div>
+  </div>
+
+  <div class="facts-line" data-run>
+    <div class="facts-run">
+      {Array.from({ length: COPIES }, (_, i) => (
+        <ul class="facts" aria-hidden={i > 0 ? "true" : undefined}>
+          {facts.map(([fact, icon]) => (
+            <li>
+              <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d={icon} /></svg>
+              {fact}
+            </li>
+          ))}
+        </ul>
+      ))}
     </div>
   </div>
 </section>

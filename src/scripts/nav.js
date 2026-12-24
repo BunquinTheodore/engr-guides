@@ -19,15 +19,10 @@ export function initNav() {
     line.style.transform = `translateX(${x}px) scaleX(${link.offsetWidth / line.offsetWidth})`;
   };
 
-  const header = document.querySelector(".nav");
-  const hero = sections[0];
-
   const update = () => {
     queued = false;
     const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
     const tops = sections.map((s) => s.getBoundingClientRect().top);
-    // The bar takes the yellow of the opening screen while it sits over it.
-    header.classList.toggle("on-sun", hero.getBoundingClientRect().bottom > header.offsetHeight);
     const id = ids[activeIndex(tops, innerHeight, atBottom)];
     if (id === current) return;
     current = id;

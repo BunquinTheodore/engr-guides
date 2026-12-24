@@ -6,7 +6,7 @@ const STAGGER_MS = 90;
 const MAX_STEP = 5;
 const MAX_ROW = 8;
 // Rows inside a block that follow it in one by one (see global.css).
-const ROWS = ".rows > li, .specs > div, .head > *";
+const ROWS = ".rows > li, .head > *";
 const still = matchMedia("(prefers-reduced-motion: reduce)");
 
 function whenSeen(elements, run, threshold = 0.15) {
@@ -75,14 +75,17 @@ function initCounter(box) {
   box.querySelector("[data-count-again]").addEventListener("click", run);
 }
 
-/** The chess set photo builds up from the bottom, layer by layer, the first time it is seen. */
-function initPrint(photo) {
-  whenSeen([photo], () => !still.matches && photo.classList.add("running"), 0.5);
+/** The tapes and the line of facts only run while they are on screen. */
+function initRuns(runs) {
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) entry.target.classList.toggle("away", !entry.isIntersecting);
+  });
+  for (const run of runs) observer.observe(run);
 }
 
 export function initMotion() {
   document.documentElement.classList.add("js");
   initReveal(document.querySelectorAll("[data-reveal]"));
   document.querySelectorAll("[data-count]").forEach(initCounter);
-  document.querySelectorAll("[data-print]").forEach(initPrint);
+  initRuns(document.querySelectorAll("[data-run]"));
 }

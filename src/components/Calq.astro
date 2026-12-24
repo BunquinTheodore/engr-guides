@@ -1,20 +1,14 @@
 ---
-
 import Showcase from "./Showcase.astro";
-import { calqSold, calqSpecs } from "../data/site.js";
-
+import { calqSold } from "../data/site.js";
 ---
 
-<section id="calq" class="paper">
+<section id="calq" class="paper" data-bar="#ffffff">
   <h2 class="sr-only">CALQ by Engr. Guides</h2>
 
   <Showcase />
 
   <div class="wrap">
-    <dl class="specs across" data-reveal>
-      {calqSpecs.map(([term, value]) => <div><dt>{term}</dt><dd>{value}</dd></div>)}
-    </dl>
-
     <div class="sold" data-count={calqSold.count} data-reveal>
       <p class="term">{calqSold.label}</p>
       <p class="figure"><span data-count-out>{calqSold.count.toLocaleString("en-US")}+</span></p>

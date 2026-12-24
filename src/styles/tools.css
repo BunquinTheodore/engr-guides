@@ -1,0 +1,279 @@
+/* Study tools. First the plain bands of colour, then .pinned, the scroll scene. */
+#tools {
+  padding: 0;
+}
+.kit-back {
+  display: none;
+}
+.kit-item {
+  --surface: var(--stage);
+  display: grid;
+  gap: clamp(28px, 4vw, 48px);
+  padding-block: clamp(48px, 7vw, 88px);
+  background: var(--stage);
+}
+.kit-item.night :is(.kit-top, .kit-bottom) {
+  color: #fff;
+}
+.kit h4 {
+  margin-bottom: 8px;
+  font: 600 1.125rem/1.3 var(--text);
+}
+.kit-shot {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: var(--wrap);
+  margin-inline: auto;
+}
+.kit-facts {
+  display: grid;
+  gap: 6px var(--gutter);
+}
+.trio {
+  gap: clamp(8px, 2vw, 28px);
+}
+/* The cases only exist as small photos (152 by 199). The owner wants them big, so these three alone
+   are shown larger than their own pixels, all at one size. */
+.trio img {
+  width: min(266px, 28vw);
+  max-width: none;
+  height: auto;
+}
+.keychains img {
+  max-width: none;
+}
+.keychains {
+  gap: 24px clamp(16px, 3vw, 40px);
+  flex-wrap: wrap;
+  align-items: flex-start;
+}
+.keychains li {
+  display: grid;
+  gap: 10px;
+  align-content: start;
+  /* As wide as the photo, so the caption wraps under it. */
+  width: min-content;
+  font-size: 0.9375rem;
+  line-height: 1.45;
+}
+@media (min-width: 900px) {
+  .kit-facts {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+/* ---------- The scroll scene ---------- */
+.kit.pinned {
+  height: calc(100svh - var(--nav) + var(--units) * 80svh);
+}
+.pinned .kit-pin {
+  position: sticky;
+  top: var(--nav);
+  height: calc(100svh - var(--nav));
+  overflow: clip;
+  isolation: isolate;
+  background: #fff;
+  --dock: calc(62px + 10px + env(safe-area-inset-bottom));
+}
+.pinned .kit-item {
+  display: contents;
+}
+.pinned .kit-back {
+  display: block;
+  position: absolute;
+  inset: 0;
+  container-type: size;
+}
+/* A small soft disc scaled up to fill the stage. Its edge blurs for free as it grows. */
+.kit-bloom {
+  position: absolute;
+  left: calc(50% - 160px);
+  top: calc(50% - 160px);
+  width: 320px;
+  height: 320px;
+  visibility: hidden;
+  background: var(--stage);
+  -webkit-mask: radial-gradient(closest-side, #000 72%, transparent);
+  mask: radial-gradient(closest-side, #000 72%, transparent);
+  transition: background-color 0.6s;
+  will-change: transform;
+}
+.kit-word {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  max-width: none;
+  font: 700 min(94cqw / var(--ems), 74cqh) / 1 var(--display);
+  color: var(--ghost);
+  white-space: nowrap;
+}
+.kit-word span {
+  opacity: 0;
+}
+.kit-word:first-of-type span {
+  opacity: 1;
+}
+.pinned :is(.kit-top, .kit-bottom) {
+  position: absolute;
+  z-index: 3;
+  left: 0;
+  right: 0;
+  will-change: transform;
+}
+.pinned .kit-top {
+  top: clamp(22px, 5svh, 44px);
+}
+.pinned .kit-bottom {
+  bottom: calc(var(--dock) + 14px);
+}
+.pinned .kit-top .head {
+  row-gap: 14px;
+  align-items: start;
+}
+.pinned .kit-photo {
+  position: absolute;
+  z-index: 2;
+  inset: 25% 0 calc(var(--dock) + 108px);
+  container-type: size;
+  perspective: 1300px;
+  pointer-events: none;
+}
+/* The booklet stays on stage for its second chapter, in front of the page that slides out from behind it. */
+.pinned .kit-item:first-of-type .kit-photo {
+  z-index: 3;
+}
+.pinned .kit-shot {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  will-change: transform;
+}
+/* Every photo keeps its own shape and, the cases aside, never grows past its own pixels. */
+.pinned .kit-shot img {
+  width: auto;
+  max-width: 88cqw;
+  max-height: 96cqh;
+}
+.pinned .booklet {
+  --x: 0cqh;
+  --y: -26cqh;
+  --s: 0.44;
+  transform: translate(calc(var(--p, 0) * var(--x)), calc(var(--p, 0) * var(--y))) scale(calc(1 - var(--p, 0) * var(--s))) rotateY(var(--turn, 0deg));
+}
+.pinned .booklet img {
+  max-width: 80cqw;
+  max-height: 82cqh;
+}
+.pinned .sample {
+  --x: 0cqh;
+  --y: 25cqh;
+  transform: translate(calc(var(--p, 0) * var(--x)), calc(var(--p, 0) * var(--y))) scale(calc(0.7 + var(--p, 0) * 0.3)) rotateY(var(--turn, 0deg));
+}
+.pinned .sample img {
+  max-width: 80cqw;
+  max-height: 48cqh;
+}
+.pinned .kit-photo.tall {
+  bottom: calc(var(--dock) + 24px); /* no text under these */
+}
+.pinned .trio {
+  flex-wrap: wrap;
+  align-content: center;
+}
+.pinned .trio img {
+  /* 73cqh wide is 96cqh tall. On a tall phone they stand two and one, which makes each larger. */
+  width: min(266px, max(min(28cqw, 73cqh), min(42cqw, 35cqh)));
+  max-width: none;
+  max-height: none;
+}
+.pinned .keychains {
+  flex-flow: column nowrap;
+  align-items: center;
+  gap: 12px;
+}
+.pinned .keychains li {
+  gap: 6px;
+  font-size: 0.8125rem;
+}
+.pinned .keychains img {
+  max-width: none;
+  max-height: calc(50cqh - 34px);
+}
+.pinned .keychains li + li p,
+.pinned .keychains li p {
+  width: max-content;
+  max-width: 88cqw;
+}
+@media (max-width: 899px) {
+  /* On tall screens the word rises above the middle, or the product would hide it. */
+  .kit-word {
+    bottom: 27cqh;
+  }
+  .pinned :is(.kit-top, .kit-bottom) {
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+  .pinned .kit-top :is(h2, h3) {
+    font-size: clamp(1.5rem, 6.6vw, 2.75rem);
+  }
+  .pinned .kit h4 {
+    margin-bottom: 2px;
+    font-size: 0.9375rem;
+  }
+  .pinned .kit-facts {
+    gap: 2px;
+  }
+}
+/* The facts take more lines on the narrowest phones, so the photos give up some height. */
+@media (max-width: 359px) {
+  .pinned .kit-photo {
+    bottom: calc(var(--dock) + 142px);
+  }
+}
+@media (min-width: 768px) {
+  .pinned .kit-pin {
+    --dock: 14px;
+  }
+}
+@media (min-width: 900px) {
+  .pinned .kit-photo {
+    inset: 25% 0 17%;
+  }
+  .pinned :is(.booklet, .sample) {
+    --u: min(1cqh, 0.36cqw);
+  }
+  .pinned .booklet {
+    --x: calc(-70 * var(--u));
+    --y: 0cqh;
+    --s: 0.2;
+  }
+  .pinned .booklet img {
+    max-width: none;
+    max-height: calc(92 * var(--u));
+  }
+  .pinned .sample {
+    --x: calc(57 * var(--u));
+    --y: 0cqh;
+  }
+  .pinned .sample img {
+    max-width: none;
+    max-height: calc(92 * var(--u));
+  }
+  .pinned .keychains {
+    flex-flow: row nowrap;
+    gap: 40px;
+  }
+  .pinned .keychains li {
+    font-size: 0.9375rem;
+  }
+  .pinned .keychains img {
+    max-height: calc(100cqh - 60px);
+  }
+  .pinned .keychains li p {
+    width: auto;
+    min-height: 2lh;
+  }
+}
