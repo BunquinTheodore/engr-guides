@@ -91,7 +91,8 @@ export async function initWater(mark) {
     canvas,
     (dt) => {
       time += dt;
-      if (time - dripped > DRIP) {
+      // No new drip that the water would settle around, or its ring would freeze there.
+      if (time - dripped > DRIP && (!phone.matches || until - time > RING_LIFE)) {
         dripped = time;
         drop(w * (0.1 + Math.random() * 0.8), h * (0.1 + Math.random() * 0.4));
       }
