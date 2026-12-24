@@ -48,31 +48,26 @@ function initReveal(blocks) {
   for (const block of blocks) observer.observe(block);
 }
 
-/** Calls step(progress) from 0 to 1 over the given time. Returns a cancel function. */
+/** Calls step(progress) from 0 to 1 over the given time. */
 function tween(ms, step, done) {
   const start = performance.now();
-  let handle = 0;
   const tick = (now) => {
     const progress = Math.max(0, Math.min(1, (now - start) / ms));
     step(progress);
-    if (progress < 1) handle = requestAnimationFrame(tick);
+    if (progress < 1) requestAnimationFrame(tick);
     else done?.();
   };
-  handle = requestAnimationFrame(tick);
-  return () => cancelAnimationFrame(handle);
+  requestAnimationFrame(tick);
 }
 
 function initCounter(box) {
   const target = Number(box.dataset.count);
   const out = box.querySelector("[data-count-out]");
-  let cancel = () => {};
   const run = () => {
     if (still.matches) return;
-    cancel();
-    cancel = tween(COUNT_MS, (p) => (out.textContent = formatCount(countAt(p, target), target)), () => play("done"));
+    tween(COUNT_MS, (p) => (out.textContent = formatCount(countAt(p, target), target)), () => play("done"));
   };
   whenSeen([box], run, 0.6);
-  box.querySelector("[data-count-again]").addEventListener("click", run);
 }
 
 /** The tapes and the line of facts only run while they are on screen. */

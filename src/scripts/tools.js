@@ -37,6 +37,7 @@ export function initTools() {
   let queued = false;
   let at = null; // where the scene is drawn, trailing where the page really is
   let last = 0;
+  let drawn = ""; // what is on screen now, so scrolling elsewhere on the page costs nothing
 
   const stick = () => parseFloat(getComputedStyle(pin).top) || 0;
   const travel = () => root.offsetHeight - pin.offsetHeight;
@@ -51,6 +52,9 @@ export function initTools() {
     at = seen && at !== null && Math.abs(box.top - at) > 0.5 ? at + (box.top - at) * glide : box.top;
     if (at !== box.top) queue();
     const t = clamp((stick() - at) / travel()) * total;
+    const key = `${t} ${innerWidth} ${innerHeight}`;
+    if (key === drawn) return;
+    drawn = key;
     // How far each change has come. The first chapter has always arrived.
     const steps = items.map((_, i) => (i ? clamp((t - (i * REST + (i - 1) * MOVE)) / MOVE) : 1));
     const strip = steps.slice(1).reduce((sum, s) => sum + between(s, 0.12, 1), 0);
@@ -109,6 +113,7 @@ export function initTools() {
   const set = () => {
     root.classList.toggle("pinned", able.matches);
     root.style.setProperty("--units", total);
+    drawn = "";
     if (able.matches) return queue();
     for (const e of [...texts.flat(), ...shots]) e.style.cssText = "";
   };

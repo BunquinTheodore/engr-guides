@@ -41,6 +41,7 @@ export function initShowcase() {
   let queued = false;
   let at = null; // where the frame is drawn, trailing where it really is
   let last = 0;
+  let drawn = ""; // what is on screen now, so scrolling elsewhere on the page costs nothing
 
   const draw = (now) => {
     queued = false;
@@ -59,6 +60,9 @@ export function initShowcase() {
     const merge = wide.matches ? merged : 1;
     // How far the frame has come up the screen, 0 at the bottom edge and 1 once it sticks.
     const entry = clamp((innerHeight - at) / (innerHeight - stick));
+    const key = `${t} ${entry} ${innerWidth} ${innerHeight}`;
+    if (key === drawn) return;
+    drawn = key;
     const side = wide.matches ? (merge - 1) * 100 : 0;
     const final = items.length - 1;
     // How far the last two have traded sides: the picture goes left as the text goes right.
@@ -103,6 +107,7 @@ export function initShowcase() {
   const set = () => {
     root.classList.toggle("pinned", able.matches);
     root.style.setProperty("--units", total);
+    drawn = "";
     if (able.matches) return queue();
     for (const e of [...root.querySelectorAll(".sc-photo, .sc-info, .sc-peek, .sc-panel"), ...arriving]) e.style.cssText = "";
   };
@@ -118,6 +123,7 @@ export function initShowcase() {
   );
   near.observe(root);
 
+  for (const photo of arriving) photo.addEventListener("load", () => ((drawn = ""), queue()), { once: true });
   able.addEventListener("change", set);
   wide.addEventListener("change", queue);
   addEventListener("scroll", queue, { passive: true });

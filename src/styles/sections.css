@@ -15,8 +15,8 @@
   container-type: inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr) auto auto;
-  grid-template-areas: "mark" "copy" "actions";
+  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-areas: "mark" "copy";
   row-gap: clamp(10px, 2.2svh, 26px);
   height: max(100svh - var(--nav), 520px);
   padding-block: clamp(12px, 2.6svh, 32px) calc(clamp(16px, 3svh, 40px) + var(--room));
@@ -92,28 +92,12 @@
   font-size: clamp(0.8125rem, 0.74rem + 0.35vw, 1rem);
   line-height: 1.5;
 }
-.hero .actions {
-  grid-area: actions;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 12px;
-}
 @media (max-width: 767px) {
   .hero {
     --room: calc(62px + 10px + env(safe-area-inset-bottom));
   }
 }
 @media (min-width: 600px) {
-  .hero-grid {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: minmax(0, 1fr) auto;
-    grid-template-areas: "mark mark" "copy actions";
-    column-gap: var(--gutter);
-  }
-  .hero .actions {
-    display: flex;
-    align-self: end;
-  }
   .hero-copy {
     align-self: end;
   }
@@ -148,7 +132,7 @@
     height: 100%;
   }
 }
-/* From here the subheading fits on one line beside the buttons. */
+/* From here the subheading fits on one line. */
 @media (min-width: 1200px) and (min-aspect-ratio: 5/4) {
   .hero-copy p {
     max-width: none;
@@ -169,7 +153,7 @@
 
 /* ---------- CALQ ---------- */
 /* The photo showcase. These are the still rows; .pinned below turns them into the scroll scene. */
-/* The photos follow the opening screen edge to edge, with no band of white between. */
+/* The photos follow the section above edge to edge, with no band of white between. */
 #calq {
   padding-top: 0;
 }
@@ -264,6 +248,19 @@
   }
 }
 
+/* The last slide's facts are short, so each stays on one line; if both do not fit side by side,
+   the price drops under the colours. */
+@media (min-width: 900px) {
+  .sc-item:last-of-type .sc-info .specs {
+    display: flex;
+    flex-wrap: wrap;
+    row-gap: 20px;
+  }
+  .sc-item:last-of-type .sc-info .specs dd {
+    white-space: nowrap;
+  }
+}
+
 .showcase.pinned {
   height: calc(100svh - var(--nav) + var(--units) * 90svh);
 }
@@ -343,7 +340,7 @@
     inset: 0 0 0 50%;
   }
 }
-/* The figure, its label and the key that counts it again stand on one baseline. */
+/* The figure and its label stand on one baseline. */
 .sold {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -352,9 +349,6 @@
   margin-top: clamp(40px, 6vw, 72px);
   padding: 28px 0;
   border-block: var(--rule);
-}
-.sold .mbtn {
-  justify-self: start;
 }
 
 /* ---------- Calculators ---------- */
@@ -730,6 +724,7 @@ footer {
   color: var(--sun);
 }
 .foot-mark {
+  position: relative;
   container-type: inline-size;
   margin-top: clamp(48px, 8vw, 110px);
   padding-inline: 10px;
@@ -738,10 +733,9 @@ footer {
   -webkit-user-select: none;
 }
 .foot-word {
-  --mx: 20%;
-  --my: 60%;
+  --mx: -999px; /* off the name until a pointer brings the light (foot.js) */
+  --my: -999px;
   --r: clamp(110px, 16cqw, 260px);
-  --level: 12%;
   position: relative;
   display: flex;
   justify-content: center;
@@ -754,11 +748,19 @@ footer {
 .foot-part {
   display: flex;
 }
+/* The reflection (water.js). Its room is held from the start, sized from the letters. */
+.foot-water {
+  display: none;
+  width: 100%;
+  height: calc(100cqw / 6.95 * 0.62);
+}
+.js .foot-water {
+  display: block;
+}
 .foot-l {
   position: relative;
   display: block;
-  color: transparent;
-  -webkit-text-stroke: max(1px, 0.08vw) rgb(255 255 255 / 0.3);
+  color: var(--sun);
   transition: translate 0.9s var(--ease), opacity 0.9s var(--ease);
 }
 .foot-mark.waiting .foot-l {
@@ -780,27 +782,11 @@ footer {
   position: absolute;
   inset: 0;
   color: transparent;
-  -webkit-text-stroke: 0;
   background:
     radial-gradient(circle var(--r) at calc(var(--mx) - var(--ox, 0px)) calc(var(--my) - var(--oy, 0px)),
-      #fff3dc 0%, #ffd596 24%, #ffbc54 50%, #e9a23a 74%, transparent 100%),
-    linear-gradient(0deg, #ffbc54 0%, rgb(233 162 58 / 0.85) var(--level), transparent calc(var(--level) + 30%));
+      #fff3dc 0%, #ffd596 30%, #ffbc54 70%);
   -webkit-background-clip: text;
   background-clip: text;
-}
-.foot-base {
-  display: grid;
-  gap: 16px;
-  justify-items: start;
-  align-items: center;
-  margin-top: clamp(28px, 4vw, 48px);
-  padding-top: 24px;
-  border-top: 1px solid rgb(255 255 255 / 0.16);
-}
-.foot-base p {
-  max-width: none;
-  font-size: 0.8125rem;
-  color: rgb(255 255 255 / 0.7);
 }
 
 @media (max-width: 599px) {
@@ -809,6 +795,9 @@ footer {
     align-items: center;
     gap: 0.06em;
     font-size: calc(100cqw / 3.75);
+  }
+  .foot-water {
+    height: calc(100cqw / 3.75 * 0.62);
   }
 }
 @media (min-width: 900px) {
@@ -832,13 +821,41 @@ footer {
     grid-row: 1;
   }
   .sold .term {
-    grid-column: 7 / span 3;
+    grid-column: 7 / -1;
     grid-row: 1;
-  }
-  .sold .mbtn {
-    grid-column: 10 / -1;
-    grid-row: 1;
-    justify-self: end;
   }
 }
 
+
+/* ---------- Phones ---------- */
+@media (max-width: 599px) {
+  /* The calculator reaches less far over the name, so both words read. */
+  .unit {
+    --over: 3cqw;
+  }
+  .hero-copy p {
+    font-size: 0.875rem;
+  }
+  /* Short covers: five accounts should not take five screens to pass. */
+  .fold:not(.folding) .leaf-cover {
+    aspect-ratio: auto;
+    height: 128px;
+  }
+}
+/* Short phones: the photo gives up some height so the whole text fits under it. */
+@media (max-width: 899px) and (max-height: 700px) {
+  .pinned .sc-photo {
+    height: 44%;
+  }
+  .pinned .sc-panel {
+    top: 44%;
+  }
+  .pinned .sc-info {
+    top: 44%;
+    align-content: safe center;
+    gap: 8px;
+  }
+  .pinned .sc-info .specs > div {
+    padding-block: 8px;
+  }
+}
