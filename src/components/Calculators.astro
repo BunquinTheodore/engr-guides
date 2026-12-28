@@ -1,6 +1,5 @@
 ---
-// The calculators hang like prints on a line: drag or swipe sideways, or use the arrows.
-// It is a plain horizontal scroller underneath; printline.js adds the drag, the swing and the backdrop.
+// Every calculator at once, in a plain wrapping grid.
 import Stage from "./Stage.astro";
 import { ratio } from "./assets.js";
 import { calculators } from "../data/site.js";
@@ -8,20 +7,15 @@ import { calculators } from "../data/site.js";
 const sizes = (name) => `${Math.round(240 * ratio(name))}px`;
 ---
 
-<section id="calculators" class="printline" data-printline data-bar="#1c1a17">
+<section id="calculators" class="printline" data-bar="#1c1a17">
   <div class="wrap">
     <header class="head head-mid" data-reveal>
-      <h2>Original Calculators</h2>
-      <p>The brands you trust, with a warranty.</p>
+      <h2>Original Scientific Calculators</h2>
+      <p>Original units from the brands students trust, plus our own CALQ.</p>
     </header>
-  </div>
-  <div class="pl-scene" data-reveal>
-    <canvas class="pl-back" width="12" height="8" aria-hidden="true" data-pl-back></canvas>
-    <p class="pl-name" aria-hidden="true" data-pl-name>{calculators[0].name.split(" ")[0].toUpperCase()}</p>
-    <ul class="shelf" tabindex="0" aria-label="Calculators we carry. Scroll sideways to see all of them." data-pl-track>
-      {calculators.map((c, i) => (
-        <li class="card" style={`--f:${[1, 0.82, 1.12, 0.9, 1.06, 0.86][i % 6]}`}>
-          <span class="peg" aria-hidden="true"></span>
+    <ul class="shelf">
+      {calculators.map((c) => (
+        <li class="card">
           <div class="card-stage sun">
             <Stage items={[{ name: c.image, alt: `${c.name} scientific calculator` }]} height={240} sizes={sizes(c.image)} />
           </div>

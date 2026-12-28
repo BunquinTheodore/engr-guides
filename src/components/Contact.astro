@@ -1,7 +1,5 @@
 ---
-// Get in touch as a folded booklet: a cover, then one panel per account with a preview of it.
-// Without scripts, on small screens or with reduced motion the panels are a plain grid;
-// otherwise fold.js pins them and unfolds them sideways as the page scrolls.
+// Get in touch: a cover, then one panel per account with a preview of it, in a plain grid.
 import Foot from "./Foot.astro";
 import Shot from "./Shot.astro";
 import { pages, mapUrl } from "../data/site.js";
@@ -18,18 +16,19 @@ import { brands } from "../data/brands.js";
       <stop offset="1" stop-color="#4F5BD5" />
     </linearGradient>
   </svg>
-  <div class="fold" data-fold data-bar="#efece5">
+  <div class="fold" data-bar="#efece5">
     <div class="fold-pin">
       <div class="fold-stage">
-        <div class="leaf cover" data-leaf>
-          <h2>Get in Touch</h2>
-          <p>One family, built for future engineers and professionals. Message us on Facebook or Instagram, or order on Shopee and TikTok Shop.</p>
+        <div class="leaf cover">
+          <h2>Let’s talk.</h2>
+          <p>For questions, custom projects or partnerships, send us a message.</p>
+          <p>Send files to print: <a class="mail" href="mailto:vertexprintingshop@gmail.com">vertexprintingshop@gmail.com</a></p>
           <div class="actions">
             <a class="mbtn" href={mapUrl} target="_blank" rel="noopener noreferrer"><span class="mlabel">Find Vertex Prints</span></a>
           </div>
         </div>
         {pages.map((p) => (
-          <div class="leaf" data-leaf>
+          <div class="leaf">
             <div class="leaf-cover" style={`--stage:${p.stage}`}>
               <Shot name={p.cover} alt="" width={300} sizes="300px" cutout={p.cutout} />
             </div>

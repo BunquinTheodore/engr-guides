@@ -120,16 +120,13 @@
     letter-spacing: -0.03em;
   }
 
-  /* ---------- Calculators: one large print at a time, the next one peeking ---------- */
-  .printline {
-    --card: 82vw;
-  }
+  /* ---------- Calculators ---------- */
   .printline h2 {
     font-size: clamp(2.25rem, 11.5vw, 3rem);
     line-height: 1.02;
   }
-  .shelf {
-    gap: 14px;
+  .card {
+    flex-basis: 360px;
   }
   .card h3 {
     font-size: 1.375rem;
@@ -183,21 +180,8 @@
     width: min(100%, 186px);
   }
 
-  /* ---------- Get in Touch: swipe through the accounts ---------- */
-  .fold-stage {
-    display: flex;
-    gap: 12px;
-    padding: 56px 9vw;
-    overflow-x: auto;
-    overscroll-behavior-x: contain;
-    scroll-snap-type: x mandatory;
-    scrollbar-width: none;
-  }
-  .leaf {
-    flex: 0 0 82vw;
-    scroll-snap-align: center;
-  }
-  .fold:not(.folding) .leaf-cover {
+  /* ---------- Contact ---------- */
+  .fold .leaf-cover {
     height: 230px;
   }
   .leaf.cover h2 {
