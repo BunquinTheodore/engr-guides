@@ -1,7 +1,7 @@
 // Most claims here come from the brand posters and promo video. The booklet bios and CALQ photo captions were written during the redesign and need the owner to confirm them.
 
 export const description =
-  "Tools for engineering students in the Philippines: calculators, formula sheets, printing and 3D printing. Home of CALQ, Vertex Prints and ENGR. Labs.";
+  "Engr. Guides supplies engineering students near BatStateU Alangilan: CALQ and branded scientific calculators, formula sheets, light pads, piso printing and 3D printing.";
 
 export const sections = [
   { id: "home", label: "Home", short: "Home" },
@@ -9,7 +9,7 @@ export const sections = [
   { id: "calculators", label: "Calculators", short: "Shop" },
   { id: "calq", label: "CALQ", short: "CALQ" },
   { id: "prints", label: "Vertex Prints", short: "Print" },
-  { id: "labs", label: "ENGR. Labs", short: "Labs" },
+  { id: "labs", label: "Engr. Labs", short: "Labs" },
   { id: "contact", label: "Contact", short: "Contact" },
 ];
 
@@ -47,11 +47,10 @@ export const calqShowcase = [
 export const calculators = [
   { name: "Casio 570ES Plus 2nd Ed", image: "casio-570es", facts: ["417 functions", "1 year warranty", "Pink, black and blue", "Free Gdrive of engineering resources"] },
   { name: "Casio fx-991CW", image: "casio-991cw", facts: ["540+ functions", "1 year warranty", "Solar and battery powered", "Free Gdrive of engineering resources"] },
-  { name: "Canon F-789SGA", image: "canon-789", facts: ["605 functions", "6 months warranty", "Allowed by PRC with transparent casing", "Free printed formula sheets"] },
-  { name: "Canon F-789SGA II", image: "canon-789-ii", facts: ["605 functions", "6 months warranty", "Free printed formula sheets"] },
+  { name: "Canon F-789SGA", image: "canon-789", facts: ["605 functions", "6 months warranty", "PRC approved", "Free printed formula sheets"] },
+  { name: "Canon F-789SGA II", image: "canon-789-ii", facts: ["605 functions", "6 months warranty", "PRC approval pending", "Free printed formula sheets"] },
   { name: "Canon F-989X", image: "canon-989x", facts: ["700+ functions", "6 months warranty", "Free printed formula sheets", "Free Gdrive of engineering resources"] },
   { name: "Karce KC-S991", image: "karce-s991", facts: ["417 functions", "1 year warranty", "PRC approved", "Comes with a book"] },
-  { name: "CALQ EG-991EX", image: "calq-black", facts: ["Our own brand", "Matrix, integral, complex, statistics, equations", "Black and pink", "Not currently on the PRC list"] },
 ];
 
 export const caseColours = [

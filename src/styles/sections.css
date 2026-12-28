@@ -84,35 +84,8 @@
   gap: 10px;
 }
 .hero h1 {
-  font-size: clamp(0.875rem, 0.78rem + 0.4vw, 1.0625rem);
-  font-weight: 600;
-  letter-spacing: 0;
-  line-height: 1.35;
-}
-.hero-copy .slogan {
-  max-width: none;
-  font: 700 clamp(1.3rem, 0.7rem + 2vw, 2.4rem) / 1.12 var(--display);
-  text-wrap: balance;
-}
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-@media (max-height: 560px) and (min-aspect-ratio: 5/4) {
-  .hero {
-    --copy: 150px;
-  }
-  .hero-lede,
-  .hero-actions {
-    display: none !important;
-  }
-}
-/* The phone menu sits over the top of the opening screen. */
-@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
-  .hero .hero-grid {
-    padding-top: 64px;
-  }
+  font-size: clamp(1.0625rem, 0.82rem + 1.1vw, 1.625rem);
+  line-height: 1.2;
 }
 .hero-copy p {
   max-width: 44ch;
@@ -144,7 +117,7 @@
     align-items: center;
   }
   .hero .word {
-    --fs: min(100cqw / 6.897, (max(100svh - var(--nav), var(--hero-min, 520px)) - var(--copy, 260px)) / 2.7);
+    --fs: min(100cqw / 6.897, (max(100svh - var(--nav), var(--hero-min, 520px)) - 150px) / 2.7);
     font-size: var(--fs);
   }
   .hero .engr {
@@ -157,8 +130,8 @@
   .calc {
     container-type: normal;
     flex: none;
-    width: calc(0.568 * min(100cqw / 6.897, (max(100svh - var(--nav), var(--hero-min, 520px)) - var(--copy, 260px)) / 2.7));
-    height: calc(2.5 * min(100cqw / 6.897, (max(100svh - var(--nav), var(--hero-min, 520px)) - var(--copy, 260px)) / 2.7));
+    width: calc(0.568 * min(100cqw / 6.897, (max(100svh - var(--nav), var(--hero-min, 520px)) - 150px) / 2.7));
+    height: calc(2.5 * min(100cqw / 6.897, (max(100svh - var(--nav), var(--hero-min, 520px)) - 150px) / 2.7));
   }
   .unit {
     top: 0;
@@ -380,30 +353,110 @@
 }
 
 /* ---------- Calculators ---------- */
-/* White cards on a dark wall. */
+/* Prints pegged to a line, on a dark wall. */
 .printline {
+  --card: min(76vw, 310px);
+  --hang: 26px;
   background: #1c1a17;
   color: #fff;
+  overflow-x: clip;
 }
 .printline :focus-visible {
   outline-color: #fff;
 }
-.shelf {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  align-items: stretch;
-  gap: 24px;
+.pl-scene {
+  position: relative;
+  isolation: isolate;
   margin-top: clamp(28px, 4vw, 48px);
 }
+.pl-scene::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--hang);
+  border-top: 1px solid rgb(255 255 255 / 0.4);
+}
+.pl-back {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  opacity: 0.28;
+  pointer-events: none;
+}
+.pl-name {
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  top: 0;
+  max-width: none;
+  text-align: center;
+  font: 700 clamp(5rem, 19vw, 17rem) / 1 var(--display);
+  color: transparent;
+  -webkit-text-stroke: 1px rgb(255 255 255 / 0.16);
+  pointer-events: none;
+}
+.shelf {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  gap: clamp(20px, 5vw, 72px);
+  padding: calc(var(--hang) + 14px) calc(50% - var(--card) / 2) 48px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.shelf::-webkit-scrollbar {
+  display: none;
+}
+.shelf:focus-visible {
+  outline-offset: -4px;
+}
+.ready .shelf {
+  cursor: grab;
+}
+.shelf.drifting {
+  scroll-snap-type: none;
+}
+.shelf.dragging {
+  cursor: grabbing;
+  scroll-snap-type: none;
+  user-select: none;
+}
 .card {
-  flex: 0 1 282px;
+  position: relative;
+  flex: none;
+  width: var(--card);
   display: grid;
   grid-template-rows: auto auto 1fr;
   gap: 14px;
   padding: 14px 14px 10px;
   background: #fff;
   color: var(--ink);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.45);
+  scroll-snap-align: center;
+  transform-origin: 50% -14px;
+  will-change: transform;
+}
+@media (prefers-reduced-motion: reduce) {
+  .card {
+    rotate: none !important;
+  }
+}
+.peg {
+  position: absolute;
+  left: 50%;
+  top: -28px;
+  width: 16px;
+  height: 36px;
+  border-radius: 3px;
+  background: var(--sun);
+  transform: translateX(-50%);
 }
 .card-stage {
   container-type: inline-size;
@@ -442,7 +495,7 @@
 }
 .fold-stage {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(280px, 100%), 1fr));
   gap: 16px;
   max-width: 1248px;
   margin-inline: auto;
@@ -553,6 +606,63 @@
 @media (hover: hover) {
   .social:hover {
     transform: translateY(-3px);
+  }
+}
+.fold.folding {
+  height: calc(100svh - var(--nav) + var(--steps) * 75svh);
+}
+.folding .fold-pin {
+  position: sticky;
+  top: var(--nav);
+  height: calc(100svh - var(--nav));
+  overflow: clip;
+}
+.folding .fold-stage {
+  display: block;
+  position: relative;
+  max-width: none;
+  height: 100%;
+  padding: 0;
+  perspective: 1800px;
+  transform-style: preserve-3d;
+}
+.folding .leaf {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: min(360px, 30vw);
+  height: min(600px, calc(100% - 32px));
+  transform-origin: left center;
+  transform: translate3d(0, -50%, 0);
+  will-change: transform;
+}
+.folding .leaf::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: var(--shade, 0);
+  pointer-events: none;
+}
+.folding .leaf-cover {
+  height: 34%;
+}
+.folding .leaf-bio {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+@media (min-width: 900px) and (max-height: 760px) {
+  .folding .leaf-cover {
+    height: 26%;
+  }
+  .folding .leaf-bio {
+    -webkit-line-clamp: 2;
+  }
+  .folding .leaf-body {
+    gap: 3px;
+    padding-bottom: 16px;
   }
 }
 footer {
@@ -722,7 +832,7 @@ footer {
     font-size: 0.875rem;
   }
   /* Short covers: five accounts should not take five screens to pass. */
-  .fold .leaf-cover {
+  .fold:not(.folding) .leaf-cover {
     aspect-ratio: auto;
     height: 128px;
   }
@@ -743,32 +853,4 @@ footer {
   .pinned .sc-info .specs > div {
     padding-block: 8px;
   }
-}
-
-/* ---------- About ---------- */
-.proof {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px var(--gutter);
-  margin-bottom: clamp(48px, 7vw, 88px);
-  font: 700 clamp(1.1rem, 2vw, 1.6rem) / 1.25 var(--display);
-}
-@media (min-width: 900px) {
-  .proof {
-    grid-template-columns: repeat(4, auto);
-    justify-content: space-between;
-  }
-}
-.about .row + .row {
-  scroll-margin-top: 16px;
-}
-
-/* The long heading stays small so the slogan leads, on phones too. */
-.hero .hero-copy h1 {
-  font-size: clamp(0.875rem, 0.78rem + 0.4vw, 1.0625rem);
-}
-.leaf.cover .mail {
-  display: inline-block;
-  padding-block: 10px;
-  overflow-wrap: anywhere;
 }

@@ -433,47 +433,6 @@ main {
   padding-top: var(--nav);
 }
 
-/* The phone menu: the only fixed control where there is no bar. */
-.phone-menu {
-  display: none;
-  position: fixed;
-  top: calc(10px + env(safe-area-inset-top));
-  right: var(--edge);
-  z-index: 30;
-  font: 600 0.875rem/1 var(--text);
-}
-.phone-menu summary {
-  display: grid;
-  place-items: center;
-  margin-left: auto;
-  width: fit-content;
-  min-height: 44px;
-  padding: 0 16px;
-  list-style: none;
-  cursor: pointer;
-  background: var(--paper);
-  border: var(--rule);
-}
-.phone-menu summary::-webkit-details-marker {
-  display: none;
-}
-.phone-menu nav {
-  display: grid;
-  margin-top: 6px;
-  min-width: 190px;
-  max-height: calc(100svh - 80px);
-  overflow-y: auto;
-  padding: 4px 16px;
-  background: var(--paper);
-  border: var(--rule);
-}
-.phone-menu a {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  text-decoration: none;
-}
-
 /* Motion on scroll. Transform and opacity only, so nothing on the page moves its neighbours.
    Content is hidden only while a script is there to show it again, and never under reduced
    motion. Blocks rise in as they are reached, a batch one after another (--delay, set by
@@ -670,9 +629,6 @@ main {
   .wide-only {
     display: none !important;
   }
-  .phone-menu {
-    display: block;
-  }
 }
 @media (max-width: 359px) {
   :root {
@@ -697,13 +653,4 @@ main {
 }
 .stand .top {
   fill: var(--wood-top);
-}
-
-.foot-brands {
-  max-width: none;
-  margin-top: 24px;
-}
-.foot-brands a {
-  display: inline-block;
-  padding-block: 10px;
 }

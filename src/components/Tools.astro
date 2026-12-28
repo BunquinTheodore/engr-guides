@@ -1,20 +1,36 @@
 ---
-// The study tools as plain bands of colour, one product each.
+// The study tools as one stage. tools.js pins it: each product stays in the middle in front of a
+// giant word while the page scrolls, the next colour opens out from behind it and the text slides by.
+// Without scripts, with reduced motion or on a very short screen it is plain bands of colour.
 import Shot from "./Shot.astro";
 import { alsoKeychain, caseColours, keychains } from "../data/site.js";
 
-// One colour per band.
-const stages = ["#fff", "#ffbc54", "#1c1a17", "#d8d2c8", "#f2dadd"].map((stage) => ({ stage }));
+// One per chapter: the colour of the stage, the word behind the product and its colour, and the
+// width of the word in ems of Poppins Bold.
+const stages = [
+  { stage: "#fff", word: "BUILD", ghost: "#ffbc54", ems: 2.87 },
+  { stage: "#ffbc54", word: "FORMULA", ghost: "#f0a93d", ems: 4.83 },
+  { stage: "#1c1a17", word: "LIGHT", ghost: "#38332b", ems: 2.86 },
+  { stage: "#d8d2c8", word: "CASES", ghost: "rgb(0 0 0 / 0.09)", ems: 3.28 },
+  { stage: "#f2dadd", word: "KEYS", ghost: "#e6c3c8", ems: 2.53 },
+];
 ---
 
 <section id="tools">
-  <div class="kit" data-bar={stages[0].stage}>
+  <div class="kit" data-kit data-bar={stages[0].stage}>
     <div class="kit-pin">
+      <div class="kit-back" aria-hidden="true">
+        {stages.slice(1).map((s) => <div class="kit-bloom" style={`--stage:${s.stage}`} data-kit-bloom></div>)}
+        {stages.map((s) => (
+          <p class="kit-word" style={`--ghost:${s.ghost};--ems:${s.ems}`} data-kit-word>{[...s.word].map((letter) => <span>{letter}</span>)}</p>
+        ))}
+      </div>
+
       <article class="kit-item" style={`--stage:${stages[0].stage}`} data-kit-item data-bar={stages[0].stage}>
         <div class="kit-top" data-kit-text>
           <header class="wrap row head" data-reveal>
             <h2 class="c6">We Do Not Just Sell, We Build</h2>
-            <p class="c6">Study tools for late night plates and review.</p>
+            <p class="c6">It started with a light pad in 2021, made for those late night plates.</p>
           </header>
         </div>
         <div class="kit-photo">

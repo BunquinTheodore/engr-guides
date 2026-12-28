@@ -157,8 +157,3 @@ html:not(.js) .loop-word {
     font-size: 1.25rem;
   }
 }
-
-.loop-lede {
-  margin-block: 32px 24px;
-  font-weight: 600;
-}
