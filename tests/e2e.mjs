@@ -129,7 +129,7 @@ for (const size of SIZES) {
   await check(`${size.name}: the whole first screen shows, nothing under the bar`, async () => {
     const boxes = await page.evaluate(() => {
       const box = (e) => e && e.offsetParent !== null && e.getBoundingClientRect().toJSON();
-      const nodes = [...document.querySelectorAll(".hero .word, .hero h1, .hero .hero-copy p, .hero img")];
+      const nodes = [...document.querySelectorAll(".hero .word, .hero h1, .hero .hero-copy p, .hero img")].filter((n) => n.offsetParent !== null);
       return {
         items: nodes.map((n) => ({ name: n.alt || n.textContent.trim().slice(0, 24), ...box(n) })),
         nav: box(document.querySelector(".nav")),
@@ -339,17 +339,22 @@ for (const size of SIZES) {
       assert.ok(Math.abs(state.shape - 1) < 0.02, `photo ${index + 1} is squeezed`);
     }
   });
-  // Brings one chapter of the study tools to rest. The lengths match REST and MOVE in tools.js.
-  const toChapter = async (index) => {
-    await page.evaluate((i) => {
-      const root = document.querySelector(".kit");
-      const pin = root.firstElementChild;
-      const share = (i * 1.3 + 0.275) / Number(root.style.getPropertyValue("--units"));
-      const top = root.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(pin).top);
-      scrollTo({ top: top + (root.offsetHeight - pin.offsetHeight) * share, behavior: "instant" });
-    }, index);
-    await page.waitForTimeout(700);
-  };
+  await check(`${size.name}: all seven calculators are in the grid, none off the screen`, async () => {
+    const off = await page.locator(".shelf .card").evaluateAll((all) => all.map((c) => c.getBoundingClientRect()).filter((r) => r.left < 0 || r.right > document.documentElement.clientWidth).length);
+    assert.equal(await page.locator(".shelf .card").count(), 7);
+    assert.equal(off, 0);
+  });
+  if (phone) await check(`${size.name}: the menu opens, closes on Escape and closes once a link is chosen`, async () => {
+    const open = () => page.locator("[data-phone-menu]").evaluate((d) => d.open);
+    await page.locator("[data-phone-menu] summary").click();
+    assert.equal(await open(), true);
+    await page.keyboard.press("Escape");
+    assert.equal(await open(), false);
+    await page.locator("[data-phone-menu] summary").click();
+    await page.locator('[data-phone-menu] a[href="#faq"]').click();
+    assert.equal(await open(), false);
+    await page.evaluate(() => scrollTo({ top: 0, behavior: "instant" }));
+  });
   if (phone) await check(`${size.name}: no scene holds the screen, and every product photo is whole`, async () => {
     assert.equal(await page.locator(".pinned").count(), 0, "a scene is pinned on a phone");
     // A panel that holds at the top must show all of itself: the next one covers whatever runs past it.
@@ -366,38 +371,6 @@ for (const size of SIZES) {
       await page.waitForTimeout(150);
       const box = await photo.boundingBox();
       if (!box || box.width < 40 || box.x < -1 || box.x + box.width > size.width + 1) bad.push(`${await photo.getAttribute("alt")}: ${JSON.stringify(box)}`);
-    }
-    assert.deepEqual(bad, []);
-  });
-  if (!phone) await check(`${size.name}: the study tools show each product whole, clear of its text`, async () => {
-    assert.equal(await page.locator(".kit.pinned").count(), 1, "the stage is not pinned");
-    const bad = [];
-    for (const [i, photos] of [[0, 1], [1, 2], [2, 1], [3, 3], [4, 2]]) {
-      await toChapter(i);
-      bad.push(...(await page.evaluate(({ i, photos }) => {
-        const problems = [];
-        const pin = document.querySelector(".kit-pin").getBoundingClientRect();
-        const floor = pin.bottom;
-        const items = [...document.querySelectorAll("[data-kit-item]")];
-        const shown = [...document.querySelectorAll(".kit img")].filter((e) => getComputedStyle(e).visibility === "visible");
-        if (shown.length !== photos) problems.push(`chapter ${i + 1}: ${shown.length} photos instead of ${photos}`);
-        const cases = [...document.querySelectorAll(".trio img")].map((e) => e.getBoundingClientRect());
-        if (i === 3 && Math.max(...cases.map((c) => c.height)) - Math.min(...cases.map((c) => c.height)) > 1.5) problems.push("the three cases differ in height");
-        if (i === 3 && innerWidth >= 1280 && Math.abs(cases[0].width - 190) > 1.5) problems.push(`the cases are ${Math.round(cases[0].width)}px wide, not the medium 190`);
-        const texts = [...items[i].querySelectorAll("[data-kit-text] :is(h2, h3, h4, p, li, button)")].map((e) => [e.textContent.trim(), e.getBoundingClientRect()]);
-        for (const [name, t] of texts) {
-          if (t.left < -0.5 || t.right > pin.right + 0.5 || t.top < pin.top || t.bottom > floor + 0.5) problems.push(`chapter ${i + 1}: "${name}" is not whole on the stage`);
-        }
-        for (const img of shown) {
-          const b = img.getBoundingClientRect();
-          if (b.width < 40 || b.left < 0 || b.right > pin.right || b.top < pin.top || b.bottom > floor) problems.push(`chapter ${i + 1}: ${img.alt} is not whole on the stage`);
-          if (Math.abs(b.width / b.height / (img.getAttribute("width") / img.getAttribute("height")) - 1) > 0.03) problems.push(`chapter ${i + 1}: ${img.alt} is squeezed`);
-          // The leather cases are the one exception: their only photos are 152px wide and the owner asked for them big.
-          if (!img.closest(".trio") && img.clientWidth > Number(img.getAttribute("width")) + 1) problems.push(`chapter ${i + 1}: ${img.alt} is enlarged`);
-          for (const [name, t] of texts) if (b.left < t.right && b.right > t.left && b.top < t.bottom - 1 && b.bottom > t.top + 1) problems.push(`chapter ${i + 1}: ${img.alt} covers "${name}"`);
-        }
-        return problems;
-      }, { i, photos })));
     }
     assert.deepEqual(bad, []);
   });
@@ -500,7 +473,7 @@ for (const size of SIZES) {
   });
   await check(`${size.name}: the map buttons open the Vertex Prints place`, async () => {
     const links = await page.locator('a[href*="google.com/maps"]').evaluateAll((all) => all.map((a) => [a.textContent.trim(), a.href.includes("/place/VERTEX+PRINT/"), a.target, a.rel.includes("noopener")].join("|")));
-    assert.deepEqual([...new Set(links)], ["Find Vertex Prints|true|_blank|true"]);
+    assert.deepEqual([...new Set(links)].sort(), ["Find Vertex Prints|true|_blank|true", "Find the shop|true|_blank|true"]);
   });
   await check(`${size.name}: the printing scene plays its five steps in order and rests off screen`, async () => {
     await page.evaluate(() => document.querySelector(".making-view").scrollIntoView({ block: "center", behavior: "instant" }));
@@ -543,124 +516,6 @@ for (const size of SIZES) {
       return { moves: picture().every((p, i) => p !== before[i]), inside: word.left >= 0 && word.right <= innerWidth, cut, z: canvases.map((c) => getComputedStyle(c).zIndex) };
     });
     assert.deepEqual(state, { moves: !phone, inside: true, cut: false, z: ["-1", "1"] });
-  });
-  if (!size.touch) await check(`${size.name}: the line of calculators slides left and stops under the mouse`, async () => {
-    const track = page.locator("#calculators .shelf");
-    await track.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
-    await page.mouse.move(2, 2);
-    // Distance travelled, allowing for the jump of one set when the loop wraps.
-    const travel = () => track.evaluate(async (e) => {
-      let total = 0, last = e.scrollLeft;
-      for (let i = 0; i < 10; i += 1) {
-        await new Promise((done) => setTimeout(done, 100));
-        if (Math.abs(e.scrollLeft - last) < 300) total += e.scrollLeft - last;
-        last = e.scrollLeft;
-      }
-      return total;
-    });
-    await page.waitForTimeout(400);
-    assert.ok((await travel()) > 10, "it does not slide to the left by itself");
-    await track.hover();
-    await page.waitForTimeout(900);
-    assert.ok(Math.abs(await travel()) < 2, "it keeps sliding under the mouse");
-    await page.mouse.move(2, 2);
-  });
-  if (!size.touch) await check(`${size.name}: the line of calculators runs right to left as the page scrolls down`, async () => {
-    const moved = await page.evaluate(async () => {
-      const track = document.querySelector("#calculators .shelf");
-      const wait = (ms) => new Promise((done) => setTimeout(done, ms));
-      track.scrollIntoView({ block: "center", behavior: "instant" });
-      await wait(700);
-      let total = 0, last = track.scrollLeft;
-      for (let i = 0; i < 6; i += 1) {
-        scrollBy({ top: 40, behavior: "instant" });
-        await wait(100);
-        if (Math.abs(track.scrollLeft - last) < 300) total += track.scrollLeft - last;
-        last = track.scrollLeft;
-      }
-      return total;
-    });
-    assert.ok(moved > 60, `the line moved ${Math.round(moved)}px`);
-  });
-  await check(`${size.name}: every calculator on the line can be brought to the middle`, async () => {
-    await page.evaluate(() => document.querySelector("#calculators .shelf").scrollIntoView({ block: "center", behavior: "instant" }));
-    const bad = await page.evaluate(async () => {
-      const problems = [];
-      const track = document.querySelector("#calculators .shelf");
-      track.closest("section").dataset.plHold = "";
-      const cards = [...track.children].filter((e) => !e.hasAttribute("aria-hidden"));
-      if (cards.length !== 6) problems.push(`${cards.length} cards`);
-      for (const [i, card] of cards.entries()) {
-        track.classList.add("dragging");
-        track.scrollTo({ left: card.offsetLeft + card.offsetWidth / 2 - track.clientWidth / 2, behavior: "instant" });
-        await new Promise((done) => setTimeout(done, 120));
-        const off = card.offsetLeft + card.offsetWidth / 2 - track.scrollLeft - track.clientWidth / 2;
-        if (Math.abs(off) > 2) problems.push(`card ${i + 1} stops ${Math.round(off)}px off the middle`);
-        const img = card.querySelector("img");
-        if (img.scrollWidth > card.clientWidth || img.clientHeight < 60) problems.push(`card ${i + 1}: the photo does not fit`);
-      }
-      track.classList.remove("dragging");
-      delete track.closest("section").dataset.plHold;
-      return problems;
-    });
-    assert.deepEqual(bad, []);
-  });
-  if (size.width >= 900) await check(`${size.name}: the contact booklet lays each account out flat in turn`, async () => {
-    const bad = await page.evaluate(async () => {
-      const problems = [];
-      const root = document.querySelector("[data-fold]");
-      if (!root.classList.contains("folding")) return ["the booklet is not folding"];
-      const pin = root.firstElementChild;
-      const start = root.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(pin).top);
-      const travel = root.offsetHeight - pin.offsetHeight;
-      for (const [share, flat] of [[0, [0, 1, 2]], [0.3, [1, 2, 3]], [0.6, [2, 3, 4]], [0.95, [3, 4, 5]]]) {
-        scrollTo({ top: start + travel * share, behavior: "instant" });
-        await new Promise((done) => setTimeout(done, 350));
-        const leaves = [...root.querySelectorAll("[data-leaf]")];
-        for (const i of flat) {
-          const box = leaves[i].getBoundingClientRect();
-          if (Math.abs(box.width - leaves[i].offsetWidth) > 4) problems.push(`at ${share}, panel ${i} is not flat`);
-          if (box.left < 0 || box.right > innerWidth) problems.push(`at ${share}, panel ${i} is off the screen`);
-          if (leaves[i].scrollHeight > leaves[i].clientHeight + 2) problems.push(`at ${share}, panel ${i} does not fit its contents`);
-        }
-      }
-      return problems;
-    });
-    assert.deepEqual(bad, []);
-  });
-  if (size.width >= 900) await check(`${size.name}: pressing a logo on a booklet panel does not move the page`, async () => {
-    const moved = await page.evaluate(async () => {
-      const root = document.querySelector("[data-fold]");
-      const pin = root.firstElementChild;
-      scrollTo({ top: root.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(pin).top), behavior: "instant" });
-      await new Promise((done) => setTimeout(done, 400));
-      const link = root.querySelectorAll("[data-leaf]")[2].querySelector(".social");
-      const block = (event) => event.preventDefault();
-      link.addEventListener("click", block);
-      window.__probe = { y: scrollY, link, block };
-      const box = link.getBoundingClientRect();
-      return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
-    });
-    await page.mouse.move(moved.x, moved.y);
-    await page.mouse.down();
-    await page.waitForTimeout(250);
-    const shift = await page.evaluate(() => Math.abs(scrollY - window.__probe.y));
-    await page.mouse.up();
-    await page.evaluate(() => window.__probe.link.removeEventListener("click", window.__probe.block));
-    assert.ok(shift <= 1, `the page jumped ${Math.round(shift)}px`);
-  });
-  if (!size.touch) await check(`${size.name}: the arrow keys never run out of calculators`, async () => {
-    const track = page.locator("#calculators .shelf");
-    await track.evaluate((e) => e.scrollIntoView({ block: "center", behavior: "instant" }));
-    await track.focus();
-    await page.keyboard.press("Shift");
-    for (let i = 0; i < 16; i += 1) {
-      await page.keyboard.press("ArrowRight");
-      await page.waitForTimeout(800);
-    }
-    const room = await track.evaluate((e) => e.scrollWidth - e.clientWidth - e.scrollLeft);
-    await track.evaluate((e) => e.blur());
-    assert.ok(room > 200, `only ${Math.round(room)}px left before the end of the line`);
   });
   // Alignment is measured at rest. The scroll linked motion only scales and moves, so it cannot
   // change the layout; it is checked on its own above.
@@ -847,7 +702,7 @@ for (const size of SIZES) {
       return { problems, colours: seen.size };
     });
     assert.deepEqual(report.problems, []);
-    assert.ok(report.colours >= 7, `only ${report.colours} colours of the bar were seen`);
+    assert.ok(report.colours >= 6, `only ${report.colours} colours of the bar were seen`);
   });
   await check(`${size.name}: text on yellow is black`, async () => {
     const light = await page.evaluate(() =>

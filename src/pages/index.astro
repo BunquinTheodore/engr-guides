@@ -11,6 +11,9 @@ import { getImage } from "astro:assets";
 import { asset } from "../components/assets.js";
 import Nav from "../components/Nav.astro";
 import Hero from "../components/Hero.astro";
+import About from "../components/About.astro";
+import Faq from "../components/Faq.astro";
+import PhoneMenu from "../components/PhoneMenu.astro";
 import Calq from "../components/Calq.astro";
 import Calculators from "../components/Calculators.astro";
 import Tools from "../components/Tools.astro";
@@ -18,21 +21,31 @@ import Prints from "../components/Prints.astro";
 import Labs from "../components/Labs.astro";
 import Free from "../components/Free.astro";
 import Contact from "../components/Contact.astro";
-import { description } from "../data/site.js";
+import { description, mapUrl, pages } from "../data/site.js";
 
-const title = "Engr. Guides | Built for Future Engineers and Professionals";
+const title = "Engr. Guides | Calculators, Study Tools, Printing & 3D Printing";
 const url = new URL("/", Astro.site).href;
 const og = new URL("/og.jpg?v=2", Astro.site).href; // raise the number when the picture changes, so chats fetch it again
 const brand = asset("brand-engr");
 const icon = await getImage({ src: brand, width: 64, format: "png" });
 const touch = await getImage({ src: brand, width: 180, format: "png" });
+const sameAs = pages.flatMap((p) => p.links.map((l) => l.url));
+// Only what is known: the print shop's street address, phone and hours are still to come.
 const jsonLd = JSON.stringify({
   "@context": "https://schema.org",
-  "@type": "Organization",
-  name: "Engr. Guides",
-  url,
-  description,
-  logo: og,
+  "@graph": [
+    { "@type": "Organization", name: "Engr. Guides", url, description, logo: new URL(touch.src, Astro.site).href, image: og, sameAs },
+    {
+      "@type": "LocalBusiness",
+      name: "Vertex Prints Alangilan",
+      url: `${url}#prints`,
+      image: og,
+      email: "vertexprintingshop@gmail.com",
+      address: { "@type": "PostalAddress", addressLocality: "Batangas City", addressCountry: "PH" },
+      geo: { "@type": "GeoCoordinates", latitude: 13.7853933, longitude: 121.0733981 },
+      hasMap: mapUrl,
+    },
+  ],
 });
 ---
 
@@ -62,14 +75,17 @@ const jsonLd = JSON.stringify({
   <body>
     <a class="skip sr-only" href="#main">Skip to content</a>
     <Nav />
+    <PhoneMenu />
     <main id="main">
       <Hero />
+      <About />
       <Tools />
       <Calculators />
       <Calq />
       <Prints />
       <Labs />
       <Free />
+      <Faq />
     </main>
     <Contact />
     <span class="ring" aria-hidden="true"></span>

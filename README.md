@@ -34,14 +34,14 @@ npm run e2e      # browser checks on dist/ (needs Google Chrome)
 - The opening screen is one yellow field: ENGR. and GUIDES set
   huge with one CALQ standing in front of them (one line on wide screens,
   stacked on tall ones). The letter measurements are in `sections.css`.
-- The calculators hang on a sideways line (`printline.js`), Get in Touch is a
-  folded booklet (`fold.js`) and the page ends on a dark footer (`foot.js`).
-- Phones (narrower than 768px, or turned sideways) have no bar and no pinned
-  scenes: each product is its own section, the calculator line moves only when
-  swiped, and the footer water and the ribbon are still. The query is `PHONE`
-  in `near.js`, repeated once in `global.css`.
-- From tablets up, study tools are one pinned stage (`Tools.astro`, `tools.js`): a product in
-  front of a giant word, the next colour opening from behind it.
+- The calculators (`Calculators.astro`) and the Get in Touch panels are plain
+  wrapping grids, and the page ends on a dark footer (`foot.js`).
+- About, mission and brands (`About.astro`) and the questions (`Faq.astro`)
+  follow the owner's landing page copy.
+- Phones (narrower than 768px, or turned sideways) have no bar, only a Menu
+  button (`PhoneMenu.astro`), and no pinned scenes. The footer water and the
+  ribbon are still. The query is `PHONE` in `near.js`, repeated in `global.css`.
+- Study tools are plain bands of colour, one product each (`Tools.astro`).
 - Vertex Prints opens with two crossing tapes and ends with one line of facts
   in yellow and black moving left to right (CSS only, `prints.css`).
 - Engr. Labs shows how a print is made, drawn by hand on a 2D canvas with no
@@ -99,13 +99,9 @@ Built this session:
   standing in front, words drift apart on scroll. Short sideways phones work.
 - CALQ photo showcase: pinned scroll scene, one photo and its facts at a time
   (`Showcase.astro`, `showcase.js`).
-- Original Calculators: prints pegged to a line, slide right to left by
-  themselves and with the page scroll, stop on hover or drag (`printline.js`).
-  Scrolling there was 23 fps and is now 60: the swing is set per card, the glow
-  is a tiny canvas instead of a live blur, positions are measured once.
-- Get in Touch: a folded booklet that opens as you scroll, one panel per
-  account, logos in their brand colours as the links (`Contact.astro`,
-  `fold.js`, brand marks from Simple Icons in `src/data/brands.js`).
+- Original Calculators: a plain wrapping grid, every card on screen at once.
+- Get in Touch: one panel per account in a grid, logos in their brand colours
+  as the links (`Contact.astro`, brand marks in `src/data/brands.js`).
 - Footer copied from the Forge project: logo and tagline, then a giant
   ENGR. GUIDES in solid yellow, reflected in water (`Foot.astro`, `foot.js`,
   `water.js`).

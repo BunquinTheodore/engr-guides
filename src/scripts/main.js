@@ -4,9 +4,7 @@ import { initMotion } from "./motion.js";
 import { initSound } from "./sfx.js";
 import { initPointer } from "./pointer.js";
 import { initShowcase } from "./showcase.js";
-import { initTools } from "./tools.js";
 import { initWhenNear } from "./near.js";
-import { initFold } from "./fold.js";
 import { initFoot } from "./foot.js";
 
 initMotion();
@@ -14,8 +12,6 @@ initNav();
 initSound();
 initPointer();
 initShowcase();
-initTools();
-initWhenNear("[data-printline]", async () => (await import("./printline.js")).initPrintline());
 initWhenNear("[data-foot-mark]", async (root) => (await import("./water.js")).initWater(root));
 initWhenNear("[data-ribbon]", async (root) => (await import("./ribbon.js")).initRibbon(root));
 initWhenNear("[data-making]", async (root) => {
@@ -26,7 +22,6 @@ initWhenNear("[data-making]", async (root) => {
     throw error;
   }
 });
-initFold();
 initFoot();
 // After the scenes, which name the colours the bar follows.
 initBar();
