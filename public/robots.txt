@@ -1,4 +1,2 @@
 User-agent: *
 Allow: /
-
-Sitemap: https://engr-guides.vercel.app/sitemap.xml

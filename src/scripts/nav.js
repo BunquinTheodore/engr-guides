@@ -1,22 +1,6 @@
 import { activeIndex } from "./lib.js";
 
 export function initNav() {
-  // The phone menu closes once a place has been chosen.
-  const menu = document.querySelector("[data-phone-menu]");
-  menu?.addEventListener("click", (event) => {
-    if (event.target.closest("a")) menu.open = false;
-  });
-  // And on Escape or a press anywhere else.
-  addEventListener("keydown", (event) => {
-    if (menu?.open && event.key === "Escape") {
-      menu.open = false;
-      menu.querySelector("summary").focus();
-    }
-  });
-  addEventListener("pointerdown", (event) => {
-    if (menu?.open && !menu.contains(event.target)) menu.open = false;
-  });
-
   const links = [...document.querySelectorAll("[data-nav]")];
   // Every section counts, so the marker clears on those without a link.
   const sections = [...document.querySelectorAll("section[id], footer[id]")];

@@ -6,13 +6,13 @@ import { mapUrl } from "../data/site.js";
 // the text below, so they are hidden from screen readers.
 const tapes = [
   { name: "back", words: ["Print", "Photocopy", "Scan", "School supplies"] },
-  { name: "front sun", words: ["Piso Print", "Black and white", "Short and A4"] },
+  { name: "front sun", words: ["Piso Print", "No minimum", "10% discounts"] },
 ];
 // Each run is repeated to fill the tape; it moves by exactly one half and starts over unseen.
 const REPEAT = 4;
 // Each fact with its line drawing on a 24 unit grid: a percent sign, a price tag, a printer, a ruler.
 const facts = [
-  ["10% off for partner organization cardholders, minimum 150 printed or 50 photocopied pages", "M6 19L18 5 M7.5 5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z M16.5 14a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z"],
+  ["No minimum, plus 10% discounts", "M6 19L18 5 M7.5 5a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z M16.5 14a2.5 2.5 0 1 0 0 5a2.5 2.5 0 1 0 0-5z"],
   ["Lower than market price, guaranteed", "M4 4h8l8.5 8.5-8 8L4 12z M8 8h.01"],
   ["Print, photocopy and scan", "M7 9V4h10v5 M7 17H4V9h16v8h-3 M7 14h10v6H7z"],
   ["School supplies", "M3 16L16 3l5 5L8 21z M7 12l2 2 M10 9l3 3 M13 6l2 2"],
@@ -35,11 +35,11 @@ const COPIES = 5;
   </div>
 
   <div class="wrap">
-    <h2 class="sr-only">Vertex Prints: Printing and Photocopying near BatStateU Alangilan</h2>
+    <h2 class="sr-only">Vertex Prints</h2>
     <div class="row prints-row">
       <div class="c5 stack loose prints-who" data-reveal>
         <Logo name="vertex" label="Vertex Prints" width={240} />
-        <p>Right in front of the BatStateU Alangilan gate. Black and white prints start at 1 peso per page for short and A4.</p>
+        <p>Right in front of the BatStateU Alangilan gate.</p>
         <div class="actions">
           <a class="mbtn" href={mapUrl} target="_blank" rel="noopener noreferrer"><span class="mlabel">Find Vertex Prints</span></a>
         </div>
