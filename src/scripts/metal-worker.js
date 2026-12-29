@@ -16,7 +16,8 @@ uniform float time;
 uniform float rim;
 uniform float radius;
 uniform float face;
-uniform vec3 tint;
+uniform vec3 deep;
+uniform vec3 bright;
 
 void main() {
   vec2 half_size = size * .5;
@@ -47,8 +48,7 @@ void main() {
   float plate = clamp(mix(.72, .95, smoothstep(.1, .9, band)) + sheen * .1 + uv.y * .08, .7, .98);
 
   tone = mix(clamp(tone, 0., 1.), plate, inner);
-  // Cast in the colour of the section: from a deep shade of it to nearly white.
-  vec3 metal = mix(tint * .16, mix(tint, vec3(1.), .6), tone);
+  vec3 metal = mix(deep, bright, tone);
   gl_FragColor = vec4(metal * alpha, alpha);
 }`;
 
@@ -92,7 +92,7 @@ function setup(force) {
   gl.enableVertexAttribArray(attribute);
   gl.vertexAttribPointer(attribute, 2, gl.FLOAT, false, 0, 0);
   const uniform = (name) => gl.getUniformLocation(program, name);
-  uniforms = { size: uniform("size"), time: uniform("time"), rim: uniform("rim"), radius: uniform("radius"), face: uniform("face"), tint: uniform("tint") };
+  uniforms = { size: uniform("size"), time: uniform("time"), rim: uniform("rim"), radius: uniform("radius"), face: uniform("face"), deep: uniform("deep"), bright: uniform("bright") };
   canvas.addEventListener("webglcontextlost", () => postMessage({ lost: true }), { once: true });
   return true;
 }
@@ -110,7 +110,9 @@ function paint(job) {
   gl.uniform1f(uniforms.rim, job.rim);
   gl.uniform1f(uniforms.radius, job.radius);
   gl.uniform1f(uniforms.face, job.face);
-  gl.uniform3fv(uniforms.tint, job.tint);
+  // Cast in the colour of the section, from a deep shade of it to nearly white, unless the button names its own metal.
+  gl.uniform3fv(uniforms.deep, job.metal?.deep ?? job.tint.map((part) => part * 0.16));
+  gl.uniform3fv(uniforms.bright, job.metal?.bright ?? job.tint.map((part) => part * 0.4 + 0.6));
   gl.drawArrays(gl.TRIANGLES, 0, 3);
   return { id: job.id, bitmap: canvas.transferToImageBitmap() };
 }

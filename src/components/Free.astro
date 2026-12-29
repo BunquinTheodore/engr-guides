@@ -1,7 +1,8 @@
 ---
-// A ribbon of engineering figures loops through the giant first word of the heading. ribbon.js
+// A ribbon of engineering figures loops through the giant word over the section. ribbon.js
 // draws it on two canvases, one behind the word and one in front, so it really threads through.
-import { freeStuff } from "../data/site.js";
+import { freeLinks, freeStuff } from "../data/site.js";
+import { brands } from "../data/brands.js";
 
 // One line drawing for each entry, on a 24 unit grid.
 const icons = {
@@ -17,7 +18,12 @@ const icons = {
     <canvas class="loop-back" aria-hidden="true" data-ribbon-back></canvas>
     <canvas class="loop-front" aria-hidden="true" data-ribbon-front></canvas>
     <div class="wrap loop-text">
-      <h2><span class="loop-word" data-ribbon-word><span class="loop-mark">Free</span></span> <span class="loop-rest"><span>For</span> <span>Every</span> <span>Student</span></span></h2>
+      {/* Drawn large for the ribbon. The heading under it says the word again, so it is read aloud once. */}
+      <div class="loop-word" aria-hidden="true" data-ribbon-word><span class="loop-mark">Free</span></div>
+      <div class="loop-intro">
+        <h2>Free Engineering Resources and Calculator Techniques</h2>
+        <p>Calculator tutorials, engineering references and solved problem sets, all in one place.</p>
+      </div>
       <dl class="loop-facts" data-reveal>
         {freeStuff.map(([term, value]) => (
           <div>
@@ -29,6 +35,14 @@ const icons = {
           </div>
         ))}
       </dl>
+      <div class="actions">
+        {freeLinks.map((link) => (
+          <a class="mbtn gold" href={link.url} target="_blank" rel="noopener noreferrer">
+            <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" style={`--brand:${brands[link.brand].colour}`}><path d={brands[link.brand].path} /></svg>
+            <span class="mlabel">{link.label}</span>
+          </a>
+        ))}
+      </div>
     </div>
   </div>
 </section>

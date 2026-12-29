@@ -1,0 +1,64 @@
+---
+// The owner's story, mission and brands: a label on the left, the words on the right, ruled apart.
+import { pages } from "../data/site.js";
+
+const facebook = pages[0].links[0].url;
+const brands = [
+  {
+    name: "Engr. Guides",
+    text: "Study tools and original calculators from Canon, Casio and Karce, plus free resources and calculator techniques.",
+    action: "Visit Engr. Guides",
+    href: facebook,
+  },
+  {
+    name: "CALQ PH: Affordable Scientific Calculators",
+    text: "Our own scientific calculator brand. Complete functions and competitive speed at a student-friendly price.",
+    action: "Meet CALQ",
+    href: "#calq",
+  },
+  {
+    name: "Vertex Prints: Printing and Photocopying near BatStateU Alangilan",
+    text: "Printing, photocopying, scanning and school supplies in front of the BatStateU Alangilan gate. Black-and-white prints start at ₱1 per page for short and A4.",
+    action: "Find the shop",
+    href: "#prints",
+  },
+  {
+    name: "ENGR. Labs: Custom 3D Printing in Batangas",
+    text: "Vision into reality. Custom 3D prints, prototypes, school projects and ready-made pieces.",
+    action: "Start a project",
+    href: "#labs",
+  },
+];
+---
+
+<section id="about" class="paper" data-bar="#ffffff">
+  <div class="wrap">
+    <div class="about-row">
+      <p class="about-label">About us</p>
+      <div class="about-text">
+        <h2>About Engr. Guides: It started with a light pad.</h2>
+        <p>In 2021, Engr. Guides began with one product: a light pad for students finishing plates late at night. Students kept telling us what else they needed, so we kept building.</p>
+        <p>Today, we offer original calculators, formula sheets and study tools, along with free resources for engineering students. We’ve also grown into a family of four brands based in Batangas, each solving a different part of student life.</p>
+      </div>
+    </div>
+    <div class="about-row">
+      <p class="about-label">Our mission</p>
+      <div class="about-text">
+        <h2>Make engineering school a little easier.</h2>
+        <p>We create useful, affordable tools and share free resources so students can spend less time searching and more time solving.</p>
+      </div>
+    </div>
+    <div class="about-row" id="brands">
+      <p class="about-label">Our brands</p>
+      <ul class="about-brands">
+        {brands.map((b) => (
+          <li class="about-text">
+            <h3>{b.name}</h3>
+            <p>{b.text}</p>
+            <a class="mbtn" href={b.href} {...(b.href.startsWith("#") ? {} : { target: "_blank", rel: "noopener noreferrer" })}><span class="mlabel">{b.action}</span></a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

@@ -3,6 +3,7 @@
 // (scripts/water.js), with a pale light that follows the pointer (scripts/foot.js).
 import Logo from "./Logo.astro";
 const words = ["ENGR.", "GUIDES"];
+const brands = [["CALQ PH", "#calq"], ["Vertex Prints Alangilan", "#prints"], ["ENGR. Labs", "#labs"]];
 ---
 
 <div class="foot" data-foot data-bar="#1c1a17">
@@ -22,5 +23,17 @@ const words = ["ENGR.", "GUIDES"];
       ))}
     </p>
     <canvas class="foot-water" aria-hidden="true" data-foot-water></canvas>
+  </div>
+  <div class="wrap foot-end caption">
+    {/* Phones have no navbar, so this is their way into the two sections kept off the home page. */}
+    <p class="foot-brands foot-pages">
+      <a href="#about">About</a><span aria-hidden="true">|</span><a href="#faq">FAQ</a>
+    </p>
+    <p class="foot-brands">
+      {brands.map(([name, href], i) => (
+        <Fragment>{i > 0 && <span aria-hidden="true">|</span>}<a href={href}>{name}</a></Fragment>
+      ))}
+    </p>
+    <p>© 2026 Engr. Guides. All rights reserved.</p>
   </div>
 </div>

@@ -22,12 +22,12 @@
     height: 94cqh;
     rotate: -9deg;
   }
-  .hero h1 {
+  .hero .slogan {
     font-size: clamp(1.5rem, 7.4vw, 2rem);
     line-height: 1.12;
     text-wrap: balance;
   }
-  .hero-copy p {
+  .hero .hero-copy h1 {
     font-size: 0.9375rem;
   }
 
@@ -203,6 +203,14 @@
   .leaf.cover h2 {
     font-size: 2.5rem;
     line-height: 1.02;
+  }
+
+  /* ---------- The last lines: the brands on one line, the copyright under them ---------- */
+  .foot-end {
+    font-size: min(0.75rem, 3.6vw);
+  }
+  .foot-brands {
+    gap: 0.6em;
   }
 }
 

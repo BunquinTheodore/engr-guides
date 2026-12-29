@@ -15,11 +15,20 @@ const MAX_RATIO = 2;
 const HOVER_SPEED = 2.2;
 const LOOP_SECONDS = 20 * Math.PI;
 
-/** The colour the button sits on, as three numbers from 0 to 1. Mid-fade it is the colour of that moment. */
-function tintOf(host) {
-  const value = getComputedStyle(host).getPropertyValue("--surface");
+/** A registered colour property as three numbers from 0 to 1, or null when it holds none. */
+function colourOf(host, name) {
+  const value = getComputedStyle(host).getPropertyValue(name);
   const parts = value.startsWith("rgb") ? value.match(/[\d.]+/g).slice(0, 3) : [];
-  return parts.length === 3 ? parts.map((part) => part / 255) : [1, 1, 1];
+  return parts.length === 3 ? parts.map((part) => part / 255) : null;
+}
+/** The colour the button sits on. Mid-fade it is the colour of that moment. */
+const tintOf = (host) => colourOf(host, "--surface") ?? [1, 1, 1];
+
+/** The button's own metal, dark and light end, when its styles name one (.mbtn.gold). */
+function metalOf(host) {
+  const deep = colourOf(host, "--metal-deep");
+  const bright = colourOf(host, "--metal-bright");
+  return deep && bright ? { deep, bright } : null;
 }
 
 function createSurface(host, id) {
@@ -70,6 +79,7 @@ function start(worker) {
         radius: surface.radius * scale,
         face: surface.face,
         tint: tintOf(surface.host),
+        metal: metalOf(surface.host),
       }))
       .filter((job) => job.width > 0 && job.height > 0);
     if (!jobs.length) return;

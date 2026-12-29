@@ -1,6 +1,18 @@
 /* Liquid metal buttons, cast in the colour of the section they sit in (--surface). This still chrome is the first paint and the fallback;
    src/scripts/metal.js lays a flowing canvas over it when WebGL is there. */
 
+/* A button can name its own metal instead of taking the colour of its section. metal.js reads both. */
+@property --metal-deep {
+  syntax: "<color> | none";
+  inherits: false;
+  initial-value: none;
+}
+@property --metal-bright {
+  syntax: "<color> | none";
+  inherits: false;
+  initial-value: none;
+}
+
 .mbtn {
   position: relative;
   isolation: isolate;
@@ -28,6 +40,25 @@
   transition:
     transform 0.12s,
     color 0.25s ease-out;
+}
+/* The brand yellow: the page's own face, and a rim in darker and lighter shades of it. */
+.mbtn.gold {
+  --metal-deep: #8a5a14;
+  --metal-bright: #ffd48f;
+  --face: #ffbc54;
+  --deep: var(--metal-deep);
+  --mid: #e8a031;
+  --pale: var(--metal-bright);
+}
+/* White metal on a face the colour of the dark page under it. */
+.mbtn.white {
+  --metal-deep: #8c8c8c;
+  --metal-bright: #fff;
+  --face: #1c1a17;
+  --deep: var(--metal-deep);
+  --mid: #d0d0d0;
+  --pale: var(--metal-bright);
+  --label-ink: #fff;
 }
 .mbtn.small {
   min-height: 44px;
