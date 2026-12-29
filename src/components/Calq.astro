@@ -1,6 +1,6 @@
 ---
 import Showcase from "./Showcase.astro";
-import { calqSold } from "../data/site.js";
+import { calqSold, proofs } from "../data/site.js";
 ---
 
 <section id="calq" class="paper" data-bar="#ffffff">
@@ -10,8 +10,11 @@ import { calqSold } from "../data/site.js";
 
   <div class="wrap">
     <div class="sold" data-count={calqSold.count} data-reveal>
-      <p class="term">{calqSold.label}</p>
       <p class="figure"><span data-count-out>{calqSold.count.toLocaleString("en-US")}+</span></p>
+      <p class="fact">{calqSold.label}</p>
+      <ul class="proofs">
+        {proofs.map((proof) => <li class="fact">{proof}</li>)}
+      </ul>
     </div>
   </div>
 </section>

@@ -4,7 +4,6 @@ export function initNav() {
   const links = [...document.querySelectorAll("[data-nav]")];
   // Every section counts, so the marker clears on those without a link.
   const sections = [...document.querySelectorAll("section[id], footer[id]")];
-  const ids = sections.map((s) => s.id);
   const bar = document.querySelector(".nav nav");
   const line = document.querySelector(".nav-line");
   let current = "";
@@ -22,8 +21,10 @@ export function initNav() {
   const update = () => {
     queued = false;
     const atBottom = innerHeight + scrollY >= document.documentElement.scrollHeight - 2;
-    const tops = sections.map((s) => s.getBoundingClientRect().top);
-    const id = ids[activeIndex(tops, innerHeight, atBottom)];
+    // A section that is closed (About, until it is opened) has no place on the page.
+    const shown = sections.filter((s) => s.getClientRects().length);
+    const tops = shown.map((s) => s.getBoundingClientRect().top);
+    const id = shown[activeIndex(tops, innerHeight, atBottom)]?.id;
     if (id === current) return;
     current = id;
     for (const link of links) {
@@ -40,6 +41,8 @@ export function initNav() {
   };
 
   addEventListener("scroll", queue, { passive: true });
+  // Opening or closing About can swap what is on screen without any scroll.
+  addEventListener("hashchange", queue);
   addEventListener("resize", () => {
     queue();
     moveLine();

@@ -83,14 +83,21 @@
   display: grid;
   gap: 10px;
 }
+/* The search heading reads as the line under the slogan, which stays the big one. */
 .hero h1 {
+  max-width: 44ch;
+  font: 400 clamp(0.8125rem, 0.74rem + 0.35vw, 1rem) / 1.5 var(--text);
+  letter-spacing: normal;
+  text-box: normal;
+}
+.hero .slogan {
   font-size: clamp(1.0625rem, 0.82rem + 1.1vw, 1.625rem);
   line-height: 1.2;
 }
-.hero-copy p {
-  max-width: 44ch;
-  font-size: clamp(0.8125rem, 0.74rem + 0.35vw, 1rem);
-  line-height: 1.5;
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }
 @media (max-width: 767px) {
   .hero {
@@ -117,7 +124,7 @@
     align-items: center;
   }
   .hero .word {
-    --fs: min(100cqw / 6.897, (max(100svh - var(--nav), var(--hero-min, 520px)) - 150px) / 2.7);
+    --fs: min(100cqw / 6.897, (max(100svh - var(--nav), var(--hero-min, 520px)) - 180px) / 2.7);
     font-size: var(--fs);
   }
   .hero .engr {
@@ -130,17 +137,32 @@
   .calc {
     container-type: normal;
     flex: none;
-    width: calc(0.568 * min(100cqw / 6.897, (max(100svh - var(--nav), var(--hero-min, 520px)) - 150px) / 2.7));
-    height: calc(2.5 * min(100cqw / 6.897, (max(100svh - var(--nav), var(--hero-min, 520px)) - 150px) / 2.7));
+    width: calc(0.568 * min(100cqw / 6.897, (max(100svh - var(--nav), var(--hero-min, 520px)) - 180px) / 2.7));
+    height: calc(2.5 * min(100cqw / 6.897, (max(100svh - var(--nav), var(--hero-min, 520px)) - 180px) / 2.7));
   }
   .unit {
     top: 0;
     height: 100%;
   }
 }
+/* Wide screens: the buttons stand beside the text, so the name above keeps its size. */
+@media (min-width: 900px) and (min-aspect-ratio: 5/4) {
+  .hero-copy {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 24px;
+  }
+  .hero-copy > :not(.hero-actions) {
+    grid-column: 1;
+  }
+  .hero-actions {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: end;
+  }
+}
 /* From here the subheading fits on one line. */
 @media (min-width: 1200px) and (min-aspect-ratio: 5/4) {
-  .hero-copy p {
+  .hero h1 {
     max-width: none;
   }
 }
@@ -341,15 +363,31 @@
     inset: 0 0 0 50%;
   }
 }
-/* The figure and its label stand on one baseline. */
+/* The figure over its label, then the other facts in the same type. */
 .sold {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
-  align-items: baseline;
-  gap: 16px var(--gutter);
+  row-gap: 22px;
   margin-top: clamp(40px, 6vw, 72px);
-  padding: 28px 0;
+  padding-block: clamp(36px, 5vw, 60px);
   border-block: var(--rule);
+}
+/* 3.9 is the figure's width in ems, so it fills the measure it stands in. */
+.sold .figure {
+  margin-left: -0.02em; /* the 1 has a small side bearing */
+  font-size: calc((100vw - 2 * var(--edge)) / 3.9);
+  white-space: nowrap;
+}
+.sold .fact {
+  font: 600 clamp(1.25rem, 2.2vw, 1.75rem) / 1.2 var(--display);
+  letter-spacing: -0.01em;
+  text-box: trim-both cap alphabetic;
+}
+.sold .proofs {
+  display: grid;
+  gap: 22px;
+  margin-top: 22px;
+  list-style: none;
 }
 
 /* ---------- Calculators ---------- */
@@ -577,6 +615,30 @@
   font-size: 0.875rem;
   line-height: 1.5;
 }
+.leaf-hours span {
+  display: block;
+}
+.leaf-hours,
+.leaf-send {
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+.leaf-send ul {
+  margin: 0;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+/* Close lines for a mouse; on touch screens each link grows to a 44px target. */
+.leaf-send a {
+  display: inline-block;
+  padding-block: 3px;
+  overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .leaf-send a {
+    padding-block: 13px;
+  }
+}
 .page-links {
   display: flex;
   gap: 6px;
@@ -789,6 +851,41 @@ footer {
   -webkit-background-clip: text;
   background-clip: text;
 }
+/* The last lines: the brands on the left edge of the grid, the copyright on the right. */
+.foot-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  column-gap: var(--gutter);
+  margin-top: 24px;
+}
+.foot-brands {
+  display: flex;
+  align-items: center;
+  gap: 0.75em;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.foot-brands a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.foot-brands a:hover {
+  text-decoration: underline;
+}
+/* Shown only where the navbar is not: the same query as the one that hides it (global.css). */
+.foot-pages {
+  display: none;
+}
+@media (max-width: 767px), (pointer: coarse) and (max-height: 500px) {
+  .foot-pages {
+    display: flex;
+    flex-basis: 100%;
+  }
+}
 
 @media (max-width: 599px) {
   .foot-word {
@@ -807,17 +904,21 @@ footer {
   }
 }
 
-@media (min-width: 900px) {
+/* Two halves of one height: the first fact meets the top of the figure, the last one shares
+   the label's baseline. */
+@media (min-width: 600px) {
   .sold {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(22px, 2.4vw, 32px) var(--gutter);
   }
   .sold .figure {
-    grid-column: 1 / span 6;
-    grid-row: 1;
+    font-size: min(8.5rem, (50vw - var(--edge) - var(--gutter) / 2) / 3.9);
   }
-  .sold .term {
-    grid-column: 7 / -1;
-    grid-row: 1;
+  .sold .proofs {
+    grid-area: 1 / 2 / span 2;
+    align-content: space-between;
+    gap: 0;
+    margin-top: 0;
   }
 }
 
@@ -828,7 +929,7 @@ footer {
   .unit {
     --over: 3cqw;
   }
-  .hero-copy p {
+  .hero .hero-copy h1 {
     font-size: 0.875rem;
   }
   /* Short covers: five accounts should not take five screens to pass. */
@@ -853,4 +954,54 @@ footer {
   .pinned .sc-info .specs > div {
     padding-block: 8px;
   }
+}
+
+/* ---------- About ---------- */
+.about-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px var(--gutter);
+  padding-block: clamp(28px, 4vw, 48px);
+  border-top: var(--rule);
+}
+.about-row:last-child {
+  border-bottom: var(--rule);
+}
+.about-label {
+  font-weight: 600;
+}
+.about-text {
+  display: grid;
+  gap: 14px;
+  justify-items: start;
+}
+.about-text h2 {
+  font-size: clamp(1.4rem, 2.4vw, 2rem);
+  line-height: 1.2;
+}
+.about-brands {
+  display: grid;
+  gap: 32px;
+  list-style: none;
+}
+@media (min-width: 900px) {
+  .about-row {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+  }
+  .about-label {
+    grid-column: 1 / span 4;
+  }
+  .about-row > :not(.about-label) {
+    grid-column: 5 / -1;
+  }
+}
+/* The FAQ label is a heading for screen readers, set like the other row labels. */
+h2.about-label {
+  font: 600 1rem/1.65 var(--text);
+}
+
+/* About and FAQ are opened from the bar, not passed on the way down the page. */
+#about:not(:target):not(:has(:target)),
+#faq:not(:target) {
+  display: none;
 }

@@ -59,5 +59,7 @@ export function initBar() {
   for (const e of marked) changed.observe(e, { attributes: true, attributeFilter: ["data-bar"] });
   addEventListener("scroll", queue, { passive: true });
   addEventListener("resize", queue);
+  // Opening or closing About or FAQ swaps what is under the bar without any scroll.
+  addEventListener("hashchange", queue);
   update();
 }

@@ -1,15 +1,17 @@
 // Most claims here come from the brand posters and promo video. The booklet bios and CALQ photo captions were written during the redesign and need the owner to confirm them.
 
 export const description =
-  "Engr. Guides supplies engineering students near BatStateU Alangilan: CALQ and branded scientific calculators, formula sheets, light pads, piso printing and 3D printing.";
+  "Tools for engineering students in the Philippines: calculators, formula sheets, printing and 3D printing. Home of CALQ, Vertex Prints and ENGR. Labs.";
 
 export const sections = [
   { id: "home", label: "Home", short: "Home" },
+  { id: "about", label: "About", short: "About" },
   { id: "tools", label: "Study tools", short: "Tools" },
   { id: "calculators", label: "Calculators", short: "Shop" },
   { id: "calq", label: "CALQ", short: "CALQ" },
   { id: "prints", label: "Vertex Prints", short: "Print" },
-  { id: "labs", label: "Engr. Labs", short: "Labs" },
+  { id: "labs", label: "ENGR. Labs", short: "Labs" },
+  { id: "faq", label: "FAQ", short: "FAQ" },
   { id: "contact", label: "Contact", short: "Contact" },
 ];
 
@@ -45,12 +47,13 @@ export const calqShowcase = [
 ];
 
 export const calculators = [
-  { name: "Casio 570ES Plus 2nd Ed", image: "casio-570es", facts: ["417 functions", "1 year warranty", "Pink, black and blue", "Free Gdrive of engineering resources"] },
+  { name: "Casio 570ES Plus 2nd Edition", image: "casio-570es", facts: ["417 functions", "1 year warranty", "Pink, black and blue", "Free Gdrive of engineering resources"] },
   { name: "Casio fx-991CW", image: "casio-991cw", facts: ["540+ functions", "1 year warranty", "Solar and battery powered", "Free Gdrive of engineering resources"] },
-  { name: "Canon F-789SGA", image: "canon-789", facts: ["605 functions", "6 months warranty", "PRC approved", "Free printed formula sheets"] },
+  { name: "Canon F-789SGA", image: "canon-789", facts: ["605 functions", "6 months warranty", "Allowed by PRC with transparent casing", "Free printed formula sheets"] },
   { name: "Canon F-789SGA II", image: "canon-789-ii", facts: ["605 functions", "6 months warranty", "PRC approval pending", "Free printed formula sheets"] },
   { name: "Canon F-989X", image: "canon-989x", facts: ["700+ functions", "6 months warranty", "Free printed formula sheets", "Free Gdrive of engineering resources"] },
   { name: "Karce KC-S991", image: "karce-s991", facts: ["417 functions", "1 year warranty", "PRC approved", "Comes with a book"] },
+  { name: "CALQ EG-991EX", image: "calq-black", facts: ["Our own brand", "Black or pink", "Cases in black, yellow and beige", "Not on the PRC list yet"] },
 ];
 
 export const caseColours = [
@@ -60,6 +63,8 @@ export const caseColours = [
 ];
 
 export const calqSold = { label: "Calculators sold", count: 10000 };
+/** The rest of the proof strip, beside the count. */
+export const proofs = ["Since 2021", "45K Facebook followers", "4 brands, 1 family"];
 
 export const keychains = [
   { image: "keychain-engr", alt: "Black and pink ENGR. keychains held with a set of keys", text: "ENGR. keychain, lightweight and durable" },
@@ -79,6 +84,13 @@ const social = (facebook, instagram) => [
   { label: "Instagram", url: `https://www.instagram.com/${instagram}/` },
 ];
 
+// Vertex Prints: shown in the print section, on its contact card and in the data search engines read.
+export const shopEmail = "vertexprintingshop@gmail.com";
+export const shopHours = [
+  { days: "Monday to Saturday", short: "Mon to Sat", time: "6:00 AM to 6:00 PM", dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], opens: "06:00", closes: "18:00" },
+  { days: "Sunday", short: "Sunday", time: "7:00 AM to 7:00 PM", dayOfWeek: "Sunday", opens: "07:00", closes: "19:00" },
+];
+
 // One panel each in the Get in Touch booklet. Follower counts are from the Facebook pages on
 // 17 Dec 2026 and will need a refresh now and then; the CALQ and Labs lines are their own bios.
 export const pages = [
@@ -96,6 +108,11 @@ export const pages = [
     label: "Print shop", name: "Vertex Prints Alangilan", handle: "@vertexprintsalangilan", followers: "",
     bio: "Printing and school supplies right outside the BatStateU Alangilan gate.",
     avatar: "logo-vertex", cover: "logo-vertex", cutout: true, stage: "#ECECEA", links: social("vertex.prints.alangilan", "vertexprintsalangilan"),
+    hours: shopHours,
+    send: [
+      { label: shopEmail, url: `mailto:${shopEmail}` },
+      { label: "Messenger", url: "https://m.me/vertex.prints.alangilan" },
+    ],
   },
   {
     label: "3D printing", name: "ENGR. Labs", handle: "@engr.labs", followers: "281 followers on Facebook",
@@ -103,7 +120,7 @@ export const pages = [
     avatar: "logo-labs", cover: "labs-prints", cutout: false, stage: "#004AF5", links: social("engr.labs3d", "engr.labs"),
   },
   {
-    label: "Shop online", name: "Order from Us", handle: "Shopee and TikTok Shop", followers: "",
+    label: "Shop online", name: "Shop with Us", handle: "Shopee and TikTok Shop", followers: "",
     bio: "Calculators and study tools on Shopee and TikTok Shop.",
     avatar: "logo-engr", cover: "calq-black-angle", cutout: true, stage: "#FFBC54",
     links: [
@@ -111,6 +128,14 @@ export const pages = [
       { label: "TikTok Shop", url: "https://vt.tiktok.com/ZS95ce7pjkQJ5-B5ajq/" },
     ],
   },
+];
+
+// The two buttons in the free resources section. There is no public Gdrive or video link yet, so
+// both open the Engr. Guides Facebook page. Put the real addresses here when there are some.
+const facebookPage = pages[0].links[0].url;
+export const freeLinks = [
+  { label: "Open the Gdrive", brand: "Google Drive", url: facebookPage },
+  { label: "Watch tutorials", brand: "YouTube", url: facebookPage },
 ];
 
 export const mapUrl =

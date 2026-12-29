@@ -129,7 +129,7 @@ for (const size of SIZES) {
   await check(`${size.name}: the whole first screen shows, nothing under the bar`, async () => {
     const boxes = await page.evaluate(() => {
       const box = (e) => e && e.offsetParent !== null && e.getBoundingClientRect().toJSON();
-      const nodes = [...document.querySelectorAll(".hero .word, .hero h1, .hero .hero-copy p, .hero img")];
+      const nodes = [...document.querySelectorAll(".hero .word, .hero h1, .hero .slogan, .hero .hero-actions, .hero img")];
       return {
         items: nodes.map((n) => ({ name: n.alt || n.textContent.trim().slice(0, 24), ...box(n) })),
         nav: box(document.querySelector(".nav")),
@@ -447,7 +447,7 @@ for (const size of SIZES) {
   });
   await check(`${size.name}: every section meets the next without an empty band`, async () => {
     const bands = await page.evaluate(() => {
-      const blocks = [...document.querySelectorAll("main > section, #contact > .fold, .foot")].map((e) => [e.id || e.className, e.getBoundingClientRect()]);
+      const blocks = [...document.querySelectorAll("main > section, #contact > .fold, .foot")].filter((e) => e.getClientRects().length).map((e) => [e.id || e.className, e.getBoundingClientRect()]);
       const strip = document.querySelector(".facts-line").getBoundingClientRect().bottom;
       return [
         ...blocks.slice(1).map(([name, box], i) => [name, Math.round(box.top - blocks[i][1].bottom)]),
@@ -463,32 +463,26 @@ for (const size of SIZES) {
     });
     assert.ok(gap >= 12 && gap <= 48, `the text starts ${Math.round(gap)}px under the tapes`);
   });
-  await check(`${size.name}: the words of Free line up with its four entries`, async () => {
-    const gaps = await page.evaluate(() => {
-      const words = [...document.querySelectorAll(".loop-rest > span")].map((e) => e.getBoundingClientRect());
-      const style = getComputedStyle(document.querySelector(".loop-rest > span"));
-      const pen = document.createElement("canvas").getContext("2d");
-      pen.font = `700 ${style.fontSize} ${style.fontFamily}`;
-      const icon = document.querySelector(".loop-facts svg").getBoundingClientRect();
-      const last = [...document.querySelectorAll(".loop-facts dd")].at(-1).getBoundingClientRect();
+  await check(`${size.name}: the four free entries stand evenly between the heading and the two buttons`, async () => {
+    const found = await page.evaluate(() => {
+      const box = (e) => e.getBoundingClientRect();
+      const count = (list, side) => new Set(list.map((e) => Math.round(e[side]))).size;
+      const entries = [...document.querySelectorAll(".loop-facts > div")].map(box);
+      const buttons = [...document.querySelectorAll(".loop-text .mbtn")];
+      const [intro, facts, actions] = [".loop-intro", ".loop-facts", ".loop-text .actions"].map((s) => box(document.querySelector(s)));
+      const middle = (left, right) => (left + right) / 2;
+      const wrap = box(document.querySelector(".loop-text"));
       return {
-        rows: new Set(words.map((w) => Math.round(w.top))).size,
-        // Visible ink: the top of the F against the top of the first drawing, then the two baselines.
-        top: words[0].bottom - pen.measureText("F").actualBoundingBoxAscent - (icon.top + (4.2 / 24) * icon.height),
-        bottom: words[2].bottom - last.bottom,
-        // From the longest text of the left column to the right one.
-        middle: document.querySelectorAll(".loop-facts > div")[1].getBoundingClientRect().left - Math.max(...[0, 2].flatMap((i) => [...document.querySelectorAll(".loop-facts > div")[i].children].map((e) => {
-          const range = document.createRange();
-          range.selectNodeContents(e);
-          return range.getBoundingClientRect().right;
-        }))),
+        layout: [count(entries, "left"), count(entries, "top")],
+        labels: buttons.map((e) => e.textContent.trim()),
+        ordered: intro.bottom < facts.top && facts.bottom < actions.top,
+        off: middle(box(buttons[0]).left, box(buttons.at(-1)).right) - middle(wrap.left, wrap.right),
       };
     });
-    assert.equal(gaps.rows, 3, "the words do not stand on three lines");
-    if (size.width < 600) return;
-    assert.ok(gaps.middle >= 24 && gaps.middle <= 72, `the two columns of entries are ${Math.round(gaps.middle)}px apart`);
-    assert.ok(Math.abs(gaps.top) <= 1.5, `the tops are ${gaps.top.toFixed(1)}px apart`);
-    assert.ok(Math.abs(gaps.bottom) <= 1.5, `the feet are ${gaps.bottom.toFixed(1)}px apart`);
+    assert.deepEqual(found.layout, size.width < 600 ? [1, 4] : size.width < 900 ? [2, 2] : [4, 1]);
+    assert.deepEqual(found.labels, ["Open the Gdrive", "Watch tutorials"]);
+    assert.ok(found.ordered, "the heading, the entries and the buttons are out of order");
+    if (size.width >= 600) assert.ok(Math.abs(found.off) <= 1, `the buttons are ${found.off.toFixed(1)}px off the middle`);
   });
   await check(`${size.name}: the chess set photo is simply there`, async () => {
     const chess = await page.evaluate(() => {
@@ -534,7 +528,7 @@ for (const size of SIZES) {
     await page.waitForFunction(() => document.querySelector(".loop.ready"));
     await page.waitForTimeout(2400);
     const state = await page.evaluate(async () => {
-      const canvases = [...document.querySelectorAll(".loop canvas")];
+      const canvases = [...document.querySelectorAll(".loop > canvas")];
       const picture = () => canvases.map((c) => c.toDataURL());
       const before = picture();
       await new Promise((done) => setTimeout(done, 300));
@@ -589,7 +583,7 @@ for (const size of SIZES) {
       const track = document.querySelector("#calculators .shelf");
       track.closest("section").dataset.plHold = "";
       const cards = [...track.children].filter((e) => !e.hasAttribute("aria-hidden"));
-      if (cards.length !== 6) problems.push(`${cards.length} cards`);
+      if (cards.length !== 7) problems.push(`${cards.length} cards`);
       for (const [i, card] of cards.entries()) {
         track.classList.add("dragging");
         track.scrollTo({ left: card.offsetLeft + card.offsetWidth / 2 - track.clientWidth / 2, behavior: "instant" });
@@ -673,12 +667,12 @@ for (const size of SIZES) {
       const problems = [];
       const visible = (e) => e.offsetParent !== null;
       const wrapOf = (e) => e.closest("section, footer, .nav").querySelector(".wrap").getBoundingClientRect();
-      const lefts = [".head:not(.head-mid) h2", ".kit-top .head > :first-child", ".kit-facts", ".loop-rest", ".prints-who", ".making-steps", ".labs-who", ".sold", ".nav .brand"];
+      const lefts = [".head:not(.head-mid) h2", ".kit-top .head > :first-child", ".kit-facts", ".loop-intro", ".prints-who", ".making-steps", ".labs-who", ".sold", ".nav .brand"];
       const rights = [".nav .mbtn", ".works", ".works .past img", ".prints-what", ".making-steps", ".loop-facts", ".sold"];
       if (desktop) {
         // The shared column lines: halves and their subdivisions.
         const line = (n) => (wrapOf(document.querySelector("#calq")).width + 24) * (n / 12);
-        const starts = { ".sold .term": 6, "#labs .works .chess": 4, ".kit-top .head > p:not(.one-line)": 6, ".prints-what": 5, ".loop-facts": 4 };
+        const starts = { ".sold .proofs .fact": 6, "#labs .works .chess": 4, ".kit-top .head > p:not(.one-line)": 6, ".prints-what": 5, ".loop-facts": 0 };
         for (const [selector, columns] of Object.entries(starts)) {
           [...document.querySelectorAll(selector)].forEach((e, i) => {
             const want = line([columns].flat()[i % [columns].flat().length]);
@@ -847,7 +841,8 @@ for (const size of SIZES) {
       return { problems, colours: seen.size };
     });
     assert.deepEqual(report.problems, []);
-    assert.ok(report.colours >= 7, `only ${report.colours} colours of the bar were seen`);
+    // The taller footer reaches the bar on a laptop, so the fold beige is not seen at the end there.
+    assert.ok(report.colours >= 6, `only ${report.colours} colours of the bar were seen`);
   });
   await check(`${size.name}: text on yellow is black`, async () => {
     const light = await page.evaluate(() =>
@@ -940,7 +935,8 @@ for (const size of SIZES) {
     const small = await page.evaluate(() =>
       [...document.querySelectorAll("a, button")]
         .filter((e) => e.offsetParent && !e.classList.contains("skip"))
-        .filter((e) => e.getBoundingClientRect().height < 44)
+        // The two "send files" lines sit close together for a mouse (24px is enough there).
+        .filter((e) => e.getBoundingClientRect().height < (e.closest(".leaf-send, .prints-send") && !matchMedia("(pointer: coarse)").matches ? 24 : 44))
         .map((e) => `${e.textContent.trim()} ${Math.round(e.getBoundingClientRect().height)}`),
     );
     assert.deepEqual(small, []);
@@ -967,6 +963,23 @@ for (const mode of [{ name: "reduced motion", reducedMotion: "reduce" }, { name:
       all.filter((e) => getComputedStyle(e).transform !== "none").map((e) => e.className || e.alt),
     );
     assert.deepEqual(moved, []);
+  });
+  await context.close();
+}
+
+// About and FAQ are off the home page until a link opens them, so the checks above skip them.
+{
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await context.newPage();
+  await page.goto(`${base}/`, { waitUntil: "load" });
+  await check("About, FAQ and the brand buttons open from their links and fit the phone", async () => {
+    for (const [hash, section] of [["about", "#about"], ["brands", "#about"], ["faq", "#faq"]]) {
+      await page.evaluate((h) => (location.hash = h), hash);
+      assert.ok(await page.locator(section).isVisible(), `#${hash} did not open ${section}`);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), 0, `#${hash} widens the page`);
+    }
+    await page.evaluate(() => (location.hash = "home"));
+    assert.ok(!(await page.locator("#faq").isVisible()), "FAQ stayed open on the home page");
   });
   await context.close();
 }

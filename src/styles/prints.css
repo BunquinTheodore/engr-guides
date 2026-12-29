@@ -150,3 +150,30 @@
     transform: translateX(-20%);
   }
 }
+
+/* Where to send files: one bulleted line each. */
+.prints-send ul {
+  margin: 0;
+  padding-left: 1.2em;
+  list-style: disc;
+}
+/* Close lines for a mouse; on touch screens each link grows to a 44px target. May wrap on small phones. */
+.prints-who .mail {
+  display: inline-block;
+  padding-block: 3px;
+  overflow-wrap: anywhere;
+}
+@media (pointer: coarse) {
+  .prints-who .mail {
+    padding-block: 12px;
+  }
+}
+/* The address, hours and send lines read as one close block. */
+.prints-hours {
+  display: block;
+}
+.prints-info {
+  display: grid;
+  gap: 8px;
+  line-height: 1.4;
+}

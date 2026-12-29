@@ -46,7 +46,7 @@ npm run e2e      # browser checks on dist/ (needs Google Chrome)
   in yellow and black moving left to right (CSS only, `prints.css`).
 - Engr. Labs shows how a print is made, drawn by hand on a 2D canvas with no
   library (`making.js`, `making-draw.js`, `making-steps.js`).
-- Free for Every Student has a ribbon looping through the word
+- The free resources section has a ribbon looping through the word Free
   (`ribbon.js`, `ribbon-figures.js`). Both canvas scenes load only when near.
 - The bar wears the colour of what is under it (`bar.js`),
   and every metal button is cast in the colour of its section (`--surface`).

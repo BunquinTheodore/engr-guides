@@ -25,7 +25,7 @@ import { brands } from "../data/brands.js";
           <h2>Get in Touch</h2>
           <p>One family, built for future engineers and professionals. Message us on Facebook or Instagram, or order on Shopee and TikTok Shop.</p>
           <div class="actions">
-            <a class="mbtn" href={mapUrl} target="_blank" rel="noopener noreferrer"><span class="mlabel">Find Vertex Prints</span></a>
+            <a class="mbtn white" href={mapUrl} target="_blank" rel="noopener noreferrer"><span class="mlabel">Find Vertex Prints</span></a>
           </div>
         </div>
         {pages.map((p) => (
@@ -40,6 +40,17 @@ import { brands } from "../data/brands.js";
               <p class="leaf-handle">{p.handle}</p>
               {p.followers && <p class="leaf-followers">{p.followers}</p>}
               <p class="leaf-bio">{p.bio}</p>
+              {p.hours && <p class="leaf-hours">{p.hours.map((h) => <span>{h.short} | <strong>{h.time}</strong></span>)}</p>}
+              {p.send && (
+                <div class="leaf-send">
+                  <p>Send files to print:</p>
+                  <ul>
+                    {p.send.map((s) => (
+                      <li><a href={s.url} {...(s.url.startsWith("https:") && { target: "_blank", rel: "noopener noreferrer" })}>{s.label.split("@")[0]}{s.label.includes("@") && <><wbr />@{s.label.split("@")[1]}</>}</a></li>
+                    ))}
+                  </ul>
+                </div>
+              )}
               <div class="page-links">
                 {p.links.map((l) => (
                   <a class="social" href={l.url} target="_blank" rel="noopener noreferrer" title={l.label} style={`--brand:${brands[l.label].colour}`} aria-label={`${l.label}, ${p.name} (opens in a new tab)`}>

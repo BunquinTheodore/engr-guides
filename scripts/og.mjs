@@ -26,7 +26,7 @@ img{position:absolute;height:${CALC_HEIGHT}px;filter:drop-shadow(0 22px 26px rgb
 .black{right:250px;top:36px;rotate:-9deg}
 .pink{right:52px;top:78px;rotate:8deg}
 </style>
-<div class="words"><h1>ENGR.<br>GUIDES</h1><p>Built for Future Engineers<br>and Professionals</p></div>
+<div class="words"><h1>ENGR.<br>GUIDES</h1><p>Calculators, Study Tools,<br>Printing &amp; 3D Printing</p></div>
 <img class="black" src="${await photo("calq-black")}"><img class="pink" src="${await photo("calq-pink")}">`;
 
 const browser = await chromium.launch({ channel: "chrome" });
