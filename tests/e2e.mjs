@@ -144,25 +144,26 @@ for (const size of SIZES) {
       assert.ok(item.left >= 0 && item.right <= size.width, `${item.name} leaves the screen sideways`);
     }
   });
-  await check(`${size.name}: the calculator stands in front of the name, on a yellow field`, async () => {
+  await check(`${size.name}: the logo stands in front of the name, on a yellow field`, async () => {
+    assert.equal(await page.locator(".hero-mark img").getAttribute("alt"), "Engineer Guides logo");
     const g = await page.evaluate(() => {
       const rect = (s) => document.querySelector(s).getBoundingClientRect().toJSON();
-      return { img: rect(".hero .calc img"), hero: rect(".hero"), wrap: rect(".hero .wrap"), engr: rect(".hero .engr"), guides: rect(".hero .guides"), across: getComputedStyle(document.querySelector(".hero-mark")).display === "flex", z: getComputedStyle(document.querySelector(".hero .calc")).zIndex };
+      return { img: rect(".hero .emblem img"), hero: rect(".hero"), wrap: rect(".hero .wrap"), engr: rect(".hero .engr"), guides: rect(".hero .guides"), across: getComputedStyle(document.querySelector(".hero-mark")).display === "flex", z: getComputedStyle(document.querySelector(".hero .emblem")).zIndex };
     });
     assert.equal(g.across, size.width >= 600 && size.width / size.height >= 1.25, "one line on wide screens, stacked on tall ones");
-    assert.equal(g.z, "1", "the calculator is not above the words");
+    assert.equal(g.z, "1", "the logo is not above the words");
     const middle = (g.img.left + g.img.right) / 2;
     if (g.across) {
-      assert.ok(g.img.left < g.engr.right && g.img.right > g.guides.left, "the calculator does not overlap both words");
-      assert.ok(Math.abs(middle - (g.engr.right + g.guides.left) / 2) <= g.img.width * 0.08, "the calculator is not over the space between the words");
+      assert.ok(g.img.left < g.engr.right && g.img.right > g.guides.left, "the logo does not overlap both words");
+      assert.ok(Math.abs(middle - (g.engr.right + g.guides.left) / 2) <= g.img.width * 0.08, "the logo is not over the space between the words");
       assert.ok(Math.abs(g.engr.top - g.guides.top) <= 2, "the two words do not stand on one line");
     } else if (size.width < 600) {
-      // The phone design: the name reads whole, with the calculator under it.
-      assert.ok(g.img.top >= g.guides.bottom - 8, "the calculator covers the name");
-      assert.ok(Math.abs(middle - (g.wrap.left + g.wrap.right) / 2) <= 4, "the calculator is not centred");
+      // The phone design: the name reads whole, with the logo under it.
+      assert.ok(g.img.top >= g.guides.bottom - 8, "the logo covers the name");
+      assert.ok(Math.abs(middle - (g.wrap.left + g.wrap.right) / 2) <= 4, "the logo is not centred");
     } else {
-      assert.ok(g.img.top < g.engr.bottom && g.img.bottom > g.guides.top, "the calculator does not overlap both words");
-      assert.ok(Math.abs(middle - (g.wrap.left + g.wrap.right) / 2) <= 2, "the calculator is not centred");
+      assert.ok(g.img.top < g.engr.bottom && g.img.bottom > g.guides.top, "the logo does not overlap both words");
+      assert.ok(Math.abs(middle - (g.wrap.left + g.wrap.right) / 2) <= 2, "the logo is not centred");
     }
     const pixel = await pixelReader(page, size.touch ? 2 : 1);
     for (const [x, y] of [[4, g.hero.top + 8], [size.width - 4, g.hero.top + 8]]) assert.ok(isColour(pixel(x, y), SUN), `the opening screen is not yellow at ${x},${Math.round(y)}`);
@@ -171,7 +172,7 @@ for (const size of SIZES) {
     assert.equal(await page.evaluate(() => window.__audio), 0);
   });
 
-  // The opening scene comes apart as it scrolls away: the words move out and the calculator rises.
+  // The opening scene comes apart as it scrolls away: the words move out and the logo rises.
   await check(`${size.name}: the opening scene moves on scroll and stays inside the screen`, async () => {
     const at = async (share) => {
       await page.evaluate((s) => scrollTo({ top: document.querySelector(".hero").offsetHeight * s, behavior: "instant" }), share);
@@ -185,11 +186,12 @@ for (const size of SIZES) {
           range.selectNodeContents(e);
           return range.getBoundingClientRect();
         };
-        const pieces = [".hero .engr", ".hero .guides", ".hero .calc img"].map(x);
+        const pieces = [".hero .engr", ".hero .guides", ".hero .emblem img"].map(x);
         return { pieces: pieces.map((p) => [p.left, p.right]), scroll: document.documentElement.scrollWidth, inner: document.documentElement.clientWidth };
       });
     };
     const rest = await at(0);
+    assert.equal(await page.locator(".hero .emblem").evaluate((e) => getComputedStyle(e).animationName), "rise", "the logo does not rise on scroll");
     for (const share of [0.25, 0.5, 0.75]) {
       const now = await at(share);
       assert.ok(now.scroll <= now.inner, `the page is ${now.scroll - now.inner}px too wide with the opening ${share * 100}% scrolled away`);
@@ -959,7 +961,7 @@ for (const mode of [{ name: "reduced motion", reducedMotion: "reduce" }, { name:
   if (options.reducedMotion) await check(`${name}: the opening scene and the photos stay put on scroll`, async () => {
     await page.evaluate(() => scrollTo({ top: 400, behavior: "instant" }));
     await page.waitForTimeout(400);
-    const moved = await page.locator(".hero .word, .hero .calc, .hero .unit, .sc-photo").evaluateAll((all) =>
+    const moved = await page.locator(".hero .word, .hero .emblem, .hero .unit, .sc-photo").evaluateAll((all) =>
       all.filter((e) => getComputedStyle(e).transform !== "none").map((e) => e.className || e.alt),
     );
     assert.deepEqual(moved, []);

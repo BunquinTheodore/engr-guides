@@ -458,7 +458,7 @@ main {
 }
 
 /* Where the browser can tie motion to the scroll position, photos also settle into size as
-   they come up the screen, and the opening scene comes apart as it leaves: the calculator rises
+   they come up the screen, and the opening scene comes apart as it leaves: the logo rises
    and grows a little, and the two words drift out to the edges. Without that support
    these simply do not run; the entrances above still do. */
 @supports (animation-timeline: view()) {
@@ -478,7 +478,7 @@ main {
       view-timeline: --hero block;
     }
     /* No fill: once the opening has left the screen, it is back at rest for the way up. */
-    .hero :is(.engr, .guides, .calc) {
+    .hero :is(.engr, .guides, .emblem) {
       animation-timing-function: linear;
       animation-timeline: --hero;
       animation-range: exit 0% exit 100%;
@@ -489,7 +489,7 @@ main {
     .hero .guides {
       animation-name: drift-right;
     }
-    .hero .calc {
+    .hero .emblem {
       animation-name: rise;
     }
     .hero .unit {
