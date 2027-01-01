@@ -32,7 +32,7 @@ npm run e2e      # browser checks on dist/ (needs Google Chrome)
   tables, frames and buttons start and end on its lines. The browser checks
   measure this.
 - The opening screen is one yellow field: ENGR. and GUIDES set
-  huge with one CALQ standing in front of them (one line on wide screens,
+  huge with the logo standing in front of them (one line on wide screens,
   stacked on tall ones). The letter measurements are in `sections.css`.
 - The calculators hang on a sideways line (`printline.js`), Get in Touch is a
   folded booklet (`fold.js`) and the page ends on a dark footer (`foot.js`).
@@ -119,7 +119,7 @@ Do next:
    push. Deploy is separate: `vercel deploy --prod --yes`, there is no git
    auto deploy.
 2. Share image: `public/og.jpg` (made by `scripts/og.mjs`) still draws two
-   calculators. Redo it for the one calculator hero.
+   calculators. Redo it for the logo hero.
 3. Check the copy written by the assistant, not the brand: the Engr. Guides
    panel bio, the shop panel bio, and the CALQ photo captions in
    `src/data/site.js`.

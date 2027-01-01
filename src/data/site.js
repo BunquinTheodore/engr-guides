@@ -23,7 +23,7 @@ export const calqShowcase = [
     cutout: true,
     stage: "#FFBC54",
     title: "CALQ in Black",
-    text: "One of our own. Every function you need, at the speed exams demand.",
+    text: "Our own scientific calculator brand. Complete functions and competitive speed at a student-friendly price.",
     facts: [["Model", "EG-991EX"], ["Colour", "Black"]],
   },
   {

@@ -153,6 +153,13 @@ await logo("IMG_5401.JPG", "logo-vertex", (r, g, b) => (dark(r, g, b) - 40) * 2)
 await logo("IMG_5402.JPG", "logo-calq", (r, g, b) => (255 - b - 20) * 1.6);
 if (wanted("brand-engr")) await save(sharp(drive("IMG_5399.JPG")).resize(512), "brand-engr");
 
+// The opening screen's logo: the ink mask on a white 4 by 5 card.
+if (wanted("logo-card")) {
+  const art = await sharp(join(OUT, "logo-engr.png")).resize({ width: 1080, height: 1440, fit: "inside" }).png().toBuffer();
+  const card = Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="1750"><rect width="1400" height="1750" rx="48" fill="#fff"/></svg>');
+  await sharp(card).composite([{ input: art }]).png({ compressionLevel: 9 }).toFile(join(OUT, "logo-card.png"));
+}
+
 // Frames that only exist inside the 640 by 360 promo video
 async function still(seconds, name, region) {
   if (!wanted(name)) return;

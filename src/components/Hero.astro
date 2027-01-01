@@ -1,7 +1,7 @@
 ---
 import Shot from "./Shot.astro";
 
-// The name set huge across the page with a CALQ standing in front of it.
+// The name set huge across the page with the logo standing in front of it.
 // The words are drawn for the eye; the heading below carries the name for screen readers.
 ---
 
@@ -9,16 +9,16 @@ import Shot from "./Shot.astro";
   <div class="wrap hero-grid">
     <div class="hero-mark">
       <p class="word engr" aria-hidden="true">ENGR.</p>
-      <div class="calc" data-tilt>
+      <div class="emblem" data-tilt>
         <div class="unit">
-          <Shot name="calq-black" alt="CALQ EG-991EX scientific calculator in black" height={640} sizes="(min-width: 900px) 320px, 240px" cutout eager priority />
+          <Shot name="logo-card" alt="Engineer Guides logo" width={420} sizes="(min-aspect-ratio: 5/4) 240px, 70vw" cutout eager priority />
         </div>
       </div>
       <p class="word guides" aria-hidden="true">GUIDES</p>
     </div>
     <div class="hero-copy">
-      <div class="display slogan">Built for Future Engineers and Professionals</div>
-      <h1><span class="sr-only">Engr. Guides. </span>Calculators, Study Tools, Printing and 3D Printing for Engineering Students</h1>
+      <div class="display slogan">Make Engineering School a Little Easier</div>
+      <h1><span class="sr-only">Engr. Guides. </span>We create useful, affordable tools and share free resources so students can spend less time searching and more time solving.</h1>
       <div class="hero-actions">
         <a class="mbtn gold" href="#brands"><span class="mlabel">Explore our brands</span></a>
         <a class="mbtn gold" href="#contact"><span class="mlabel">Message us</span></a>
